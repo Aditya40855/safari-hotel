@@ -1,5 +1,5 @@
 {
-    "childDiscount": 0.5,
-    "extraAdultMultiplier": 0.25,
-    "rounding": "nearest"
-  }
+  "adultsPerRoom": 2,
+  "seatsPerJeep": 7,
+  "maxNights": 14
+}

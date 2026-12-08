@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Check, Minus, Plus, Users, Baby, Wallet, Pencil, Send,
-  MessageCircle, Phone, RotateCcw, ShieldCheck, Sparkles, BedDouble, Compass, Gift, ClipboardCheck,
+  MessageCircle, Phone, RotateCcw, Moon, ShieldCheck, Sparkles, BedDouble, Compass, Gift, ClipboardCheck,
 } from "lucide-react";
 import "@fontsource-variable/fraunces";
 import JawaiScene from "@/components/home/JawaiScene";
@@ -85,6 +85,7 @@ export default function PriceCalculator() {
   const [safariId, setSafariId] = useState(null);
   const [guests, setGuests] = useState({ adults: 2, children: 0 });
   const [budget, setBudget] = useState(0);
+  const [nights, setNights] = useState(1);
   const [extras, setExtras] = useState([]);
   const [contact, setContact] = useState({ name: "", phone: "", email: "" });
   const [touched, setTouched] = useState(false);
@@ -97,14 +98,19 @@ export default function PriceCalculator() {
   const safari = SAFARIS.find((s) => s.id === safariId);
   const ready = Boolean(stayId && safariId);
 
-  // Live estimate (no budget, so the full price breakdown always comes back).
-  const estimate = usePrice({ stayId, safariId, guests, extras }, ready);
-  // With the budget, the API also says whether it fits and how to make it fit.
-  const budgeted = usePrice({ stayId, safariId, guests, extras, budget }, ready && budget > 0 && step === 4);
+  // Live price range from the API (budget included, so it also says whether it fits).
+  const priced = usePrice({ stayId, safariId, guests, nights, extras, ...(budget > 0 ? { budget } : {}) }, ready);
+  const est = priced.data?.estimate ?? null;
+  const shownMin = useCountUp(est?.min ?? null);
+  const shownMax = useCountUp(est?.max ?? null);
+  const range = est ? `${inr(shownMin)} – ${inr(shownMax)}` : null;
+  const rangeShort = est ? `${inr(shownMin)}–${Math.round(shownMax).toLocaleString("en-IN")}` : null;
 
-  const total = estimate.data?.selected?.total ?? null;
-  const breakdown = estimate.data?.selected?.breakdown ?? null;
-  const shownTotal = useCountUp(total);
+  const applyPlan = (plan) => {
+    setStayId(plan.stayId);
+    setSafariId(plan.safariId);
+    setExtras(plan.extras);
+  };
 
   const go = (i) => {
     setStep(i);
@@ -129,12 +135,13 @@ export default function PriceCalculator() {
       stay && `• Stay: ${stay.name}`,
       safari && `• Safari: ${safari.name}`,
       `• Guests: ${guestText(guests)}`,
+      `• Nights: ${nights}`,
       ex.length ? `• Add-ons: ${ex.join(", ")}` : null,
       budget ? `• Budget: up to ${inr(budget)}` : null,
-      total ? `• Website estimate: ${inr(total)}` : null,
+      est ? `• Website estimate: ${inr(est.min)} – ${inr(est.max)}` : null,
       contact.name.trim() ? `\nName: ${contact.name.trim()}` : null,
     ].filter(Boolean).join("\n");
-  }, [stay, safari, guests, extras, budget, total, contact.name]);
+  }, [stay, safari, guests, nights, extras, budget, est, contact.name]);
 
   const submit = async (e) => {
     e?.preventDefault();
@@ -149,8 +156,8 @@ export default function PriceCalculator() {
     try {
       await createBookingRequest({
         source: "price_calculator",
-        calculator: { stayId, safariId, guests, extras },
-        pricing: (budget > 0 && budgeted.data) || estimate.data || { selected: { budget: budget || null } },
+        calculator: { stayId, safariId, guests, nights, extras },
+        pricing: priced.data || { selected: { budget: budget || null } },
         guest: { name: contact.name.trim(), phone: phoneDigits, email: contact.email.trim() || null },
       });
       setDone(true);
@@ -169,6 +176,7 @@ export default function PriceCalculator() {
     setSafariId(null);
     setGuests({ adults: 2, children: 0 });
     setBudget(0);
+    setNights(1);
     setExtras([]);
     setTouched(false);
   };
@@ -257,7 +265,7 @@ export default function PriceCalculator() {
                     />
                   )}
                   {step === 1 && <ChoiceList items={SAFARIS} value={safariId} onPick={setSafariId} safari />}
-                  {step === 2 && <GuestsStep guests={guests} setGuests={setGuests} budget={budget} setBudget={setBudget} />}
+                  {step === 2 && <GuestsStep guests={guests} setGuests={setGuests} nights={nights} setNights={setNights} budget={budget} setBudget={setBudget} />}
                   {step === 3 && <ExtrasStep extras={extras} setExtras={setExtras} />}
                   {step === 4 && (
                     <Review
@@ -266,12 +274,12 @@ export default function PriceCalculator() {
                       guests={guests}
                       extras={extras}
                       budget={budget}
-                      total={total}
-                      shownTotal={shownTotal}
-                      breakdown={breakdown}
-                      loading={estimate.loading}
-                      error={estimate.error}
-                      budgeted={budgeted.data}
+                      nights={nights}
+                      data={priced.data}
+                      range={range}
+                      loading={priced.loading}
+                      error={priced.error}
+                      onApply={applyPlan}
                       onEdit={go}
                       contact={contact}
                       setContact={setContact}
@@ -327,9 +335,9 @@ export default function PriceCalculator() {
                 guests={guests}
                 extras={extras}
                 budget={budget}
-                total={total}
-                shownTotal={shownTotal}
-                loading={estimate.loading}
+                nights={nights}
+                range={range}
+                loading={priced.loading}
                 onEdit={go}
                 maxStep={maxStep}
                 showPrice={step === 4}
@@ -354,8 +362,8 @@ export default function PriceCalculator() {
             </button>
             <div className="min-w-0 flex-1 px-1">
               <p className="text-[11px] font-medium uppercase tracking-wider text-stone-500">{step === 4 ? "Estimated total" : `Step ${step + 1} of ${STEPS.length}`}</p>
-              <p className={`truncate font-display text-xl font-semibold text-stone-900 ${step === 4 && estimate.loading ? "opacity-50" : ""}`} aria-live="polite">
-                {step === 4 ? (total != null ? inr(shownTotal) : "…") : meta.label}
+              <p className={`truncate font-display text-xl font-semibold text-stone-900 ${step === 4 && priced.loading ? "opacity-50" : ""}`} aria-live="polite">
+                {step === 4 ? (rangeShort ?? "…") : meta.label}
               </p>
             </div>
             {step < 4 ? (
@@ -560,16 +568,17 @@ function Counter({ icon: Icon, label, hint, value, min, max, onChange }) {
   );
 }
 
-function GuestsStep({ guests, setGuests, budget, setBudget }) {
+function GuestsStep({ guests, setGuests, nights, setNights, budget, setBudget }) {
   const [custom, setCustom] = useState(budget > 0 && !BUDGETS.some((b) => b.value === budget));
   return (
     <div className="space-y-6">
       <div className="ju-stagger grid gap-3 md:grid-cols-2">
         <Counter icon={Users} label="Adults" hint="Age 13+" value={guests.adults} min={1} max={10} onChange={(adults) => setGuests((g) => ({ ...g, adults }))} />
         <Counter icon={Baby} label="Children" hint="Age 0–12" value={guests.children} min={0} max={10} onChange={(children) => setGuests((g) => ({ ...g, children }))} />
+        <Counter icon={Moon} label="Nights" hint="How long you'll stay" value={nights} min={1} max={7} onChange={setNights} />
       </div>
       <p className="rounded-2xl bg-sand-100 px-4 py-3 text-sm text-stone-600">
-        Prices cover 2 adults. Each extra adult adds 25%, and up to 3 children come free.
+        One room for every 2 adults, and children share for free. Each safari jeep seats up to 7 people.
       </p>
 
       <div>
@@ -676,21 +685,31 @@ function ExtrasStep({ extras, setExtras }) {
 }
 
 function Review({
-  stay, safari, guests, extras, budget, total, shownTotal, breakdown, loading, error, budgeted,
+  stay, safari, guests, nights, extras, budget, data, range, loading, error, onApply,
   onEdit, contact, setContact, touched, nameOk, phoneOk, onSubmit, sending, sendError, waLink,
 }) {
   const exNames = extras.map((id) => EXTRAS.find((e) => e.id === id)).filter(Boolean);
   const onCall = exNames.filter((e) => !e.price);
-  const fits = budget > 0 && total != null ? total <= budget : null;
-  const opt = budgeted?.optimized;
-  const showOpt = fits === false && opt?.target === "within-budget" && opt.optimizedTotal < total;
+  const est = data?.estimate;
+  const status = data?.budget?.status;
+  const plan = data?.suggestion;
+  const cheapest = data?.cheapest;
+  const b = est?.breakdown;
+  const nightsText = `${nights} night${nights > 1 ? "s" : ""}`;
+  const span = (lo, hi) => (lo === hi ? inr(lo) : `${inr(lo)} – ${inr(hi)}`);
 
   const rows = [
-    { label: "Stay", value: stay?.name, amount: breakdown?.stay, step: 0 },
-    { label: "Safari", value: safari?.name, amount: breakdown?.safari, step: 1 },
-    { label: "Guests", value: guestText(guests), step: 2 },
-    { label: "Add-ons", value: exNames.length ? exNames.map((e) => e.name).join(", ") : "None", amount: breakdown?.extras || null, step: 3 },
+    { label: "Stay", value: stay?.name, detail: est && `${est.rooms} room${est.rooms > 1 ? "s" : ""} · ${nightsText}`, amount: b && span(b.stay.min, b.stay.max), step: 0 },
+    { label: "Safari", value: safari?.name, detail: est && `${est.jeeps} jeep${est.jeeps > 1 ? "s" : ""} · up to 7 per jeep`, amount: b && inr(b.safari), step: 1 },
+    { label: "Guests", value: `${guestText(guests)} · ${nightsText}`, step: 2 },
+    { label: "Add-ons", value: exNames.length ? exNames.map((e) => e.name).join(", ") : "None", amount: b?.extras ? inr(b.extras) : null, step: 3 },
   ];
+
+  const badge = {
+    within: { ok: true, text: `Fits your ${inr(budget)} budget` },
+    partial: { ok: true, text: `Can fit your ${inr(budget)} budget with the right property` },
+    over: { ok: false, text: `Starts above your ${inr(budget)} budget` },
+  }[status];
 
   return (
     <div className="space-y-5">
@@ -701,34 +720,50 @@ function Review({
         {error ? (
           <p className="relative mt-2 text-white/80">We couldn't calculate right now. Send your plan and we'll quote it for you.</p>
         ) : (
-          <p className={`relative mt-1 font-display text-4xl sm:text-5xl font-semibold transition-opacity ${loading && total == null ? "opacity-40" : ""}`} aria-live="polite">
-            {total != null ? inr(shownTotal) : "…"}
+          <p className={`relative mt-1 font-display text-[2rem] leading-tight sm:text-5xl font-semibold transition-opacity ${loading && !range ? "opacity-40" : ""}`} aria-live="polite">
+            {range ?? "…"}
           </p>
         )}
         <p className="relative mt-2 text-sm text-white/70">
-          For {guestText(guests)}{onCall.length ? `, plus ${onCall.map((e) => e.name.toLowerCase()).join(" & ")} priced on call` : ""}.
+          For {guestText(guests)}, {nightsText}{onCall.length ? `, plus ${onCall.map((e) => e.name.toLowerCase()).join(" & ")} priced on call` : ""}. The exact price depends on the property and your dates.
         </p>
-        {fits != null && (
+        {badge && (
           <p
             className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              fits ? "bg-emerald-400/20 text-emerald-200" : "bg-saffron-400/20 text-saffron-400"
+              badge.ok ? "bg-emerald-400/20 text-emerald-200" : "bg-saffron-400/20 text-saffron-400"
             }`}
           >
-            {fits ? <Check size={14} /> : <Wallet size={14} />}
-            {fits ? `Fits your ${inr(budget)} budget` : `${inr(total - budget)} over your ${inr(budget)} budget`}
+            {badge.ok ? <Check size={14} /> : <Wallet size={14} />} {badge.text}
           </p>
         )}
       </div>
 
-      {showOpt && (
-        <div className="ju-pop rounded-3xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
-          <p className="font-semibold text-emerald-900">We can bring it to {inr(opt.optimizedTotal)}</p>
-          <ul className="mt-1 space-y-0.5 text-sm text-emerald-800">
-            {(opt.changes || []).map((c) => (
+      {plan && (
+        <div className="ju-pop rounded-3xl bg-emerald-50 p-4 sm:p-5 ring-1 ring-emerald-200">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-emerald-700">A plan for your budget</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-emerald-950">{span(plan.min, plan.max)}</p>
+          <ul className="mt-2 space-y-0.5 text-sm text-emerald-800">
+            {plan.changes.map((c) => (
               <li key={c} className="flex gap-1.5"><Check size={15} className="mt-0.5 shrink-0" /> {c}</li>
             ))}
           </ul>
-          <p className="mt-1 text-xs text-emerald-700">Send your plan and our team will suggest the best fit.</p>
+          <button
+            type="button"
+            onClick={() => onApply(plan)}
+            className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98]"
+          >
+            <Check size={16} /> Use this plan
+          </button>
+        </div>
+      )}
+
+      {cheapest && (
+        <div className="ju-pop rounded-3xl bg-saffron-400/10 p-4 sm:p-5 ring-1 ring-saffron-400/40">
+          <p className="font-semibold text-stone-900">Working with a tight budget?</p>
+          <p className="mt-1 text-sm text-stone-600">
+            For {guestText(guests)} and {nightsText}, trips start at {inr(cheapest.min)}. Share your number below and we'll
+            find the best way to do Jawai for you, like fewer nights or a different date.
+          </p>
         </div>
       )}
 
@@ -739,8 +774,9 @@ function Review({
             <div className="min-w-0 flex-1">
               <p className="text-xs text-stone-400">{r.label}</p>
               <p className="truncate font-medium text-stone-900">{r.value || "Not chosen"}</p>
+              {r.detail && <p className="text-xs text-stone-500">{r.detail}</p>}
             </div>
-            {r.amount ? <span className="text-sm font-semibold text-stone-700">{inr(r.amount)}</span> : null}
+            {r.amount ? <span className="shrink-0 text-right text-sm font-semibold text-stone-700">{r.amount}</span> : null}
             <button
               type="button"
               onClick={() => onEdit(r.step)}
@@ -828,12 +864,12 @@ function Field({ label, value, onChange, error, type = "text", ...rest }) {
   );
 }
 
-function TripCard({ stay, safari, guests, extras, budget, total, shownTotal, loading, onEdit, maxStep, showPrice }) {
+function TripCard({ stay, safari, guests, nights, extras, budget, range, loading, onEdit, maxStep, showPrice }) {
   const ex = extras.map((id) => EXTRAS.find((e) => e.id === id)?.name).filter(Boolean);
   const items = [
     { icon: BedDouble, label: "Stay", value: stay?.name, step: 0 },
     { icon: Compass, label: "Safari", value: safari?.name, step: 1 },
-    { icon: Users, label: "Guests", value: guestText(guests), step: 2 },
+    { icon: Users, label: "Guests", value: `${guestText(guests)} · ${nights} night${nights > 1 ? "s" : ""}`, step: 2 },
     { icon: Gift, label: "Add-ons", value: ex.length ? ex.join(", ") : "None yet", step: 3 },
     budget ? { icon: Wallet, label: "Budget", value: `Up to ${inr(budget)}`, step: 2 } : null,
   ].filter(Boolean);
@@ -843,7 +879,7 @@ function TripCard({ stay, safari, guests, extras, budget, total, shownTotal, loa
         <div aria-hidden className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-saffron-500/25 blur-3xl" />
         <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-saffron-400">Your trip</p>
         <p className={`relative mt-1 font-display text-4xl font-semibold transition-opacity ${loading ? "opacity-60" : ""}`} aria-live="polite">
-          {showPrice && total != null ? inr(shownTotal) : <span className="text-2xl">{stay ? "Your plan so far" : "Pick a stay"}</span>}
+          {showPrice && range ? <span className="text-[1.7rem] leading-tight">{range}</span> : <span className="text-2xl">{stay ? "Your plan so far" : "Pick a stay"}</span>}
         </p>
         <p className="relative mt-1 text-xs text-white/60">{showPrice ? "Estimate · no payment now" : "Your estimate appears at the last step"}</p>
       </div>
