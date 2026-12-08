@@ -47,7 +47,7 @@ app.options('*', (req, res) => {
 app.options('*', cors());
 
 app.use(express.json());
-app.use("/api/cms/pages", cmsPages);
+app.use("/api/cms/pages", requireAdmin, cmsPages);
 
 
 app.use(require('./routes/sitemap'));
@@ -299,8 +299,12 @@ app.post("/api/auth/login", async (req, res) => {
 
 // --- DATA ---
 app.get("/api/cities", async (req, res) => {
-  const r = await db.query("SELECT name, slug FROM cities ORDER BY name");
-  res.json(r.rows);
+  try {
+    const r = await db.query("SELECT name, slug FROM cities ORDER BY name");
+    res.json(r.rows);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load cities" });
+  }
 });
 
 app.get("/api/hotels", async (req, res) => {
@@ -934,6 +938,11 @@ app.use((req, res) => res.status(404).json({ error: "Route not found" }));
 app.use((err, req, res, next) => {
   console.error("❌ INTERNAL SERVER ERROR:", err.stack);
   res.status(500).json({ error: "Internal Server Error", message: err.message });
+});
+
+// Safety net: log a missed async error instead of letting Node exit.
+process.on("unhandledRejection", (err) => {
+  console.error("❌ Unhandled promise rejection:", err);
 });
 
 const PORT = process.env.PORT || 4000;

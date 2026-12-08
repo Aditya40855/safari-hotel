@@ -25,20 +25,12 @@ router.post("/create", async (req, res) => {
     VALUES (?, ?, ?, ?, ?)
     `;
 
-    db.query(sql,
-        [title, slug, page_type, seo_title, seo_description],
-        (err, result) => {
-
-            if (err) {
-                return res.status(500).json(err);
-            }
-
-            res.json({
-                success: true,
-                page_id: result.insertId
-            });
-
-        });
+    try {
+        const { rows } = await db.query(sql, [title, slug, page_type, seo_title, seo_description]);
+        res.json({ success: true, page_id: rows.insertId });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to create page" });
+    }
 
 });
 
