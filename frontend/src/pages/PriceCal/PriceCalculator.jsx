@@ -254,7 +254,6 @@ export default function PriceCalculator() {
                       items={STAYS}
                       value={stayId}
                       onPick={(id) => { setStayId(id); }}
-                      priceNote="from"
                     />
                   )}
                   {step === 1 && <ChoiceList items={SAFARIS} value={safariId} onPick={setSafariId} safari />}
@@ -333,6 +332,7 @@ export default function PriceCalculator() {
                 loading={estimate.loading}
                 onEdit={go}
                 maxStep={maxStep}
+                showPrice={step === 4}
               />
             </aside>
           </div>
@@ -353,9 +353,9 @@ export default function PriceCalculator() {
               <ArrowLeft size={20} />
             </button>
             <div className="min-w-0 flex-1 px-1">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-stone-500">{ready ? "Estimated total" : "Your estimate"}</p>
-              <p className={`truncate font-display text-xl font-semibold text-stone-900 ${estimate.loading ? "opacity-50" : ""}`} aria-live="polite">
-                {total != null ? inr(shownTotal) : stay ? `from ${inr(stay.price)}` : "—"}
+              <p className="text-[11px] font-medium uppercase tracking-wider text-stone-500">{step === 4 ? "Estimated total" : `Step ${step + 1} of ${STEPS.length}`}</p>
+              <p className={`truncate font-display text-xl font-semibold text-stone-900 ${step === 4 && estimate.loading ? "opacity-50" : ""}`} aria-live="polite">
+                {step === 4 ? (total != null ? inr(shownTotal) : "…") : meta.label}
               </p>
             </div>
             {step < 4 ? (
@@ -438,7 +438,7 @@ function Progress({ step, maxStep, onJump }) {
   );
 }
 
-function ChoiceList({ items, value, onPick, safari = false, priceNote }) {
+function ChoiceList({ items, value, onPick, safari = false }) {
   return (
     <div role="radiogroup" className="ju-stagger grid gap-3 md:grid-cols-3">
       {items.map((it) => {
@@ -483,10 +483,16 @@ function ChoiceList({ items, value, onPick, safari = false, priceNote }) {
                   ))}
                 </span>
               )}
-              <span className="mt-3 block font-display text-lg font-semibold text-stone-900">
-                {priceNote && <span className="mr-1 font-sans text-xs font-medium text-stone-400">{priceNote}</span>}
-                {inr(it.price)}
-              </span>
+              {it.level && (
+                <span className="mt-3 flex items-center gap-2" aria-label={`Cost level ${it.level} of 3: ${it.levelLabel}`}>
+                  <span className="font-display text-lg font-semibold tracking-wider">
+                    {[1, 2, 3].map((n) => (
+                      <span key={n} className={n <= it.level ? "text-saffron-600" : "text-stone-200"}>₹</span>
+                    ))}
+                  </span>
+                  <span className="text-xs font-medium text-stone-500">{it.levelLabel}</span>
+                </span>
+              )}
             </span>
             <span
               aria-hidden
@@ -555,6 +561,7 @@ function Counter({ icon: Icon, label, hint, value, min, max, onChange }) {
 }
 
 function GuestsStep({ guests, setGuests, budget, setBudget }) {
+  const [custom, setCustom] = useState(budget > 0 && !BUDGETS.some((b) => b.value === budget));
   return (
     <div className="space-y-6">
       <div className="ju-stagger grid gap-3 md:grid-cols-2">
@@ -572,14 +579,14 @@ function GuestsStep({ guests, setGuests, budget, setBudget }) {
         <p className="mt-1 text-sm text-stone-500">We'll tell you if your plan fits, and how to make it fit if it doesn't.</p>
         <div role="radiogroup" aria-label="Budget" className="mt-3 flex flex-wrap gap-2">
           {BUDGETS.map((b) => {
-            const active = budget === b.value;
+            const active = !custom && budget === b.value;
             return (
               <button
                 key={b.value}
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => setBudget(b.value)}
+                onClick={() => { setCustom(false); setBudget(b.value); }}
                 className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-all ${
                   active ? "bg-dusk-900 text-white shadow-md" : "bg-white text-stone-600 ring-1 ring-stone-200 hover:ring-saffron-400"
                 }`}
@@ -588,7 +595,35 @@ function GuestsStep({ guests, setGuests, budget, setBudget }) {
               </button>
             );
           })}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={custom}
+            onClick={() => { setCustom(true); setBudget(0); }}
+            className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-all ${
+              custom ? "bg-dusk-900 text-white shadow-md" : "bg-white text-stone-600 ring-1 ring-dashed ring-stone-300 hover:ring-saffron-400"
+            }`}
+          >
+            Custom budget
+          </button>
         </div>
+        {custom && (
+          <label className="ju-pop mt-3 block">
+            <span className="mb-1 block text-xs font-semibold text-stone-600">Your total budget</span>
+            <span className="flex items-center rounded-2xl bg-white ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-saffron-500">
+              <span className="pl-4 font-display text-lg font-semibold text-stone-500">₹</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                autoFocus
+                placeholder="e.g. 45,000"
+                value={budget ? budget.toLocaleString("en-IN") : ""}
+                onChange={(e) => setBudget(Math.min(1000000, Number(e.target.value.replace(/\D/g, "")) || 0))}
+                className="w-full rounded-2xl bg-transparent px-2 py-3 text-base font-semibold text-stone-900 outline-none placeholder:font-normal placeholder:text-stone-400"
+              />
+            </span>
+          </label>
+        )}
       </div>
     </div>
   );
@@ -793,7 +828,7 @@ function Field({ label, value, onChange, error, type = "text", ...rest }) {
   );
 }
 
-function TripCard({ stay, safari, guests, extras, budget, total, shownTotal, loading, onEdit, maxStep }) {
+function TripCard({ stay, safari, guests, extras, budget, total, shownTotal, loading, onEdit, maxStep, showPrice }) {
   const ex = extras.map((id) => EXTRAS.find((e) => e.id === id)?.name).filter(Boolean);
   const items = [
     { icon: BedDouble, label: "Stay", value: stay?.name, step: 0 },
@@ -808,9 +843,9 @@ function TripCard({ stay, safari, guests, extras, budget, total, shownTotal, loa
         <div aria-hidden className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-saffron-500/25 blur-3xl" />
         <p className="relative text-xs font-semibold uppercase tracking-[0.2em] text-saffron-400">Your trip</p>
         <p className={`relative mt-1 font-display text-4xl font-semibold transition-opacity ${loading ? "opacity-60" : ""}`} aria-live="polite">
-          {total != null ? inr(shownTotal) : stay ? <span className="text-2xl">from {inr(stay.price)}</span> : <span className="text-2xl text-white/60">Pick a stay</span>}
+          {showPrice && total != null ? inr(shownTotal) : <span className="text-2xl">{stay ? "Your plan so far" : "Pick a stay"}</span>}
         </p>
-        <p className="relative mt-1 text-xs text-white/60">Estimate · no payment now</p>
+        <p className="relative mt-1 text-xs text-white/60">{showPrice ? "Estimate · no payment now" : "Your estimate appears at the last step"}</p>
       </div>
       <ul className="divide-y divide-stone-100 px-5">
         {items.map((it) => {
