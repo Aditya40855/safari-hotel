@@ -67,27 +67,70 @@ jobs:
           name: frontend-dist
           path: dist
 
+      # Secrets go in through env (never pasted into the script), and are
+      # checked first. Problems are reported as ::error:: annotations, which
+      # show on the run's summary page; secret values are never printed.
       - name: Set up SSH
+        env:
+          RAW_HOST: ${{ secrets.AZURE_VM_HOST }}
+          SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
         run: |
+          set -uo pipefail
+          # Remove spaces / line breaks that sneak in when pasting a secret.
+          host=$(printf '%s' "$RAW_HOST" | tr -d '[:space:]')
+          fail=0
+          if [ -z "$host" ]; then
+            echo "::error title=AZURE_VM_HOST::secret is empty or missing (add it under Settings > Secrets and variables > Actions > Repository secrets)"; fail=1
+          elif ! printf '%s' "$host" | grep -Eq '^[A-Za-z0-9.-]+$'; then
+            echo "::error title=AZURE_VM_HOST::value has invalid characters (length ${#host}); it must be only the IP address"; fail=1
+          fi
+          if [ -n "$host" ] && [ "$host" != "$RAW_HOST" ]; then
+            echo "::warning title=AZURE_VM_HOST::removed spaces or line breaks from the secret value"
+          fi
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error title=AZURE_VM_SSH_KEY::secret is empty or missing"; fail=1
+          elif ! printf '%s\n' "$SSH_KEY" | grep -q 'BEGIN OPENSSH PRIVATE KEY'; then
+            echo "::error title=AZURE_VM_SSH_KEY::does not look like an OpenSSH private key"; fail=1
+          fi
+          if [ -z "$KNOWN_HOSTS" ]; then
+            echo "::error title=AZURE_VM_KNOWN_HOSTS::secret is empty or missing"; fail=1
+          fi
+          [ "$fail" = 0 ] || exit 1
+
+          echo "VM_HOST=$host" >> "$GITHUB_ENV"
           install -d -m 700 ~/.ssh
-          printf '%s\n' "${{ secrets.AZURE_VM_SSH_KEY }}" > ~/.ssh/id_ed25519
-          printf '%s\n' "${{ secrets.AZURE_VM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>&1; then
+            echo "::error title=AZURE_VM_SSH_KEY::private key cannot be read (incomplete paste?)"; exit 1
+          fi
+
+      - name: Check SSH connection
+        run: |
+          if ! timeout 15 bash -c "</dev/tcp/${VM_HOST}/22" 2>/dev/null; then
+            echo "::error title=Network::GitHub cannot reach port 22 on the server (firewall or hosting provider blocking)"; exit 1
+          fi
+          if ! ssh -o BatchMode=yes -o ConnectTimeout=15 "${VM_USER}@${VM_HOST}" true 2> ssh_err.txt; then
+            echo "::error title=SSH login::$(tail -n 3 ssh_err.txt | tr '\n' ' ')"; exit 1
+          fi
+          echo "SSH login OK"
 
       - name: Upload frontend
         run: |
           rsync -az --delete dist/ \
-            "${VM_USER}@${{ secrets.AZURE_VM_HOST }}:${FRONTEND_DIR}/"
+            "${VM_USER}@${VM_HOST}:${FRONTEND_DIR}/"
 
       - name: Upload backend
         run: |
           rsync -az --delete \
             --exclude node_modules --exclude .env --exclude uploads \
-            backend/ "${VM_USER}@${{ secrets.AZURE_VM_HOST }}:${BACKEND_DIR}/"
+            backend/ "${VM_USER}@${VM_HOST}:${BACKEND_DIR}/"
 
       - name: Install deps and restart
         run: |
-          ssh "${VM_USER}@${{ secrets.AZURE_VM_HOST }}" bash -se <<'REMOTE'
+          ssh "${VM_USER}@${VM_HOST}" bash -se <<'REMOTE'
             set -euo pipefail
             cd /srv/jawai/app/backend
             npm ci --omit=dev --no-audit --no-fund
