@@ -9,6 +9,8 @@ export default function AdminDashboard() {
       <div className="space-y-3">
         <Link to="/admin/hotels/new" className="inline-block px-4 py-2 bg-orange-600 text-white rounded">Add Hotel</Link>
         <Link to="/admin/safaris/new" className="inline-block px-4 py-2 bg-blue-600 text-white rounded">Add Safari</Link>
+        <Link to="/admin/booking-requests" className="inline-block px-4 py-2 bg-emerald-700 text-white rounded">Safari Requests</Link>
+        <Link to="/admin/bookings" className="inline-block px-4 py-2 bg-gray-800 text-white rounded">Bookings</Link>
       </div>
     </div>
   );

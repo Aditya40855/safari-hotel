@@ -423,6 +423,71 @@ app.use('/api/price-calculator', priceCalculatorRouter);
 // --- DATA for backend-authoritative stay/safari name resolution ---
 const staysData = require('../price-calculator/data/stays.json');
 const safarisData = require('../price-calculator/data/safaris.json');
+const extrasData = require('../price-calculator/data/extras.json');
+
+const BOOKING_REQUEST_STATUSES = ["new", "contacted", "converted", "closed"];
+const BOOKING_REQUEST_SOURCES = ["price_calculator", "price_calculator_budget_help"];
+
+// JSON columns are LONGTEXT (strings); tolerate already-parsed objects too.
+function parseJsonColumn(value) {
+  if (!value) return {};
+  if (typeof value === "object") return value;
+  try { return JSON.parse(value); } catch { return {}; }
+}
+
+// One flat shape for the admin list and detail views
+// (field names match frontend/src/pages/admin/AdminBookingRequests.jsx).
+function mapBookingRequest(r) {
+  const calculator = parseJsonColumn(r.calculator);
+  const pricing = parseJsonColumn(r.pricing);
+  const guests = calculator.guests || {};
+  const extraIds = Array.isArray(calculator.extras) ? calculator.extras : [];
+  const extras = extraIds.map((id) => {
+    const found = extrasData.find((e) => String(e.id) === String(id));
+    return found ? (found.label || found.name) : String(id);
+  });
+
+  const budget = r.budget_amount ?? pricing?.selected?.budget ?? null;
+  const estimatedTotal = r.estimated_total ?? pricing?.bookingMeta?.total ?? pricing?.total ?? null;
+  const confidenceScore = r.confidence_score ?? pricing?.bookingMeta?.confidenceScore ?? null;
+
+  return {
+    id: r.id,
+    status: r.status,
+    source: r.source,
+    created_at: r.created_at,
+
+    guest_name: r.guest_name,
+    guest_phone: r.guest_phone,
+    guest_email: r.guest_email,
+
+    stay_name: r.stay_name,
+    safari_name: r.safari_name,
+    budget_amount: budget,
+    estimated_total: estimatedTotal,
+    confidence_score: confidenceScore,
+    adults: Number(guests.adults) || 0,
+    children: Number(guests.children) || 0,
+    extras,
+
+    // Kept for older admin builds that read the nested shape.
+    calculator_snapshot: {
+      budget,
+      guestsSummary: calculator.guests ?? null,
+      selected: {
+        stay: r.stay_name ? { name: r.stay_name } : null,
+        safari: r.safari_name ? { name: r.safari_name } : null,
+        extras
+      },
+      result: {
+        estimatedTotal,
+        confidenceScore,
+        savingsText: pricing.savingsText ?? null,
+        priceNarrative: pricing.priceNarrative ?? null
+      }
+    }
+  };
+}
 
 // --- BOOKING REQUESTS ROUTES ---
 const { promisify } = require('util');
@@ -486,6 +551,7 @@ app.post('/api/booking-requests', async (req, res) => {
     const [result] = await db.pool.execute(
       `INSERT INTO booking_requests (
         user_id,
+        source,
         guest,
         calculator,
         pricing,
@@ -498,9 +564,10 @@ app.post('/api/booking-requests', async (req, res) => {
         estimated_total,
         confidence_score
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         userId,
+        BOOKING_REQUEST_SOURCES.includes(req.body.source) ? req.body.source : "price_calculator",
         guest ? JSON.stringify(guest) : null,
         JSON.stringify(calculator),
         JSON.stringify(pricing),
@@ -521,62 +588,48 @@ app.post('/api/booking-requests', async (req, res) => {
   }
 });
 
-// GET /api/admin/booking-requests
+// GET /api/admin/booking-requests  (newest first)
 app.get('/api/admin/booking-requests', requireAdmin, async (req, res) => {
   try {
     const [rows] = await db.pool.execute(
-          `SELECT * FROM booking_requests ORDER BY created_at DESC`
-        );
-
-        const mapped = rows.map((r) => {
-          let calculator = {};
-          let pricing = {};
-
-          try {
-            calculator = r.calculator ? JSON.parse(r.calculator) : {};
-          } catch (e) {}
-
-          try {
-            pricing = r.pricing ? JSON.parse(r.pricing) : {};
-          } catch (e) {}
-
-          return {
-            id: r.id,
-            status: r.status,
-            created_at: r.created_at,
-
-            guest_name: r.guest_name,
-            guest_phone: r.guest_phone,
-            guest_email: r.guest_email,
-
-            calculator_snapshot: {
-              budget: r.budget_amount ?? calculator.budget ?? null,
-              guestsSummary: calculator.guests ?? null,
-              selected: {
-                stay: r.stay_name ? { name: r.stay_name } : null,
-                safari: r.safari_name ? { name: r.safari_name } : null,
-                extras: calculator.extras ?? []
-              },
-              result: {
-                estimatedTotal:
-                  r.estimated_total ??
-                  pricing.total ??
-                  null,
-                confidenceScore:
-                  r.confidence_score ??
-                  pricing.confidenceScore ??
-                  null,
-                savingsText: pricing.savingsText ?? null,
-                priceNarrative: pricing.priceNarrative ?? null
-              }
-            }
-          };
-        });
-
-        res.json(mapped);
+      `SELECT * FROM booking_requests ORDER BY created_at DESC, id DESC`
+    );
+    res.json(rows.map(mapBookingRequest));
   } catch (err) {
     console.error("❌ Fetch booking requests failed:", err);
     res.status(500).json({ error: "Failed to fetch booking requests" });
+  }
+});
+
+// GET /api/admin/booking-requests/:id
+app.get('/api/admin/booking-requests/:id', requireAdmin, async (req, res) => {
+  try {
+    const [rows] = await db.pool.execute(
+      `SELECT * FROM booking_requests WHERE id = ?`, [req.params.id]
+    );
+    if (!rows.length) return res.status(404).json({ error: "Booking request not found" });
+    res.json(mapBookingRequest(rows[0]));
+  } catch (err) {
+    console.error("❌ Fetch booking request failed:", err);
+    res.status(500).json({ error: "Failed to fetch booking request" });
+  }
+});
+
+// PATCH /api/admin/booking-requests/:id/status   body: { status }
+app.patch('/api/admin/booking-requests/:id/status', requireAdmin, async (req, res) => {
+  const { status } = req.body || {};
+  if (!BOOKING_REQUEST_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `status must be one of: ${BOOKING_REQUEST_STATUSES.join(", ")}` });
+  }
+  try {
+    const [result] = await db.pool.execute(
+      `UPDATE booking_requests SET status = ? WHERE id = ?`, [status, req.params.id]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: "Booking request not found" });
+    res.json({ success: true, id: Number(req.params.id), status });
+  } catch (err) {
+    console.error("❌ Update booking request status failed:", err);
+    res.status(500).json({ error: "Failed to update status" });
   }
 });
 
