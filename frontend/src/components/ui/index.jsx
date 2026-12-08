@@ -152,7 +152,7 @@ export function ListingCard({ item, type, layout = "rail" }) {
       ? item.duration
         ? `${item.duration}${/^\d+$/.test(String(item.duration)) ? " hrs" : ""}`
         : "Jeep safari"
-      : item.city_slug;
+      : "Jawai, Rajasthan";
   const sizing = layout === "rail" ? "snap-start shrink-0 w-[78%] sm:w-[46%] md:w-auto" : "w-full";
 
   return (
@@ -163,7 +163,7 @@ export function ListingCard({ item, type, layout = "rail" }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-dusk-800">
         <SafeImage
           src={images[0]}
-          alt={`${item.name || item.title} — ${type === "safari" ? "safari" : "stay"} in ${item.city_slug || "Jawai"}, Rajasthan`}
+          alt={`${item.name || item.title} — ${type === "safari" ? "safari" : "stay"} in Jawai, Rajasthan`}
           fallback={PLACEHOLDER}
           className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
           loading="lazy"

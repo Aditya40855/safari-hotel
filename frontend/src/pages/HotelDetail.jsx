@@ -51,7 +51,7 @@ export default function HotelDetail() {
     "priceRange": `₹${hotel.price}`,
     "address": {
       "@type": "PostalAddress",
-      "addressLocality": hotel.city_slug,
+      "addressLocality": "Jawai",
       "addressRegion": "Rajasthan",
       "addressCountry": "IN"
     },
@@ -112,7 +112,7 @@ export default function HotelDetail() {
 
         <section itemScope itemType="https://schema.org/Hotel">
           <h1 className="text-2xl font-bold" itemProp="name">{hotel.name}</h1>
-          <div className="mt-2 text-gray-600 capitalize">City: {hotel.city_slug}</div>
+          <div className="mt-2 text-gray-600">Jawai, Rajasthan</div>
           <div className="mt-4 text-gray-800 leading-relaxed" itemProp="description">{hotel.description}</div>
           <p className="mt-4 text-sm text-gray-700">
             Explore nearby <Link to="/safaris" className="underline text-blue-600 hover:text-blue-800">Jawai Leopard Safari</Link> or browse other <Link to="/hotels" className="underline text-blue-600 hover:text-blue-800">Luxury Hotels in Jawai</Link>.

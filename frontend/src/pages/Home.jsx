@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "@fontsource-variable/fraunces";
-import { getSafaris, getHotels, getCities } from "../lib/api";
+import { getSafaris, getHotels } from "../lib/api";
 import SEO from "../components/SEO";
 import { ListingCard, CardSkeleton, SectionHeading } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
@@ -58,17 +58,15 @@ function useReveal(rootRef) {
 }
 
 /* ---------------------------------------------------------------
-   Search card (safari / stay + destination)
+   Search card (safari / stay, all in Jawai)
 ---------------------------------------------------------------- */
-function BookingCard({ cities }) {
+function BookingCard() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("safari");
-  const [city, setCity] = useState("");
 
   const submit = (e) => {
     e.preventDefault();
-    const route = tab === "safari" ? "/safaris" : "/hotels";
-    navigate(city ? `${route}?city=${city}` : route);
+    navigate(tab === "safari" ? "/safaris" : "/hotels");
   };
 
   const tabs = [
@@ -99,23 +97,13 @@ function BookingCard({ cities }) {
           ))}
         </div>
 
-        <label className="relative flex-1 block">
-          <span className="sr-only">Destination</span>
-          <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-saffron-600 pointer-events-none" />
-          <select
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            className="w-full h-14 appearance-none rounded-2xl border border-sand-200 bg-white pl-11 pr-10 text-base font-semibold text-stone-900 outline-none focus:border-saffron-500 focus:ring-4 focus:ring-saffron-400/25 cursor-pointer"
-          >
-            <option value="">All destinations</option>
-            {cities.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-stone-400 text-xs">▼</span>
-        </label>
+        <div className="flex h-14 flex-1 items-center gap-3 rounded-2xl border border-sand-200 bg-white px-4">
+          <MapPin size={18} className="shrink-0 text-saffron-600" />
+          <div className="min-w-0 leading-tight">
+            <p className="font-semibold text-stone-900">Jawai, Rajasthan</p>
+            <p className="truncate text-xs text-stone-500">Leopard hills · Pali district</p>
+          </div>
+        </div>
 
         <button
           type="submit"
@@ -190,7 +178,6 @@ const STARS = [
 ---------------------------------------------------------------- */
 export default function Home() {
   const pageRef = useRef(null);
-  const [cities, setCities] = useState([]);
   const [safaris, setSafaris] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -322,8 +309,7 @@ export default function Home() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, s, h] = await Promise.all([getCities(), getSafaris(), getHotels()]);
-        setCities(c || []);
+        const [s, h] = await Promise.all([getSafaris(), getHotels()]);
         setSafaris((s || []).slice(0, 4));
         setHotels((h || []).slice(0, 4));
       } catch (err) {
@@ -414,7 +400,7 @@ export default function Home() {
 
       {/* booking card overlapping the hero */}
       <div className="relative z-20 mx-auto -mt-10 sm:-mt-12 max-w-5xl px-4">
-        <BookingCard cities={cities} />
+        <BookingCard />
       </div>
 
       {/* ======================= TRENDING SAFARIS ======================= */}

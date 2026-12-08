@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { CarFront, Sunrise, Binoculars, Coffee, Mountain, Users, Camera } from "lucide-react";
-import { getSafaris, getCities } from "../lib/api";
+import { getSafaris } from "../lib/api";
 import { PageHero, SectionHeading, CTABand } from "@/components/ui";
 import ListingExplorer from "@/components/ui/ListingExplorer";
 import useReveal from "@/hooks/useReveal";
@@ -19,18 +19,14 @@ const STEPS = [
 export default function Safaris() {
   const pageRef = useRef(null);
   const [safaris, setSafaris] = useState([]);
-  const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const load = useCallback(() => {
     setLoading(true);
     setError("");
-    Promise.all([getSafaris(), getCities().catch(() => [])])
-      .then(([list, c]) => {
-        setSafaris(Array.isArray(list) ? list : []);
-        setCities(Array.isArray(c) ? c : []);
-      })
+    getSafaris()
+      .then((list) => setSafaris(Array.isArray(list) ? list : []))
       .catch((err) => {
         console.error("Failed to load safaris:", err);
         setError("Could not load safaris");
@@ -176,7 +172,7 @@ export default function Safaris() {
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-4 md:px-6 pt-8">
-        <ListingExplorer type="safari" items={safaris} cities={cities} loading={loading} error={error} onRetry={load} />
+        <ListingExplorer type="safari" items={safaris} loading={loading} error={error} onRetry={load} />
       </div>
 
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">

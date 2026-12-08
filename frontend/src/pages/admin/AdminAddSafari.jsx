@@ -26,7 +26,9 @@ export default function AdminAddSafari() {
     let mounted = true;
     setLoadingCities(true);
     getCities()
-      .then((list) => {
+      .then((all) => {
+        // We only operate in Jawai for now.
+        const list = (all || []).filter((c) => c.slug === "jawai");
         if (!mounted) return;
         setCities(list || []);
         if (list && list.length && !citySlug) setCitySlug(list[0].slug || "");

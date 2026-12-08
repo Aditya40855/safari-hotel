@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { BedDouble, Tent, Landmark, Utensils, Car, Sparkles } from "lucide-react";
-import { getCities, getHotels } from "../lib/api";
+import { getHotels } from "../lib/api";
 import { PageHero, SectionHeading, CTABand } from "@/components/ui";
 import ListingExplorer from "@/components/ui/ListingExplorer";
 import useReveal from "@/hooks/useReveal";
@@ -26,19 +25,14 @@ const STYLES = [
 export default function Hotels() {
   const pageRef = useRef(null);
   const [hotels, setHotels] = useState([]);
-  const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [searchParams] = useSearchParams();
 
   const load = useCallback(() => {
     setLoading(true);
     setError("");
-    Promise.all([getHotels(), getCities().catch(() => [])])
-      .then(([h, c]) => {
-        setHotels(Array.isArray(h) ? h : []);
-        setCities(Array.isArray(c) ? c : []);
-      })
+    getHotels()
+      .then((h) => setHotels(Array.isArray(h) ? h : []))
       .catch((err) => {
         console.error(err);
         setError("Could not load stays");
@@ -49,12 +43,10 @@ export default function Hotels() {
   useEffect(() => { load(); }, [load]);
   useReveal(pageRef, [loading]);
 
-  const selectedCity = searchParams.get("city") || "";
-  const cityName = selectedCity ? cities.find((c) => c.slug === selectedCity)?.name || selectedCity : "Rajasthan";
+  const cityName = "Jawai";
   const pageUrl = `${SITE}/hotels`;
 
   const hotelItemList = hotels
-    .filter((h) => !selectedCity || h.city_slug === selectedCity)
     .map((hotel, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -133,7 +125,7 @@ export default function Hotels() {
       </PageHero>
 
       <div className="mx-auto max-w-7xl px-4 md:px-6 pt-8">
-        <ListingExplorer type="hotel" items={hotels} cities={cities} loading={loading} error={error} onRetry={load} budgets={BUDGETS} />
+        <ListingExplorer type="hotel" items={hotels} loading={loading} error={error} onRetry={load} budgets={BUDGETS} />
       </div>
 
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
