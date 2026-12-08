@@ -1,0 +1,42 @@
+# =============================================================================
+# systemd unit — keeps the Node backend running, restarts it if it crashes,
+# starts it on boot, and sends its console.log output to the journal.
+#   Logs:    journalctl -u jawai-backend -f
+#   Restart: sudo systemctl restart jawai-backend
+# Installed to: /etc/systemd/system/jawai-backend.service
+# =============================================================================
+[Unit]
+Description=Jawai Unfiltered backend (Node/Express)
+After=network-online.target mysql.service
+Wants=network-online.target
+Requires=mysql.service
+
+[Service]
+Type=simple
+User=jawai
+Group=jawai
+WorkingDirectory=/srv/jawai/app/backend
+# Secrets live outside the code folder so a deploy never overwrites them.
+EnvironmentFile=/etc/jawai/backend.env
+# The app saves uploads to $HOME/public_html/uploads.
+Environment=HOME=/srv/jawai
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+
+# Keep a runaway process from taking the whole 4 GB VPS down.
+MemoryMax=1G
+
+# Hardening: read-only OS, writable uploads only.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/jawai/public_html/uploads
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

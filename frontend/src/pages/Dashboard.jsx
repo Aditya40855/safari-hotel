@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { listBookings, getHotelById, getSafariById } from "../lib/api"; // Added fetchers
+import { listBookings, getHotelById, getSafariById, API_BASE } from "../lib/api"; // Added fetchers
 import { useNavigate } from "react-router-dom";
 import SafeImage from "@/components/SafeImage";
 import { ASSET_BASE } from "@/lib/api";
@@ -188,7 +188,7 @@ export default function Dashboard() {
     );
 
     try {
-      const url = (import.meta.env.VITE_API_URL || "") + `/api/bookings/${b.id}`;
+      const url = `${API_BASE}/bookings/${b.id}`;
       // In a real app, use the deleteBooking() from api.js, here we patch manually or DELETE
       // Assuming your backend DELETE actually deletes the row, we might just remove it.
       // But usually 'cancel' means status update. Your backend DELETE removes it.

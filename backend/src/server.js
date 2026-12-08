@@ -21,6 +21,7 @@ const {
 } = require('./services/mailer');
 
 const db = require("./db"); 
+const cmsPages = require("./cms/routes/pages");
 
 const app = express();
 app.use(cors({
@@ -46,16 +47,24 @@ app.options('*', (req, res) => {
 app.options('*', cors());
 
 app.use(express.json());
+app.use("/api/cms/pages", cmsPages);
 
 
 app.use(require('./routes/sitemap'));
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key-change-this";
-const UPLOAD_DIR = path.join(
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  console.error("❌ JWT_SECRET is not set. Refusing to start.");
+  process.exit(1);
+}
+// Optional UPLOAD_DIR override; otherwise $HOME/public_html/uploads
+// (on the VPS, systemd sets HOME=/srv/jawai).
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(
   process.env.HOME || "/home/jawaiunf",
   "public_html",
   "uploads"
 );
+
 
 // Ensure uploads folder exists
 if (!fs.existsSync(UPLOAD_DIR)) {
@@ -323,6 +332,7 @@ app.get("/api/hotels", async (req, res) => {
     res.status(500).json({ error: "db error" });
   }
 });
+
 
 app.get("/api/hotels/:identifier", async (req, res) => {
   const { identifier } = req.params;

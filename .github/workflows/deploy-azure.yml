@@ -1,0 +1,112 @@
+# =============================================================================
+# Deploy to the Azure VM on every push to main.
+#   job 1 (build):  install + build the React app on a GitHub runner
+#   job 2 (deploy): rsync frontend + backend to the VM over SSH,
+#                   install backend deps, restart, then health-check.
+# Repo secrets needed (bootstrap-app.sh prints them):
+#   AZURE_VM_HOST, AZURE_VM_SSH_KEY, AZURE_VM_KNOWN_HOSTS
+# When this works, delete .github/workflows/deploy-backend.yml (the old FTP
+# deploy to cPanel) and .cpanel.yml so both don't run.
+# =============================================================================
+name: Deploy to Azure VM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/deploy-azure.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-azure-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  VM_USER: jawai
+  FRONTEND_DIR: /var/www/jawai/frontend
+  BACKEND_DIR: /srv/jawai/app/backend
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist
+
+      - name: Set up SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.AZURE_VM_SSH_KEY }}" > ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.AZURE_VM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Upload frontend
+        run: |
+          rsync -az --delete dist/ \
+            "${VM_USER}@${{ secrets.AZURE_VM_HOST }}:${FRONTEND_DIR}/"
+
+      - name: Upload backend
+        run: |
+          rsync -az --delete \
+            --exclude node_modules --exclude .env --exclude uploads \
+            backend/ "${VM_USER}@${{ secrets.AZURE_VM_HOST }}:${BACKEND_DIR}/"
+
+      - name: Install deps and restart
+        run: |
+          ssh "${VM_USER}@${{ secrets.AZURE_VM_HOST }}" bash -se <<'REMOTE'
+            set -euo pipefail
+            cd /srv/jawai/app/backend
+            npm ci --omit=dev --no-audit --no-fund
+            sudo /usr/bin/systemctl restart jawai-backend
+            sleep 3
+            sudo /usr/bin/systemctl is-active jawai-backend
+          REMOTE
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.jawaiunfiltered.com/api/cities" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 5
+          done
+          echo "API did not return 200. On the VM run: journalctl -u jawai-backend -n 100"
+          exit 1
+
+      - name: Clean up key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
