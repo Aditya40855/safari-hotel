@@ -148,7 +148,7 @@ export default function SafariDetail() {
         <h1 className="text-3xl font-bold text-gray-900">{safari.name || safari.title}</h1>
         <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
             <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded capitalize">
-                {safari.city_slug}
+                Jawai, Rajasthan
             </span>
             <span>⏱ {safari.duration}</span>
         </div>

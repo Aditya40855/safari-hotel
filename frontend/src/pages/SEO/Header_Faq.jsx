@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import React, { useMemo, useState } from "react";
+import { Helmet } from "react-helmet-async";
+import { useNavigate } from "react-router-dom";
+import { Search, HelpCircle, ShieldCheck, Wallet, Users, X } from "lucide-react";
+import { PageHero, Chips, AccordionItem, CTABand, EmptyState } from "@/components/ui";
+
+const SITE = "https://www.jawaiunfiltered.com";
 
 // Utility to get current month and year for "Last updated"
 const getLastUpdatedString = () => {
   const now = new Date();
-  const month = now.toLocaleString('default', { month: 'long' });
-  const year = now.getFullYear();
-  return `${month} ${year}`;
+  return `${now.toLocaleString("default", { month: "long" })} ${now.getFullYear()}`;
 };
 
 const faqData = [
@@ -443,172 +446,131 @@ const faqData = [
   }
 ];
 
-const FAQPage = () => {
-  const [openIndex, setOpenIndex] = useState(null);
+// Group questions into topics (data order + keywords for the later items)
+function topicOf(item, i) {
+  if (i < 5) return "safari";
+  if (i < 10) return "booking";
+  if (i < 15) return "stays";
+  if (i < 20) return "wildlife";
+  if (i < 33) return "pricing";
+  const q = item.question.toLowerCase();
+  if (/safe|famil|child|elderly|senior|medical|age /.test(q)) return "safety";
+  if (/price|pricing|budget|cost|luxury/.test(q)) return "pricing";
+  if (/leopard|wildlife|bird|photograph|animal|route|tracker|terrain|population/.test(q)) return "wildlife";
+  return "booking";
+}
 
-  // Build JSON-LD structured data for FAQ
+const TOPICS = [
+  { value: "", label: "All" },
+  { value: "safari", label: "Leopard safaris" },
+  { value: "booking", label: "Booking & travel" },
+  { value: "pricing", label: "Prices" },
+  { value: "safety", label: "Safety & families" },
+  { value: "wildlife", label: "Wildlife & photos" },
+  { value: "stays", label: "Stays" },
+];
+
+const featuredAnswers = [
+  {
+    icon: ShieldCheck,
+    q: "Is Jawai leopard safari safe?",
+    a: "Yes. Safaris are run by trained local guides in safari vehicles, and safety comes first.",
+    link: "/jawai-guide/travel-awareness/jawai-safari-safety",
+    linkText: "Safety guide",
+  },
+  {
+    icon: Wallet,
+    q: "What does a Jawai safari typically cost?",
+    a: "Safari prices start from ₹3,000–₹7,000 per person depending on season and package.",
+    link: "/jawai-guide/safari-pricing-guide",
+    linkText: "Full pricing details",
+  },
+  {
+    icon: Users,
+    q: "Is Jawai suitable for families?",
+    a: "Absolutely. Jawai offers family-friendly safaris and comfortable stays.",
+    link: "/jawai-guide/jawai-safari-cost-for-2-4-families",
+    linkText: "Family travel tips",
+  },
+];
+
+const strip = (html) => html.replace(/<[^>]+>/g, "").replace(/&rarr;/g, "→");
+
+const FAQPage = () => {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState("");
+  const [open, setOpen] = useState(() => new Set(faqData.map((f, i) => (f.isExpandedByDefault ? i : null)).filter((i) => i !== null).slice(0, 2)));
+
+  const items = useMemo(() => faqData.map((f, i) => ({ ...f, i, topic: topicOf(f, i) })), []);
+
+  const counts = useMemo(() => items.reduce((m, x) => ((m[x.topic] = (m[x.topic] || 0) + 1), m), {}), [items]);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter(
+      (x) => (!topic || x.topic === topic) && (!q || x.question.toLowerCase().includes(q) || strip(x.answer).toLowerCase().includes(q))
+    );
+  }, [items, topic, query]);
+
+  const toggle = (i) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      next.has(i) ? next.delete(i) : next.add(i);
+      return next;
+    });
+
+  // Keep in-app links inside answers as client-side navigation
+  const onAnswerClick = (e) => {
+    const a = e.target.closest("a");
+    if (a && a.getAttribute("href")?.startsWith("/")) {
+      e.preventDefault();
+      navigate(a.getAttribute("href"));
+    }
+  };
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": faqData.map(item => ({
+    mainEntity: faqData.map((item) => ({
       "@type": "Question",
-      "name": item.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": item.answer
-      }
-    }))
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 
-  // Category section header indexes (based on faqData order)
-  const categoryHeaders = [
-    { index: 0, label: "Safari Safety" },
-    { index: 5, label: "Booking & Logistics" },
-    { index: 10, label: "Families & Kids" },
-    { index: 15, label: "Leopard Behavior & Wildlife" },
-    { index: 20, label: "Pricing & Budget" }
-    // Adjust indexes as per faqData structure if needed
-  ];
-
-  // Featured Quick Answer Box content
-  const featuredAnswers = [
-    {
-      q: "Is Jawai leopard safari safe?",
-      a: (
-        <>
-          Yes, safaris are conducted by trained local guides and safety is a top priority.{' '}
-          <a href="/jawai-guide/safety" className="text-orange-600 underline">See our safety guide</a>.
-        </>
-      )
-    },
-    {
-      q: "What does a Jawai safari typically cost?",
-      a: (
-        <>
-          Safari prices start from ₹3,000–₹7,000 per person depending on season and package.{' '}
-          <a href="/jawai-guide/safari-pricing" className="text-orange-600 underline">Full pricing details</a>.
-        </>
-      )
-    },
-    {
-      q: "Is Jawai suitable for families?",
-      a: (
-        <>
-          Absolutely. Jawai offers family-friendly safaris and comfortable stays.{' '}
-          <a href="/jawai-guide/family-safaris" className="text-orange-600 underline">Family travel tips</a>.
-        </>
-      )
-    }
-  ];
-
-  // Helper to append "Learn more →" for long answers (basic heuristic: >180 chars)
-  const appendLearnMore = (answer, index) => {
-    let learnMoreLink = null;
-    // Map FAQ index or keywords to relevant guide links
-    if (
-      /safety|safe|permit/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/safety";
-    } else if (
-      /price|cost|budget|discount|seasonal offer/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/safari-pricing";
-    } else if (
-      /family|child|kid|elderly|senior/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/family-safaris";
-    } else if (
-      /route|terrain|track|photography|photo/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/photography";
-    } else if (
-      /best time|season|month/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/best-time";
-    } else if (
-      /eco|green|sustainable/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/eco-safaris";
-    } else if (
-      /about us|credibility/i.test(answer)
-    ) {
-      learnMoreLink = "/jawai-guide/about-us";
-    }
-    if (answer.length > 180 && learnMoreLink) {
-      return (
-        <>
-          <span dangerouslySetInnerHTML={{ __html: answer }} />
-          {' '}
-          <a href={learnMoreLink} className="text-orange-600 underline ml-1" target="_blank" rel="noopener noreferrer">Learn more &rarr;</a>
-        </>
-      );
-    } else {
-      // Render as HTML if answer contains anchor tags
-      if (/<a\s/i.test(answer)) {
-        return <span dangerouslySetInnerHTML={{ __html: answer }} />;
-      }
-      return answer;
-    }
-  };
-
-  // Speakable Schema: expanded to include safety, pricing, family, leopard behavior FAQs
   const speakableJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "speakable": {
+    speakable: {
       "@type": "SpeakableSpecification",
-      "cssSelector": [
-        "#faq-question-0",     // Best time (existing)
-        "#faq-question-1",     // Chances of leopard sighting (existing)
-        "#faq-question-4",     // Open-top 4x4 safety (safety)
-        "#faq-question-5",     // How to reach (existing)
-        "#faq-question-20",    // Jawai Safari Price Calculator (pricing)
-        "#faq-question-30",    // Is leopard safari safe for families (safety/family)
-        "#faq-question-32",    // What factors influence pricing (pricing)
-        "#faq-question-60",    // Steps for guest safety (safety)
-        "#faq-question-73",    // Is the safari suitable for children and families (family)
-        "#faq-question-31"     // Leopard behavior vs tigers (leopard behavior)
-      ]
-    }
+      cssSelector: [0, 1, 4, 5, 20, 30, 32, 60, 73, 31].map((n) => `#faq-question-${n}-q`),
+    },
   };
 
-  // Breadcrumb Schema
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://jawaiunfiltered.com/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Jawai Guide",
-        "item": "https://jawaiunfiltered.com/jawai-guide"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "FAQs",
-        "item": "https://jawaiunfiltered.com/faq"
-      }
-    ]
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Jawai Guide", item: `${SITE}/jawai-guide` },
+      { "@type": "ListItem", position: 3, name: "FAQs", item: `${SITE}/faq` },
+    ],
   };
 
+  const topicOptions = TOPICS.map((t) => ({ ...t, count: t.value ? counts[t.value] || 0 : items.length }));
+
   return (
-    <div className="bg-gray-50 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-sand-50 pb-20">
       <Helmet>
         <title>Frequently Asked Questions | Jawai Leopard Safari & Stays</title>
         <meta name="description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
         <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://jawaiunfiltered.com/faq" />
+        <link rel="canonical" href={`${SITE}/faq`} />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Jawai Leopard Safari FAQs | Jawai Unfiltered" />
         <meta property="og:description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
-        <meta property="og:url" content="https://jawaiunfiltered.com/faq" />
+        <meta property="og:url" content={`${SITE}/faq`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Jawai Leopard Safari FAQs | Jawai Unfiltered" />
         <meta name="twitter:description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
@@ -617,275 +579,85 @@ const FAQPage = () => {
         <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>
       </Helmet>
 
-      <div className="max-w-3xl mx-auto">
-        {/* Header Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
-            Planning Your <span className="text-orange-600">Jawai Adventure?</span>
-          </h1>
-          <h2 className="sr-only">Jawai Leopard Safari Frequently Asked Questions</h2>
-          <p className="text-lg text-gray-600">
-            Everything you need to know about safaris, stays, and the wild leopards of Rajasthan.
-          </p>
+      <PageHero
+        eyebrow="Help centre"
+        eyebrowIcon={HelpCircle}
+        title="Planning your"
+        accent="Jawai adventure?"
+        sub="Everything you need to know about safaris, stays and the wild leopards of Rajasthan."
+        crumbs={[{ label: "Home", to: "/" }, { label: "Jawai Guide", to: "/jawai-guide" }, { label: "FAQ" }]}
+        scene={false}
+      >
+        <h2 className="sr-only">Jawai Leopard Safari Frequently Asked Questions</h2>
+        <label className="relative mx-auto block max-w-xl">
+          <span className="sr-only">Search questions</span>
+          <Search size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search e.g. kids, price, best time…"
+            className="h-14 w-full rounded-2xl bg-white pl-12 pr-12 text-base text-stone-900 shadow-xl outline-none focus:ring-4 focus:ring-saffron-400/40"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-stone-100 text-stone-500">
+              <X size={16} />
+            </button>
+          )}
+        </label>
+      </PageHero>
+
+      <div className="mx-auto max-w-4xl px-4 md:px-6">
+        {/* Quick answers */}
+        <div className="ju-stagger ju-noscroll -mx-4 -mt-8 relative z-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+          {featuredAnswers.map(({ icon: Icon, q, a, link, linkText }) => (
+            <div key={q} className="w-[80%] shrink-0 snap-start rounded-3xl bg-white p-5 shadow-lg ring-1 ring-stone-200/70 md:w-auto">
+              <Icon className="text-saffron-600" size={22} />
+              <h3 className="mt-3 font-semibold text-stone-900">{q}</h3>
+              <p className="mt-1 text-sm text-stone-500">{a}</p>
+              <button onClick={() => navigate(link)} className="mt-3 text-sm font-bold text-saffron-600 hover:underline">
+                {linkText} →
+              </button>
+            </div>
+          ))}
         </div>
 
-        {/* Authority Framing + Audience Section */}
-        <div className="mb-6 bg-white rounded-2xl shadow border border-gray-100 px-6 py-5">
-          <p className="text-base text-gray-700 mb-2 font-medium">
-            <span className="font-semibold text-orange-700">Expert Answers:</span> Every response here is curated and reviewed by local Jawai trackers, safari planners, and on-ground experts with years of real-world experience in the region.
-          </p>
-          <div className="text-sm text-gray-500 mb-2">
-            Last updated: {getLastUpdatedString()} &bull; Reviewed by Jawai Unfiltered local safari experts
-          </div>
-          <div className="mt-3">
-            <span className="font-semibold text-gray-800">Who this FAQ is for:</span>
-            <ul className="list-disc pl-5 mt-1 text-gray-600 text-sm">
-              <li>First-time visitors</li>
-              <li>Families</li>
-              <li>Photographers</li>
-              <li>Budget planners</li>
-              <li>Safety-conscious travelers</li>
-            </ul>
-          </div>
+        <p className="mt-6 text-center text-xs text-stone-400">
+          Reviewed by Jawai Unfiltered local safari experts · Last updated {getLastUpdatedString()}
+        </p>
+
+        {/* Topics */}
+        <div className="sticky top-16 z-20 -mx-4 mt-6 bg-sand-50/90 px-4 py-3 backdrop-blur-md md:mx-0 md:px-0">
+          <Chips label="Topics" options={topicOptions} value={topic} onChange={setTopic} />
         </div>
 
-        {/* Featured Quick Answer Box */}
-        <div className="mb-8 bg-orange-50 border-l-4 border-orange-500 rounded-xl px-6 py-5 shadow-sm">
-          <div className="mb-2 font-semibold text-orange-700">Quick Answers</div>
-          <dl className="space-y-2">
-            {featuredAnswers.map((item, idx) => (
-              <div key={idx}>
-                <dt className="font-medium text-gray-800">
-                  <span className="mr-1 text-orange-600">Q.</span>{item.q}
-                </dt>
-                <dd className="ml-5 text-gray-700">{item.a}</dd>
-              </div>
+        <p className="mt-2 mb-4 text-sm text-stone-500" aria-live="polite">
+          {results.length} question{results.length === 1 ? "" : "s"}
+          {query && <> for “{query}”</>}
+        </p>
+
+        {results.length === 0 ? (
+          <EmptyState icon={Search} title="No matching questions" text="Try a different word — or just ask us on WhatsApp.">
+            <button onClick={() => { setQuery(""); setTopic(""); }} className="rounded-2xl bg-dusk-900 px-6 py-3 font-semibold text-white">
+              Show all questions
+            </button>
+          </EmptyState>
+        ) : (
+          <div className="grid gap-3" onClick={onAnswerClick}>
+            {results.map((item) => (
+              <AccordionItem key={item.i} id={`faq-question-${item.i}`} question={item.question} open={open.has(item.i)} onToggle={() => toggle(item.i)}>
+                <span className="[&_a]:font-semibold [&_a]:text-saffron-600 [&_a]:underline-offset-4 hover:[&_a]:underline" dangerouslySetInnerHTML={{ __html: item.answer }} />
+              </AccordionItem>
             ))}
-          </dl>
-        </div>
-
-        {/* FAQ Accordion with Category Grouping and "People Also Ask" Formatting */}
-        + <div className="space-y-4">
-          {/* --- FAQ Category Sections with semantic signals and comments --- */}
-          {/* Safari Safety */}
-          {/* FAQ Category: Safari Safety – short answers, link to safety guide */}
-          <section data-faq-category="Safari Safety">
-            {faqData.slice(0, 5).map((item, index) => (
-              <div
-                key={index}
-                className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-md"
-                itemProp="mainEntity" itemScope itemType="https://schema.org/Question"
-              >
-                <button
-                  onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                  className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
-                  aria-expanded={openIndex === index}
-                  aria-controls={`faq-answer-${index}`}
-                  id={`faq-question-${index}`}
-                >
-                  <span className="text-lg font-semibold text-gray-800 pr-8 flex items-center" itemProp="name">
-                    <span className="inline-block mr-2 text-orange-500 font-bold">Q.</span>
-                    {item.question}
-                  </span>
-                  <span className={`transform transition-transform duration-200 text-orange-600 font-bold text-2xl ${openIndex === index ? 'rotate-45' : 'rotate-0'}`}>
-                    +
-                  </span>
-                </button>
-                <div
-                  className={`transition-all duration-300 ease-in-out ${item.isExpandedByDefault && openIndex === null ? 'max-h-96 opacity-100' : openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}
-                  itemProp="acceptedAnswer" itemScope itemType="https://schema.org/Answer"
-                  id={`faq-answer-${index}`}
-                  aria-labelledby={`faq-question-${index}`}
-                >
-                  <div className="p-5 pt-0 text-gray-600 leading-relaxed border-t border-gray-50" itemProp="text">
-                    {appendLearnMore(item.answer, index)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </section>
-          {/* Booking & Logistics */}
-          {/* FAQ Category: Booking & Logistics – short answers, link to logistics guide */}
-          <section data-faq-category="Booking & Logistics">
-            {faqData.slice(5, 10).map((item, idx) => {
-              const index = 5 + idx;
-              return (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-md"
-                  itemProp="mainEntity" itemScope itemType="https://schema.org/Question"
-                >
-                  <button
-                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                    className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
-                    aria-expanded={openIndex === index}
-                    aria-controls={`faq-answer-${index}`}
-                    id={`faq-question-${index}`}
-                  >
-                    <span className="text-lg font-semibold text-gray-800 pr-8 flex items-center" itemProp="name">
-                      <span className="inline-block mr-2 text-orange-500 font-bold">Q.</span>
-                      {item.question}
-                    </span>
-                    <span className={`transform transition-transform duration-200 text-orange-600 font-bold text-2xl ${openIndex === index ? 'rotate-45' : 'rotate-0'}`}>
-                      +
-                    </span>
-                  </button>
-                  <div
-                    className={`transition-all duration-300 ease-in-out ${item.isExpandedByDefault && openIndex === null ? 'max-h-96 opacity-100' : openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}
-                    itemProp="acceptedAnswer" itemScope itemType="https://schema.org/Answer"
-                    id={`faq-answer-${index}`}
-                    aria-labelledby={`faq-question-${index}`}
-                  >
-                    <div className="p-5 pt-0 text-gray-600 leading-relaxed border-t border-gray-50" itemProp="text">
-                      {appendLearnMore(item.answer, index)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-          {/* Families & Kids */}
-          {/* FAQ Category: Families & Kids – short answers, link to family/kids guide */}
-          <section data-faq-category="Families & Kids">
-            {faqData.slice(10, 15).map((item, idx) => {
-              const index = 10 + idx;
-              return (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-md"
-                  itemProp="mainEntity" itemScope itemType="https://schema.org/Question"
-                >
-                  <button
-                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                    className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
-                    aria-expanded={openIndex === index}
-                    aria-controls={`faq-answer-${index}`}
-                    id={`faq-question-${index}`}
-                  >
-                    <span className="text-lg font-semibold text-gray-800 pr-8 flex items-center" itemProp="name">
-                      <span className="inline-block mr-2 text-orange-500 font-bold">Q.</span>
-                      {item.question}
-                    </span>
-                    <span className={`transform transition-transform duration-200 text-orange-600 font-bold text-2xl ${openIndex === index ? 'rotate-45' : 'rotate-0'}`}>
-                      +
-                    </span>
-                  </button>
-                  <div
-                    className={`transition-all duration-300 ease-in-out ${item.isExpandedByDefault && openIndex === null ? 'max-h-96 opacity-100' : openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}
-                    itemProp="acceptedAnswer" itemScope itemType="https://schema.org/Answer"
-                    id={`faq-answer-${index}`}
-                    aria-labelledby={`faq-question-${index}`}
-                  >
-                    <div className="p-5 pt-0 text-gray-600 leading-relaxed border-t border-gray-50" itemProp="text">
-                      {appendLearnMore(item.answer, index)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-          {/* Leopard Behavior & Wildlife */}
-          {/* FAQ Category: Leopard Behavior & Wildlife – short answers, link to wildlife/behavior/photography guide */}
-          <section data-faq-category="Leopard Behavior & Wildlife">
-            {faqData.slice(15, 20).map((item, idx) => {
-              const index = 15 + idx;
-              return (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-md"
-                  itemProp="mainEntity" itemScope itemType="https://schema.org/Question"
-                >
-                  <button
-                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                    className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
-                    aria-expanded={openIndex === index}
-                    aria-controls={`faq-answer-${index}`}
-                    id={`faq-question-${index}`}
-                  >
-                    <span className="text-lg font-semibold text-gray-800 pr-8 flex items-center" itemProp="name">
-                      <span className="inline-block mr-2 text-orange-500 font-bold">Q.</span>
-                      {item.question}
-                    </span>
-                    <span className={`transform transition-transform duration-200 text-orange-600 font-bold text-2xl ${openIndex === index ? 'rotate-45' : 'rotate-0'}`}>
-                      +
-                    </span>
-                  </button>
-                  <div
-                    className={`transition-all duration-300 ease-in-out ${item.isExpandedByDefault && openIndex === null ? 'max-h-96 opacity-100' : openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}
-                    itemProp="acceptedAnswer" itemScope itemType="https://schema.org/Answer"
-                    id={`faq-answer-${index}`}
-                    aria-labelledby={`faq-question-${index}`}
-                  >
-                    <div className="p-5 pt-0 text-gray-600 leading-relaxed border-t border-gray-50" itemProp="text">
-                      {appendLearnMore(item.answer, index)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-          {/* Pricing & Budget */}
-          {/* FAQ Category: Pricing & Budget – short answers, link to pricing guide */}
-          <section data-faq-category="Pricing & Budget">
-            {faqData.slice(20).map((item, idx) => {
-              const index = 20 + idx;
-              return (
-                <div
-                  key={index}
-                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transition-all duration-200 hover:shadow-md"
-                  itemProp="mainEntity" itemScope itemType="https://schema.org/Question"
-                >
-                  <button
-                    onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                    className="w-full flex items-center justify-between p-5 text-left focus:outline-none"
-                    aria-expanded={openIndex === index}
-                    aria-controls={`faq-answer-${index}`}
-                    id={`faq-question-${index}`}
-                  >
-                    <span className="text-lg font-semibold text-gray-800 pr-8 flex items-center" itemProp="name">
-                      <span className="inline-block mr-2 text-orange-500 font-bold">Q.</span>
-                      {item.question}
-                    </span>
-                    <span className={`transform transition-transform duration-200 text-orange-600 font-bold text-2xl ${openIndex === index ? 'rotate-45' : 'rotate-0'}`}>
-                      +
-                    </span>
-                  </button>
-                  <div
-                    className={`transition-all duration-300 ease-in-out ${item.isExpandedByDefault && openIndex === null ? 'max-h-96 opacity-100' : openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'} overflow-hidden`}
-                    itemProp="acceptedAnswer" itemScope itemType="https://schema.org/Answer"
-                    id={`faq-answer-${index}`}
-                    aria-labelledby={`faq-question-${index}`}
-                  >
-                    <div className="p-5 pt-0 text-gray-600 leading-relaxed border-t border-gray-50" itemProp="text">
-                      {appendLearnMore(item.answer, index)}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-        </div>
-
-        {/* Call to Action Section */}
-        <div className="mt-16 bg-orange-600 rounded-3xl p-8 text-center text-white shadow-xl">
-          <h2 className="text-2xl font-bold mb-2">Still have questions?</h2>
-          <p className="mb-6 opacity-90">
-            Our safari experts are available 24/7 to help you plan your trip.{' '}
-            <a
-              href="/safaris"
-              className="inline-block bg-white text-orange-600 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition shadow-lg"
-            >
-              Explore Jawai Leopard Safaris
-            </a>
-          </p>
-          <a
-            href="/contact"
-            className="inline-block bg-white text-orange-600 px-8 py-3 rounded-full font-bold hover:bg-gray-100 transition shadow-lg"
-          >
-            Contact Support
-          </a>
-        </div>
+          </div>
+        )}
       </div>
+
+      <CTABand
+        title="Still have questions?"
+        text="Our local team is happy to help you plan — message us any time."
+        message="Hello Jawai Unfiltered, I have a question about my Jawai trip."
+      />
     </div>
   );
 };

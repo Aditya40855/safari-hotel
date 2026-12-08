@@ -1,138 +1,44 @@
 // src/pages/Safaris.jsx
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getSafaris } from "../lib/api";
-import SafeImage from "../components/SafeImage";
-import Price from "../components/Price";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { CarFront, Sunrise, Binoculars, Coffee, Mountain, Users, Camera } from "lucide-react";
+import { getSafaris } from "../lib/api";
+import { PageHero, SectionHeading, CTABand } from "@/components/ui";
+import ListingExplorer from "@/components/ui/ListingExplorer";
+import useReveal from "@/hooks/useReveal";
 
-// ASSET BASE
-// Local  → http://localhost:4000
-// Prod   → same origin (empty string works)
-const ASSET_BASE =
-  typeof window !== "undefined" && window.location.hostname === "localhost"
-    ? "http://localhost:4000"
-    : "";
+const SITE = "https://www.jawaiunfiltered.com";
 
-/* ----------------------------- */
-/* SAFARI CARD                   */
-/* ----------------------------- */
-function SafariCard({ s }) {
-  // --- Normalize images ---
-  let images = [];
+const STEPS = [
+  { icon: Sunrise, t: "Early start", d: "Pickup before sunrise or in the late afternoon, when leopards are most active." },
+  { icon: Binoculars, t: "Tracking the hills", d: "Your tracker scans the granite ridges, caves and paw prints on the trails." },
+  { icon: Mountain, t: "Quiet time at the rocks", d: "When a leopard shows up, we wait patiently — no chasing, no crowding." },
+  { icon: Coffee, t: "Chai & the drive back", d: "A short break with a view, then back to your stay. Drives are about 3–4 hours." },
+];
 
-  if (Array.isArray(s.images)) {
-    images = s.images;
-  } else if (typeof s.images === "string") {
-    try {
-      images = JSON.parse(s.images);
-    } catch {
-      images = [];
-    }
-  }
-
-  // --- Pick image or fallback ---
-  let img =
-    images.length > 0
-      ? images[0]
-      : "/images/safari-placeholder.jpg";
-
-  // --- Prefix uploads correctly ---
-  if (typeof img === "string" && img.startsWith("/uploads")) {
-    img = `${ASSET_BASE}${img}`;
-  }
-
-  return (
-    <div className="bg-white rounded-xl shadow p-4 flex flex-col border">
-      <div className="w-full h-52 bg-gray-100 rounded overflow-hidden relative border-b">
-        <SafeImage
-          src={img}
-          alt={s.name || s.title || "Safari"}
-          className="object-cover w-full h-full hover:scale-105 transition duration-500"
-          loading="lazy"
-        />
-
-        {s.duration && (
-          <div className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
-            {s.duration}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-3 flex-1">
-        <h3 className="font-semibold text-lg">
-          {s.name || s.title}
-        </h3>
-
-        <p className="text-sm text-gray-600 mt-1">
-          City:{" "}
-          <span className="capitalize">{s.city_slug}</span> •{" "}
-          <div className="mt-1">
-            <Price
-              price={Number(s.price)}
-              discount={s.discount_percent || 0}
-            />
-          </div>
-        </p>
-
-        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-          {s.description}
-        </p>
-      </div>
-
-      <div className="mt-4 flex gap-2">
-        <Link
-          to={`/safaris/${s.id}`}
-          className="flex-1 py-2 text-center bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 transition font-medium"
-        >
-          View Details
-        </Link>
-
-        <Link
-          to={`/safaris/${s.id}`}
-          className="flex-1 py-2 text-center bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition font-medium"
-        >
-          Book Now
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-/* ----------------------------- */
-/* SAFARIS PAGE                  */
-/* ----------------------------- */
 export default function Safaris() {
+  const pageRef = useRef(null);
   const [safaris, setSafaris] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let mounted = true;
+  const load = useCallback(() => {
     setLoading(true);
     setError("");
-
     getSafaris()
-      .then((list) => {
-        if (!mounted) return;
-        setSafaris(Array.isArray(list) ? list : []);
-      })
+      .then((list) => setSafaris(Array.isArray(list) ? list : []))
       .catch((err) => {
         console.error("Failed to load safaris:", err);
-        if (mounted) setError("Could not load safaris");
+        setError("Could not load safaris");
       })
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
-
-    return () => {
-      mounted = false;
-    };
+      .finally(() => setLoading(false));
   }, []);
 
-  const canonicalUrl = typeof window !== "undefined" ? window.location.href : "https://www.example.com/safaris";
+  useEffect(() => { load(); }, [load]);
+  useReveal(pageRef, [loading]);
 
-  // JSON-LD structured data
+  const canonicalUrl = `${SITE}/safaris`;
+
   const jsonLdCollectionPage = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -149,7 +55,7 @@ export default function Safaris() {
     "itemListElement": safaris.map((s, index) => ({
       "@type": "ListItem",
       "position": index + 1,
-      "url": `${canonicalUrl}/${s.id}`,
+      "url": `${canonicalUrl}/${s.slug || s.id}`,
       "name": s.name || s.title || `Safari ${s.id}`
     }))
   };
@@ -158,18 +64,8 @@ export default function Safaris() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.example.com/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Safaris",
-        "item": canonicalUrl
-      }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE}/` },
+      { "@type": "ListItem", "position": 2, "name": "Safaris", "item": canonicalUrl }
     ]
   };
 
@@ -221,37 +117,23 @@ export default function Safaris() {
     ]
   };
 
-  // SearchAction schema
-  const jsonLdSearchAction = {
-    "@context": "https://schema.org",
-    "@type": "SearchAction",
-    "target": `${canonicalUrl}?search={search_term_string}`,
-    "query-input": "required name=search_term_string"
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50 pt-8 pb-12">
+    <div ref={pageRef} className="min-h-screen bg-sand-50 pb-20">
       <Helmet>
         <title>Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences</title>
         <meta name="description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
         <link rel="canonical" href={canonicalUrl} />
-        {/* Open Graph tags */}
         <meta property="og:title" content="Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences" />
         <meta property="og:description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:image" content={`${ASSET_BASE}/images/safari-placeholder.jpg`} />
-        {/* Twitter Card tags */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences" />
         <meta name="twitter:description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
-        <meta name="twitter:image" content={`${ASSET_BASE}/images/safari-placeholder.jpg`} />
-        {/* JSON-LD structured data */}
         <script type="application/ld+json">{JSON.stringify(jsonLdCollectionPage)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdItemList)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdBreadcrumbList)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdFAQPage)}</script>
-        <script type="application/ld+json">{JSON.stringify(jsonLdSearchAction)}</script>
       </Helmet>
 
       {/* Invisible semantic SEO section for rich keywords */}
@@ -261,8 +143,6 @@ export default function Safaris() {
           Safari, wildlife tours, guided safaris, nature exploration, adventure travel, eco-tourism, safari booking, wild tours, safari destinations, safari packages, safari holidays, safari experiences, safari vacations, safari tours, safari wildlife, safari lodges, safari guides, safari trips, safari expeditions.
         </p>
       </section>
-
-      {/* Additional hidden semantic SEO section with internal-link-style keyword phrases */}
       <section aria-hidden="true" className="sr-only">
         <h2>Internal Link Keywords</h2>
         <p>
@@ -270,35 +150,50 @@ export default function Safaris() {
         </p>
       </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-3xl font-bold mb-2">
-          Safari Adventures
-        </h1>
+      <PageHero
+        eyebrow="Jeep safaris"
+        eyebrowIcon={CarFront}
+        title="Leopard safaris in"
+        accent="Jawai"
+        sub="Open jeeps, local trackers and the granite hills at golden hour. Pick a safari below — we confirm your slot on WhatsApp."
+        crumbs={[{ label: "Home", to: "/" }, { label: "Safaris" }]}
+      >
+        <ul className="flex flex-wrap justify-center gap-2 text-xs sm:text-sm">
+          {[
+            [Sunrise, "Morning & evening slots"],
+            [Users, "Private jeeps"],
+            [Camera, "Photographer friendly"],
+          ].map(([Icon, t]) => (
+            <li key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-white/85 ring-1 ring-white/15">
+              <Icon size={14} className="text-saffron-400" /> {t}
+            </li>
+          ))}
+        </ul>
+      </PageHero>
 
-        <p className="text-gray-600 mb-8">
-          Explore the wild with our expert-guided tours.
-        </p>
-
-        {loading ? (
-          <div className="text-center py-12 text-gray-500">
-            Loading adventures…
-          </div>
-        ) : error ? (
-          <div className="bg-red-50 text-red-600 p-4 rounded">
-            {error}
-          </div>
-        ) : safaris.length === 0 ? (
-          <div className="text-gray-600 bg-white p-8 rounded shadow text-center">
-            No safaris available right now.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {safaris.map((s) => (
-              <SafariCard key={s.id} s={s} />
-            ))}
-          </div>
-        )}
+      <div className="mx-auto max-w-7xl px-4 md:px-6 pt-8">
+        <ListingExplorer type="safari" items={safaris} loading={loading} error={error} onRetry={load} />
       </div>
+
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <SectionHeading eyebrow="What to expect" title="A morning in leopard country" sub="Every drive is different, but most follow this rhythm." />
+        <ol className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+          {STEPS.map(({ icon: Icon, t, d }, i) => (
+            <li key={t} className="relative w-[78%] shrink-0 snap-start rounded-3xl bg-white p-6 ring-1 ring-stone-200/70 sm:w-auto">
+              <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-sand-200">0{i + 1}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-600"><Icon size={22} /></span>
+              <h3 className="mt-5 font-display text-xl font-semibold">{t}</h3>
+              <p className="mt-1.5 text-sm text-stone-500">{d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <CTABand
+        title="Not sure which safari to pick?"
+        text="Tell us your dates and group — we'll suggest the best slot and route for you."
+        message="Hello Jawai Unfiltered, please help me choose a Jawai safari."
+      />
     </div>
   );
 }

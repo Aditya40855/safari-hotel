@@ -1,213 +1,67 @@
-/****
+/**
  * priceCalculator.route.js
- * ------------------------
- * Public API route for price calculation.
+ * POST /api/price-calculator/calculate
  *
- * Responsibilities:
- * - Validate incoming payload
- * - Load JSON pricing data
- * - Run pricing engine
- * - Return clean, frontend-ready response
+ * Returns a price range for the visitor's picks and, when they gave a budget,
+ * whether it fits. If it doesn't, it suggests the real plan closest to their
+ * budget, or (if nothing fits) the cheapest plan so the team can talk it through.
  */
 
 const express = require("express");
 const router = express.Router();
 
 const { calculatorSchema } = require("./validators/calculator.schema");
+const { estimate, findBudgetPlan } = require("./engine");
 
-// Engine
-const {
-  calculateTotal,
-  suggestOptimizedBudget,
-  buildAlternatives
-} = require("./engine");
+const data = {
+  stays: require("./data/stays.json"),
+  safaris: require("./data/safaris.json"),
+  extras: require("./data/extras.json"),
+  pricingRules: require("./data/pricingRules.json"),
+};
 
-// Data loaders
-const stays = require("./data/stays.json");
-const safaris = require("./data/safaris.json");
-const extras = require("./data/extras.json");
-const pricingRules = require("./data/pricingRules.json");
-const tiers = require("./data/tiers.json");
-
-// ------------------------------------
-// POST /calculate
-// ------------------------------------
-router.get("/calculate", (req, res) => {
-  res.json({ ok: true, message: "GET route hit" });
-});
 router.post("/calculate", (req, res) => {
+  const parsed = calculatorSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, error: "Validation failed", details: parsed.error.errors });
+  }
+  const input = parsed.data;
+
   try {
-    const payload = req.body;
+    const picks = estimate(input, data);
+    const budget = input.budget || null;
 
-    const parsed = calculatorSchema.safeParse(payload);
-    if (!parsed.success) {
-      return res.status(400).json({
-        success: false,
-        error: "Validation failed",
-        details: parsed.error.errors
-      });
-    }
-
-    const validatedPayload = parsed.data;
-
-    const data = {
-      stays,
-      safaris,
-      extras,
-      pricingRules,
-      tiers
-    };
-
-    // 1. Core price calculation
-    const calculation = calculateTotal(validatedPayload, data);
-
-    // 2. Smart budget optimization (optional)
-    const optimized = suggestOptimizedBudget(calculation, data);
-
-    // 3. Alternative experiences
-    const alternatives = buildAlternatives(calculation, data);
-
-    // Budget-aware orchestration
-    const { budgetMeta } = calculation;
-
-    const constraints = {
-      stays: {
-        allowed: [],
-        locked: []
-      },
-      safaris: {
-        allowed: [],
-        locked: []
-      },
-      extras: {
-        allowed: [],
-        locked: []
+    // within  = even the top of the range fits
+    // partial = the lower end fits, so the team can likely make it work
+    // over    = even the lowest price for these picks is above the budget
+    let status = "none";
+    let suggestion = null;
+    let cheapest = null;
+    if (budget) {
+      status = picks.max <= budget ? "within" : picks.min <= budget ? "partial" : "over";
+      if (status === "over") {
+        suggestion = findBudgetPlan(input, data, budget);
+        if (!suggestion) {
+          cheapest = data.stays
+            .flatMap((s) => data.safaris.map((f) => estimate({ ...input, stayId: s.id, safariId: f.id, extras: [] }, data)))
+            .sort((a, b) => a.min - b.min)[0];
+        }
       }
-    };
-
-    if (budgetMeta?.bands?.base) {
-      const base = budgetMeta.bands.base;
-
-      // Stay constraints
-      stays.forEach((s) => {
-        if (s.basePrice <= base) constraints.stays.allowed.push(s.id);
-        else constraints.stays.locked.push(s.id);
-      });
-
-      // Safari constraints
-      safaris.forEach((s) => {
-        if (s.price <= base) constraints.safaris.allowed.push(s.id);
-        else constraints.safaris.locked.push(s.id);
-      });
-
-      // Extras constraints (always optional, soft-lock only)
-      extras.forEach((e) => {
-        if (e.price <= base * 0.1) constraints.extras.allowed.push(e.id);
-        else constraints.extras.locked.push(e.id);
-      });
     }
 
-    let selected = calculation;
-    let optimizedPlan = optimized;
-    let upgrade = null;
-
-    if (budgetMeta?.hardStop && optimized) {
-      selected = null;
-    }
-
-    if (optimized && optimized.target === "aspirational") {
-      upgrade = optimized;
-      optimizedPlan = null;
-    }
-
-    // ------------------------------------
-    // Price narrative (value framing)
-    // ------------------------------------
-    const finalPrice = selected?.total || optimizedPlan?.optimizedTotal || upgrade?.optimizedTotal || null;
-
-    let priceNarrative = null;
-
-    if (finalPrice && budgetMeta?.bands) {
-      const anchorFromStretch = budgetMeta.bands.stretch;
-      const anchorFromMultiplier = Math.round(finalPrice * 1.4);
-
-      const anchorPrice = Math.max(anchorFromStretch || 0, anchorFromMultiplier);
-      const savings = anchorPrice - finalPrice;
-      const savingsPercent = Math.round((savings / anchorPrice) * 100);
-
-      priceNarrative = {
-        finalPrice,
-        anchorPrice,
-        savings,
-        savingsPercent,
-        message: `You’re getting a curated Jawai experience typically priced at ₹${anchorPrice.toLocaleString()} for ₹${finalPrice.toLocaleString()}`
-      };
-    }
-
-    // ------------------------------------
-    // Confidence labeling (decision support)
-    // ------------------------------------
-    let confidenceLabel = null;
-
-    if (selected && !upgrade) {
-      confidenceLabel = {
-        tag: "Most Chosen",
-        reason: "Guests with similar preferences usually select this experience"
-      };
-    }
-
-    if (!selected && optimizedPlan) {
-      confidenceLabel = {
-        tag: "Best Value",
-        reason: "Optimised to balance comfort, experience and value"
-      };
-    }
-
-    if (upgrade) {
-      confidenceLabel = {
-        tag: "Premium Experience",
-        reason: "Recommended for a more private and immersive safari"
-      };
-    }
-
-    // ------------------------------------
-    // Soft urgency (non-pushy)
-    // ------------------------------------
-    let urgency = null;
-
-    if (finalPrice && budgetMeta?.bands) {
-      urgency = {
-        type: "seasonal",
-        message: "Safari availability for this comfort level fills up quickly"
-      };
-    }
-
-    // 4. Final response
     return res.json({
       success: true,
-      bookingMeta: {
-        stayId: selected?.meta?.stayId || optimizedPlan?.meta?.stayId || upgrade?.meta?.stayId || null,
-        safariId: selected?.meta?.safariId || optimizedPlan?.meta?.safariId || upgrade?.meta?.safariId || null,
-        total: finalPrice || null,
-        confidenceScore: priceNarrative?.savingsPercent || null
-      },
-      selected,
-      budget: budgetMeta || null,
-      constraints,
-      priceNarrative,
-      confidenceLabel,
-      urgency,
-      optimized: optimizedPlan || null,
-      upgrade,
-      alternatives
+      estimate: picks,
+      budget: { amount: budget, status },
+      suggestion,
+      cheapest,
+      // Read by POST /api/booking-requests to fill the admin columns.
+      selected: { budget, total: picks.max, totalMin: picks.min },
+      bookingMeta: { stayId: picks.stayId, safariId: picks.safariId, total: picks.max, confidenceScore: null },
     });
   } catch (error) {
     console.error("Price calculation error:", error.message);
-
-    return res.status(500).json({
-      success: false,
-      error: "Unable to calculate price"
-    });
+    return res.status(400).json({ success: false, error: error.message || "Unable to calculate price" });
   }
 });
 

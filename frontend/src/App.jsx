@@ -66,7 +66,7 @@ export default function App() {
 
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip">
       <Header />
       
       <main className="pt-20 flex-grow">
@@ -196,7 +196,8 @@ export default function App() {
       {/* CRITICAL: ContactHub must be OUTSIDE Suspense/Routes.
           This ensures it remains persistent and floats above the entire layout.
       */}
-      <ContactHub /> 
+      {/* The price calculator has its own bottom bar with WhatsApp and Call. */}
+      {!hideFooter && <ContactHub />}
     </div>
   );
 }

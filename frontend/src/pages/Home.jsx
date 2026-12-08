@@ -1,228 +1,187 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getSafaris, getHotels, getCities } from "../lib/api";
-import SEO from "../components/SEO"; // <--- 1. Import SEO Component
-import SafeImage from "@/components/SafeImage";
-import Price from "@/components/Price";
-import { Zap, Eye, X, Clock, ArrowRight, ChevronRight } from "lucide-react";
+import "@fontsource-variable/fraunces";
+import { getSafaris, getHotels } from "../lib/api";
+import SEO from "../components/SEO";
+import { ListingCard, CardSkeleton, SectionHeading } from "@/components/ui";
+import JawaiScene from "@/components/home/JawaiScene";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BedDouble,
+  Calculator,
+  Camera,
+  CarFront,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  MessageCircle,
+  Mountain,
+  Phone,
+  Search,
+  ShieldCheck,
+  Sunrise,
+  Tent,
+  Users,
+  Bird,
+  Droplets,
+} from "lucide-react";
 
-// --- COMPONENT: ADMIN-ONLY VISITOR COUNTER ---
-function AdminVisitorCounter() {
-  const [visitors, setVisitors] = useState(12);
-  const isAdmin = localStorage.getItem('is_admin') === 'true'; 
+const WA_NUMBER = "917742540855";
+const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
+/* ---------------------------------------------------------------
+   Reveal sections as they scroll into view
+---------------------------------------------------------------- */
+function useReveal(rootRef) {
   useEffect(() => {
-    if (!isAdmin) return;
-    const interval = setInterval(() => {
-      setVisitors(Math.floor(Math.random() * (25 - 8 + 1)) + 8);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isAdmin]);
-
-  if (!isAdmin) return null;
-
-  return (
-    <div className="fixed top-24 right-6 z-[9999] animate-pulse">
-      <div className="bg-gray-900/90 backdrop-blur-md text-white px-4 py-2 rounded-full border border-orange-500/50 shadow-2xl flex items-center gap-2">
-        <div className="h-2 w-2 bg-green-500 rounded-full animate-ping"></div>
-        <span className="text-[10px] font-black uppercase tracking-tighter">
-          Admin View: {visitors} Active Visitors
-        </span>
-      </div>
-    </div>
-  );
-}
-
-// --- COMPONENT: STICKY WHATSAPP BUTTON ---
-function StickyWhatsAppButton() {
-  
-}
-
-// --- COMPONENT: URGENCY PLUS (Live Activity Pulse) ---
-function LiveIncentive() {
-  const [show, setShow] = useState(false);
-  const [closed, setClosed] = useState(false);
-  const [currentMsg, setCurrentMsg] = useState(0);
-
-  const messages = [
-    {
-      tag: "High Demand",
-      text: "5 people booked a leopard safari in the last 2 hours.",
-      cta: "Check remaining spots",
-      icon: <Zap size={18} fill="currentColor" />,
-      color: "text-orange-600",
-      bg: "bg-orange-100"
-    },
-    {
-      tag: "Live Sighting",
-      text: "Leopard spotted near Jawai Dam 15 mins ago! 🐾",
-      cta: "Get exact location",
-      icon: <Eye size={18} />,
-      color: "text-green-600",
-      bg: "bg-green-100"
-    },
-    {
-      tag: "Limited Space",
-      text: "Only 2 Luxury Tents left for this weekend.",
-      cta: "Secure your stay",
-      icon: <Clock size={18} />,
-      color: "text-blue-600",
-      bg: "bg-blue-100"
+    const root = rootRef.current;
+    if (!root) return;
+    const els = root.querySelectorAll(".ju-reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-visible"));
+      return;
     }
-  ];
-
-  useEffect(() => {
-    setCurrentMsg(Math.floor(Math.random() * messages.length));
-    const timer = setTimeout(() => setShow(true), 6000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!show || closed) return null;
-  const msg = messages[currentMsg];
-
-  return (
-    <div className="fixed bottom-24 left-4 md:left-8 z-[9999] animate-in slide-in-from-left-10 duration-700 max-w-[280px]">
-      <div className="bg-white/95 backdrop-blur-md border-l-4 border-orange-600 p-4 rounded-r-2xl shadow-2xl flex items-start gap-3 relative">
-        <button 
-          onClick={() => setClosed(true)} 
-          className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-          aria-label="Close notification"
-        >
-          <X size={14} />
-        </button>
-        <div className={`${msg.bg} ${msg.color} p-2 rounded-full animate-pulse shrink-0`}>
-          {msg.icon}
-        </div>
-        <div>
-          <p className={`text-[10px] font-black uppercase tracking-widest leading-none mb-1 ${msg.color}`}>
-            {msg.tag}
-          </p>
-          <p className="text-xs font-bold text-gray-800 leading-tight">
-            {msg.text}
-          </p>
-          <a 
-            href={`https://wa.me/919351411559?text=Interested%20in:%20${encodeURIComponent(msg.text)}`} 
-            target="_blank"
-            rel="noreferrer"
-            className="mt-2 text-[11px] font-bold text-orange-600 flex items-center gap-1 hover:underline"
-          >
-            {msg.cta} <ArrowRight size={12} />
-          </a>
-        </div>
-      </div>
-    </div>
-  );
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            io.unobserve(e.target);
+          }
+        }),
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [rootRef]);
 }
 
-// --- COMPONENT: HERO SEARCH ---
-function HeroSearch({ cities }) {
+/* ---------------------------------------------------------------
+   Search card (safari / stay, all in Jawai)
+---------------------------------------------------------------- */
+function BookingCard() {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("safari"); 
-  const [city, setCity] = useState("");
+  const [tab, setTab] = useState("safari");
 
-  const handleSearch = (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    const route = activeTab === "safari" ? "/safaris" : "/hotels";
-    navigate(city ? `${route}?city=${city}` : route);
+    navigate(tab === "safari" ? "/safaris" : "/hotels");
   };
 
+  const tabs = [
+    { id: "safari", label: "Jeep safari", icon: CarFront },
+    { id: "hotel", label: "Stays", icon: BedDouble },
+  ];
+
   return (
-    <div className="w-full max-w-xl mx-auto mt-8">
-      <div className="flex justify-center gap-2 mb-4">
-        <button 
-          type="button"
-          onClick={() => setActiveTab("safari")}
-          className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${activeTab === "safari" ? "bg-orange-600 text-white" : "bg-white/10 text-gray-500 hover:bg-white/20"}`}
+    <form
+      onSubmit={submit}
+      className="rounded-3xl bg-white/95 backdrop-blur-xl p-3 sm:p-4 shadow-[0_30px_80px_-20px_rgba(30,12,24,0.45)] ring-1 ring-black/5"
+    >
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div role="tablist" aria-label="What are you looking for" className="grid grid-cols-2 gap-1 rounded-2xl bg-sand-100 p-1 lg:w-[300px] shrink-0">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all ${
+                tab === id ? "bg-dusk-900 text-white shadow-md" : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              <Icon size={16} /> {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex h-14 flex-1 items-center gap-3 rounded-2xl border border-sand-200 bg-white px-4">
+          <MapPin size={18} className="shrink-0 text-saffron-600" />
+          <div className="min-w-0 leading-tight">
+            <p className="font-semibold text-stone-900">Jawai, Rajasthan</p>
+            <p className="truncate text-xs text-stone-500">Leopard hills · Pali district</p>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-600 px-8 text-base font-bold text-white shadow-lg shadow-saffron-600/30 hover:bg-saffron-500 active:scale-[0.98] transition"
         >
-          Jeep Safari
-        </button>
-        <button 
-          type="button"
-          onClick={() => setActiveTab("hotel")}
-          className={`px-6 py-2 rounded-full text-sm font-bold transition-all ${activeTab === "hotel" ? "bg-orange-600 text-white" : "bg-white/10 text-gray-500 hover:bg-white/20"}`}
-        >
-          Luxury Stay
+          <Search size={18} /> Search
         </button>
       </div>
+    </form>
+  );
+}
 
-      <form onSubmit={handleSearch} className="relative w-full">
-        <select 
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-          className="w-full h-14 bg-white text-gray-900 font-bold text-base md:text-lg rounded-xl pl-4 pr-32 outline-none shadow-xl focus:ring-4 focus:ring-orange-500/30 appearance-none cursor-pointer"
-        >
-          <option value="">Choose Your Safari Destination</option>
-          {cities.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-        </select>
-        <div className="absolute right-36 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-xs hidden md:block">▼</div>
-        <button className="absolute right-1 top-1 bottom-1 bg-gray-900 hover:bg-black text-white font-bold px-6 rounded-lg transition shadow-md text-sm md:text-base">
-          Search
-        </button>
-      </form>
-      {/* Inquire Now Button (WhatsApp Redirect) */}
+function ListingRow({ loading, items, type, emptyText }) {
+  return (
+    <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+      {loading ? (
+        [1, 2, 3, 4].map((i) => <CardSkeleton key={i} />)
+      ) : items.length ? (
+        items.map((it) => <ListingCard key={it.id} item={it} type={type} />)
+      ) : (
+        <p className="text-stone-500">{emptyText}</p>
+      )}
     </div>
   );
 }
 
-// --- COMPONENT: STABLE CARD ---
-function StableCard({ item, type }) {
-  const images =
-    typeof item.images === "string"
-      ? JSON.parse(item.images || "[]")
-      : item.images || [];
+/* ---------------------------------------------------------------
+   Mobile booking bar (sits left of the global ContactHub button)
+---------------------------------------------------------------- */
+function MobileBookingBar() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 520);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <Link 
-      to={`/${type}s/${item.slug || item.id}`}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 h-full min-w-[280px] md:min-w-0 snap-center hover:-translate-y-1 hover:scale-[1.01] transition-transform duration-300"
+    <div
+      className={`md:hidden fixed left-3 right-[108px] bottom-8 z-[9000] transition-all duration-500 ${
+        show ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0 pointer-events-none"
+      }`}
     >
-      <div className="relative aspect-[4/3] w-full bg-gray-200 overflow-hidden">
-        <SafeImage
-          src={images[0]}
-          alt={`Luxury stay at ${item.name} in ${item.city_slug} Rajasthan`}
-          fallback={type === "hotel" ? "/images/hotel-placeholder.jpg" : "/images/safari-placeholder.jpg"}
-          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700"
-        />
-        <div className={`absolute top-3 left-3 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider shadow-sm text-white ${
-            type === 'safari' ? 'bg-green-600' : 'bg-blue-600'
-        }`}>
-           {type === 'safari' ? 'Adventure' : 'Hotel'}
-        </div>
+      <div className="flex h-14 items-stretch gap-1.5 rounded-2xl bg-dusk-900/95 p-1.5 shadow-2xl backdrop-blur ring-1 ring-white/10">
+        <Link
+          to="/price-calculator"
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-saffron-600 text-sm font-bold text-white active:scale-[0.98]"
+        >
+          <Calculator size={16} /> Plan safari
+        </Link>
+        <a
+          href={wa("Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.")}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Chat on WhatsApp"
+          className="flex w-12 items-center justify-center rounded-xl bg-[#25D366] text-white"
+        >
+          <MessageCircle size={20} />
+        </a>
       </div>
-
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-bold text-lg text-gray-900 leading-snug mb-1 line-clamp-2 group-hover:text-orange-600 transition-colors">
-            {item.name || item.title}
-        </h3>
-        <p className="text-gray-500 text-xs font-medium uppercase mb-2">
-            {type === 'safari' ? item.duration : item.city_slug}
-        </p>
-        <p className="text-gray-500 text-sm line-clamp-2 mb-4 flex-1">
-          {item.description || "View details for more info."}
-        </p>
-        <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between mt-auto">
-           <div>
-             <span className="text-[10px] text-gray-400 font-bold uppercase block">Price</span>
-             <Price
-               price={Number(item.price)}
-               discount={item.discount_percent || 0}
-             />
-           </div>
-           <span className="text-sm font-bold text-orange-600 bg-orange-50 px-3 py-1.5 rounded-lg group-hover:bg-orange-600 group-hover:text-white transition-colors">
-             View
-           </span>
-        </div>
-      </div>
-    </Link>
+    </div>
   );
 }
 
-// --- MAIN PAGE ---
+const STARS = [
+  [6, 12], [14, 30], [22, 8], [31, 22], [44, 6], [52, 26], [61, 14], [70, 4], [78, 24], [86, 10], [93, 28], [38, 36], [66, 34], [9, 44], [89, 40],
+];
+
+/* ---------------------------------------------------------------
+   Page
+---------------------------------------------------------------- */
 export default function Home() {
-  const [cities, setCities] = useState([]);
+  const pageRef = useRef(null);
   const [safaris, setSafaris] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
+  useReveal(pageRef);
 
   const homeSchema = {
     "@context": "https://schema.org",
@@ -230,7 +189,7 @@ export default function Home() {
     "name": "Safari & Hotels Jawai",
     "description": "Premium leopard safaris and luxury hotel bookings in Jawai, Rajasthan.",
     "url": "https://safariandhotels.com",
-    "telephone": "+919876543210",
+    "telephone": "+917742540855",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Jawai",
@@ -280,7 +239,7 @@ export default function Home() {
     "contactPoint": [
       {
         "@type": "ContactPoint",
-        "telephone": "+919351411559",
+        "telephone": "+917742540855",
         "contactType": "customer support",
         "areaServed": "IN",
         "availableLanguage": ["English", "Hindi"]
@@ -350,12 +309,7 @@ export default function Home() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, s, h] = await Promise.all([
-          getCities(),
-          getSafaris(),
-          getHotels()
-        ]);
-        setCities(c || []);
+        const [s, h] = await Promise.all([getSafaris(), getHotels()]);
         setSafaris((s || []).slice(0, 4));
         setHotels((h || []).slice(0, 4));
       } catch (err) {
@@ -367,378 +321,283 @@ export default function Home() {
     loadData();
   }, []);
 
+  const experiences = [
+    { icon: CarFront, title: "Private leopard safari", text: "Your own jeep, driver and local tracker on the granite trails.", msg: "Interested in a Private Leopard Safari" },
+    { icon: Camera, title: "Photography safari", text: "Golden-hour routes and patient waits for the perfect frame.", msg: "Interested in a Photography Safari" },
+    { icon: Tent, title: "Luxury safari stay", text: "Camps and heritage stays with safaris arranged for you.", msg: "Interested in a Luxury Safari Stay" },
+    { icon: Users, title: "Family safari", text: "Comfortable timings and gentle pacing for kids and elders.", msg: "Interested in a Family Safari" },
+  ];
+
   return (
-    <main className="min-h-screen bg-gray-50 font-sans text-gray-900 pb-20 relative">
-      <SEO 
+    <main ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
+      <SEO
         title="Book Leopard Safaris & Luxury Stays in Jawai"
         description="The #1 platform for Jawai Leopard Safaris. Book expert guides and heritage resorts instantly. Verified listings and secure payment."
         schema={homeSchema}
-        extraSchema={[
-          homeSchema,
-          breadcrumbSchema,
-          organizationSchema,
-          faqSchema,
-          itemListSchema
-        ]}
+        extraSchema={[homeSchema, breadcrumbSchema, organizationSchema, faqSchema, itemListSchema]}
         canonical="https://www.jawaiunfiltered.com/"
       />
-      
-      <section className="bg-gradient-to-br from-slate-900 via-slate-800 to-black py-14 md:py-20 px-4 md:px-6 rounded-b-[2.5rem] shadow-2xl mb-12 md:mb-16 transition-all">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="text-orange-400 font-bold text-xs uppercase tracking-widest mb-4 block">
-            Welcome to Rajasthan
-          </span>
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-4 leading-tight tracking-tight animate-in fade-in slide-in-from-bottom-4 duration-700">
-            Jawai <span className="text-orange-500">Unfiltered.</span>
+
+      {/* ============================ HERO ============================ */}
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-dusk-950 via-dusk-800 to-[#7a3448] pt-12 md:pt-16">
+        {/* stars */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1/2">
+          {STARS.map(([x, y], i) => (
+            <span
+              key={i}
+              className="ju-star absolute h-[2px] w-[2px] rounded-full bg-white"
+              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 5) * 0.7}s` }}
+            />
+          ))}
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-5xl px-5 text-center pb-[230px] sm:pb-[270px] lg:pb-[320px]">
+          <p className="ju-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-saffron-400 backdrop-blur">
+            <Mountain size={14} /> Jawai · Rajasthan
+          </p>
+          <h1
+            className="ju-rise mt-5 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white"
+            style={{ animationDelay: "0.12s" }}
+          >
+            Where leopards rule
+            <br className="hidden sm:block" /> the <em className="italic font-normal text-saffron-400">granite hills</em>
           </h1>
-          <p className="text-gray-300 text-base md:text-lg mb-6 max-w-2xl mx-auto animate-in fade-in duration-1000">
-  Plan your Jawai leopard safari with local experts. Get instant safari availability, pricing and luxury stay recommendations.
-</p>
-
-<div className="flex flex-wrap items-center justify-center gap-3 mb-8 text-xs md:text-sm font-semibold text-gray-300">
-  <span className="bg-white/10 px-3 py-1 rounded-full">⭐ 1200+ travelers hosted</span>
-  <span className="bg-white/10 px-3 py-1 rounded-full">🛻 Private Jeep Safaris</span>
-  <span className="bg-white/10 px-3 py-1 rounded-full">📍 Local Jawai Experts</span>
-</div>
-
-<div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
-
-<a
-href="https://wa.me/919351411559?text=Hello%20Jawai%20Unfiltered,%20I%20want%20to%20plan%20a%20Jawai%20Leopard%20Safari.%20Please%20guide%20me."
-target="_blank"
-rel="noreferrer"
-className="inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-black px-8 py-4 rounded-2xl shadow-lg shadow-orange-500/30 transition-all active:scale-95"
->
-💬 Talk to Jawai Safari Expert
-</a>
-
-<Link
-to="/price-calculator"
-className="inline-flex items-center justify-center gap-2 bg-white text-gray-900 font-bold px-8 py-4 rounded-2xl shadow hover:shadow-lg transition-all"
->
-🧮 Plan My Safari
-</Link>
-
-</div>
-          <HeroSearch cities={cities} />
-        </div>
-      </section>
-
-
-
-      <section className="max-w-7xl mx-auto px-4 md:px-6 mb-16">
-        <div className="flex justify-between items-end mb-6">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 relative inline-block after:absolute after:left-0 after:-bottom-1 after:h-1 after:w-10 after:bg-orange-500 after:rounded-full">Trending Safaris</h2>
-            <p className="text-gray-500 text-sm mt-1">Explore the wild with experts.</p>
+          <p
+            className="ju-rise mx-auto mt-5 max-w-2xl text-base sm:text-lg text-white/75"
+            style={{ animationDelay: "0.24s" }}
+          >
+            Private jeep safaris with local trackers and handpicked stays around Jawai Bandh — planned with people who live here.
+          </p>
+          <div className="ju-rise mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3" style={{ animationDelay: "0.36s" }}>
+            <Link
+              to="/price-calculator"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-base font-bold text-dusk-950 shadow-[0_15px_40px_-10px_rgba(239,143,53,0.8)] hover:bg-saffron-400 active:scale-[0.98] transition"
+            >
+              <Calculator size={18} /> Plan my safari
+            </Link>
+            <a
+              href={wa("Hello Jawai Unfiltered, I want to plan a Jawai Leopard Safari. Please guide me.")}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 text-base font-semibold text-white backdrop-blur hover:bg-white/20 transition"
+            >
+              <MessageCircle size={18} /> Talk to a local expert
+            </a>
           </div>
-          <Link to="/safaris" className="text-orange-600 font-bold text-sm hover:underline">
-            View All &rarr;
-          </Link>
+          <ul className="ju-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/70" style={{ animationDelay: "0.48s" }}>
+            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> 1,200+ travellers hosted</li>
+            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Private jeeps</li>
+            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Jawai-based team</li>
+          </ul>
         </div>
-        <div className="flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 snap-x scrollbar-hide">
-          {loading ? (
-            [1,2,3,4].map(i => <div key={i} className="min-w-[280px] h-80 bg-gray-200 rounded-2xl animate-pulse"></div>)
-          ) : (
-            safaris.map(s => <StableCard key={s.id} item={s} type="safari" />)
-          )}
-        </div>
+
+        {/* warm horizon glow behind the hills */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[360px] sm:h-[480px] lg:h-[620px] bg-gradient-to-b from-transparent via-[#c55a45]/50 to-[#f6aa5e]" />
+        <JawaiScene className="absolute inset-x-0 bottom-0 h-[250px] sm:h-[380px] lg:h-[460px] w-full" />
+        {/* fade into page */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#150b12]" />
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 md:px-6 mb-16">
-        <div className="flex justify-between items-end mb-6">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 relative inline-block after:absolute after:left-0 after:-bottom-1 after:h-1 after:w-10 after:bg-orange-500 after:rounded-full">Premium Stays</h2>
-            <p className="text-gray-500 text-sm mt-1">Relax in heritage luxury.</p>
-          </div>
-          <Link to="/hotels" className="text-blue-600 font-bold text-sm hover:underline">
-            View All &rarr;
-          </Link>
-        </div>
-        <div className="flex overflow-x-auto gap-4 pb-4 -mx-4 px-4 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 snap-x scrollbar-hide">
-          {loading ? (
-             [1,2,3,4].map(i => <div key={i} className="min-w-[280px] h-80 bg-gray-200 rounded-2xl animate-pulse"></div>)
-          ) : (
-             hotels.map(h => <StableCard key={h.id} item={h} type="hotel" />)
-          )}
-        </div>
+      {/* booking card overlapping the hero */}
+      <div className="relative z-20 mx-auto -mt-10 sm:-mt-12 max-w-5xl px-4">
+        <BookingCard />
+      </div>
+
+      {/* ======================= TRENDING SAFARIS ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <SectionHeading
+          eyebrow="Into the wild"
+          title="Trending safaris"
+          sub="Morning and evening drives through leopard country."
+          action={
+            <Link to="/safaris" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600 hover:gap-2.5 transition-all">
+              View all safaris <ArrowRight size={16} />
+            </Link>
+          }
+        />
+        <ListingRow loading={loading} items={safaris} type="safari" emptyText="Safaris will appear here soon." />
       </section>
 
-      {/* Jawai Safari Calculator Entry */}
+      {/* ======================= PLANNER BAND ======================= */}
       <section
-        className="max-w-5xl mx-auto px-4 md:px-6 mb-20 relative"
+        className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6"
         aria-labelledby="jawai-safari-calculator-heading"
         itemScope
         itemType="https://schema.org/Service"
       >
         <meta itemProp="serviceType" content="Jawai Safari Cost Calculator" />
         <meta itemProp="areaServed" content="Jawai, Rajasthan, India" />
+        <div className="relative overflow-hidden rounded-[2rem] bg-dusk-900 px-6 py-10 md:px-14 md:py-14 text-white">
+          <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-saffron-500/25 blur-3xl" />
+          <div aria-hidden className="absolute -bottom-32 left-10 h-72 w-72 rounded-full bg-[#7a3448]/50 blur-3xl" />
+          <div className="relative grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-400">Safari planner</span>
+              <h2 id="jawai-safari-calculator-heading" className="mt-3 font-display text-3xl md:text-5xl font-semibold leading-tight">
+                Your Jawai trip, <em className="italic font-normal text-saffron-400">priced in a minute</em>
+              </h2>
+              <p className="mt-4 max-w-lg text-white/70">
+                Pick a stay, a safari and your group. See an estimate straight away — then our team confirms dates and slots with you.
+              </p>
+              <Link
+                to="/price-calculator"
+                aria-label="Calculate Jawai Safari Price"
+                className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 font-bold text-dusk-950 hover:bg-saffron-400 active:scale-[0.98] transition"
+              >
+                <Calculator size={18} /> Calculate my trip <ArrowRight size={18} />
+              </Link>
+            </div>
+            <ol className="grid gap-3">
+              {[
+                { icon: BedDouble, t: "Choose your stay", d: "Camps, heritage havelis and resorts near the dam." },
+                { icon: CarFront, t: "Add a safari", d: "Private jeep, morning or evening slot." },
+                { icon: Users, t: "Tell us who's coming", d: "Adults, kids and any extras you'd like." },
+              ].map(({ icon: Icon, t, d }, i) => (
+                <li key={t} className="flex items-start gap-4 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-saffron-500/15 text-saffron-400">
+                    <Icon size={20} />
+                  </span>
+                  <div>
+                    <p className="font-semibold">
+                      <span className="mr-2 text-saffron-400/80">0{i + 1}</span>
+                      {t}
+                    </p>
+                    <p className="text-sm text-white/60">{d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
 
-        <div className="rounded-3xl bg-gradient-to-br from-white via-white to-orange-50 border border-gray-200 shadow-xl p-6 md:p-10 text-center">
-
-          <span className="inline-block mb-3 text-xs font-black uppercase tracking-widest text-orange-600">
-            Safari Planner
-          </span>
-
-          <h2
-            id="jawai-safari-calculator-heading"
-            className="text-2xl md:text-3xl font-black text-gray-900 mb-3 leading-tight"
-          >
-            Calculate Your <span className="text-orange-600">Jawai Safari Cost</span>
-          </h2>
-
-          <p className="text-gray-600 text-sm md:text-base max-w-2xl mx-auto mb-10">
-            Instantly estimate your Jawai leopard safari budget based on stay type,
-            safari experience, number of guests, and comfort preferences — curated
-            by local Jawai experts.
-          </p>
-
-          {/* Primary CTA */}
-          <div className="flex justify-center mb-6">
-            <Link
-              to="/price-calculator"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black px-10 py-4 text-base shadow-lg shadow-orange-500/30 active:scale-95 transition-all"
-              aria-label="Calculate Jawai Safari Price"
-            >
-              🧮 Calculate Jawai Safari
-              <ArrowRight size={18} />
+      {/* ======================= PREMIUM STAYS ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <SectionHeading
+          eyebrow="Rest well"
+          title="Premium stays"
+          sub="Handpicked camps and heritage stays close to the safari trails."
+          action={
+            <Link to="/hotels" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600 hover:gap-2.5 transition-all">
+              View all stays <ArrowRight size={16} />
             </Link>
-          </div>
-
-          {/* Trust Signals */}
-          <ul
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-gray-600"
-            aria-label="Trust signals"
-          >
-            <li className="flex items-center gap-1">
-              ⭐ Trusted by <strong>1,200+</strong> Jawai travelers
-            </li>
-            <li className="hidden sm:block text-gray-300">•</li>
-            <li className="flex items-center gap-1">
-              📍 Local experts based in Jawai
-            </li>
-            <li className="hidden sm:block text-gray-300">•</li>
-            <li className="flex items-center gap-1">
-              🚫 No third‑party resellers
-            </li>
-          </ul>
-
-        </div>
+          }
+        />
+        <ListingRow loading={loading} items={hotels} type="hotel" emptyText="Stays will appear here soon." />
       </section>
 
-      {/* Safari Experience Types */}
-      <section className="max-w-7xl mx-auto px-4 md:px-6 mb-20">
-
-        <div className="text-center mb-10">
-          <span className="text-xs font-black uppercase tracking-widest text-orange-600">
-            Safari Experiences
-          </span>
-
-          <h2 className="text-2xl md:text-3xl font-black text-gray-900 mt-2">
-            Choose Your Jawai Safari Experience
-          </h2>
-
-          <p className="text-gray-500 text-sm max-w-2xl mx-auto mt-2">
-            Different travelers want different experiences. Choose the safari that fits your adventure style.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-6">
-
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-6 text-center hover:shadow-xl transition">
-            <div className="text-4xl mb-3">🛻</div>
-            <h3 className="font-bold text-gray-900">Private Leopard Safari</h3>
-            <p className="text-sm text-gray-500 mt-1">Exclusive jeep safari with expert tracker.</p>
-            <a href="https://wa.me/919351411559?text=Interested%20in%20Private%20Leopard%20Safari" target="_blank" rel="noreferrer" className="mt-3 inline-block text-orange-600 font-bold text-sm">Ask Details →</a>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-6 text-center hover:shadow-xl transition">
-            <div className="text-4xl mb-3">📸</div>
-            <h3 className="font-bold text-gray-900">Photography Safari</h3>
-            <p className="text-sm text-gray-500 mt-1">Perfect for wildlife photographers.</p>
-            <a href="https://wa.me/919351411559?text=Interested%20in%20Photography%20Safari" target="_blank" rel="noreferrer" className="mt-3 inline-block text-orange-600 font-bold text-sm">Ask Details →</a>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-6 text-center hover:shadow-xl transition">
-            <div className="text-4xl mb-3">🏕</div>
-            <h3 className="font-bold text-gray-900">Luxury Safari Stay</h3>
-            <p className="text-sm text-gray-500 mt-1">Luxury camps with safari included.</p>
-            <a href="https://wa.me/919351411559?text=Interested%20in%20Luxury%20Safari%20Stay" target="_blank" rel="noreferrer" className="mt-3 inline-block text-orange-600 font-bold text-sm">Ask Details →</a>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-md p-6 text-center hover:shadow-xl transition">
-            <div className="text-4xl mb-3">👨‍👩‍👧</div>
-            <h3 className="font-bold text-gray-900">Family Safari</h3>
-            <p className="text-sm text-gray-500 mt-1">Safe and comfortable wildlife safari.</p>
-            <a href="https://wa.me/919351411559?text=Interested%20in%20Family%20Safari" target="_blank" rel="noreferrer" className="mt-3 inline-block text-orange-600 font-bold text-sm">Ask Details →</a>
-          </div>
-
-        </div>
-
-      </section>
-
-      {/* Recent Leopard Sightings */}
-      <section className="max-w-6xl mx-auto px-4 md:px-6 mb-16">
-        <div className="bg-white rounded-3xl border border-gray-200 shadow-xl p-6 md:p-10">
-          <div className="text-center mb-8">
-            <span className="text-xs font-black uppercase tracking-widest text-orange-600">
-              Recent Leopard Sightings
-            </span>
-            <h2 className="text-2xl md:text-3xl font-black text-gray-900 mt-2">
-              Latest Jawai Wildlife Activity
-            </h2>
-            <p className="text-gray-500 text-sm mt-2 max-w-xl mx-auto">
-              Real safari updates from Jawai trackers. Leopard sightings change daily depending on wildlife movement.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <p className="text-xs font-bold text-orange-600 uppercase">Today Morning</p>
-              <h3 className="font-bold text-gray-900 mt-1">Leopard near Devgiri Hills</h3>
-              <p className="text-sm text-gray-500 mt-1">Tracked by local guide team during early safari route.</p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <p className="text-xs font-bold text-green-600 uppercase">Yesterday Evening</p>
-              <h3 className="font-bold text-gray-900 mt-1">Leopard near Jawai Dam</h3>
-              <p className="text-sm text-gray-500 mt-1">Observed during sunset safari route close to rocky hills.</p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <p className="text-xs font-bold text-blue-600 uppercase">Recent Activity</p>
-              <h3 className="font-bold text-gray-900 mt-1">Cub movement spotted</h3>
-              <p className="text-sm text-gray-500 mt-1">Local trackers reported young leopard activity in hill caves.</p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* Safari Availability Planner */}
-      <section className="max-w-5xl mx-auto mt-12 px-4 md:px-6">
-        <div className="rounded-3xl bg-white border border-gray-200 shadow-xl p-6 md:p-10 text-center">
-
-          <span className="text-xs font-black uppercase tracking-widest text-orange-600">
-            Quick Safari Planner
-          </span>
-
-          <h2 className="text-2xl md:text-3xl font-black text-gray-900 mt-2">
-            Check Jawai Leopard Safari Availability
-          </h2>
-
-          <p className="text-gray-500 text-sm md:text-base mt-2 max-w-2xl mx-auto">
-            Tell us your travel dates and group size. Our Jawai experts will instantly confirm safari slots and best wildlife zones.
-          </p>
-
-          <div className="grid md:grid-cols-3 gap-4 mt-8">
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <div className="text-3xl mb-2">📅</div>
-              <h3 className="font-bold text-gray-900">Choose Travel Date</h3>
-              <p className="text-xs text-gray-500">Morning or evening safari slots.</p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <div className="text-3xl mb-2">👥</div>
-              <h3 className="font-bold text-gray-900">Group Size</h3>
-              <p className="text-xs text-gray-500">Up to 6 guests per jeep safari.</p>
-            </div>
-
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
-              <div className="text-3xl mb-2">🛻</div>
-              <h3 className="font-bold text-gray-900">Safari Type</h3>
-              <p className="text-xs text-gray-500">Private safari or photography safari.</p>
-            </div>
-
-          </div>
-
-          <div className="mt-8">
+      {/* ======================= EXPERIENCES ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <SectionHeading
+          eyebrow="Safari experiences"
+          title="Choose how you explore Jawai"
+          sub="Every traveller is different. Tell us yours and we'll shape the trip around it."
+        />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {experiences.map(({ icon: Icon, title, text, msg }) => (
             <a
-              href="https://wa.me/919351411559?text=Hello%20Jawai%20Unfiltered,%20I%20want%20to%20check%20safari%20availability%20for%20Jawai."
+              key={title}
+              href={wa(msg)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-black px-10 py-4 rounded-2xl shadow-xl shadow-orange-500/30 transition-all active:scale-95"
+              className="group relative flex flex-col overflow-hidden rounded-3xl bg-white p-4 sm:p-6 ring-1 ring-stone-200/70 hover:ring-saffron-400/60 hover:shadow-xl transition-all duration-500"
             >
-              💬 Get Safari Availability
-              <ArrowRight size={18} />
+              <span className="grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-600 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
+                <Icon size={22} />
+              </span>
+              <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-semibold leading-snug">{title}</h3>
+              <p className="mt-1.5 flex-1 text-[13px] sm:text-sm text-stone-500">{text}</p>
+              <span className="mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600">
+                Ask us <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+              </span>
             </a>
-          </div>
-
+          ))}
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 md:px-6 mb-16">
-  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-black p-6 md:p-10 shadow-2xl">
-    
-    {/* subtle glow */}
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(249,115,22,0.25),_transparent_60%)] pointer-events-none" />
-
-    <div className="relative z-10">
-      <h2 className="text-center text-white text-xl md:text-2xl font-black mb-8 tracking-tight">
-        Why travelers trust <span className="text-orange-500">Jawai Unfiltered</span>
-      </h2>
-
-      {/* Mobile: horizontal swipe | Desktop: grid */}
-      <div className="flex md:grid md:grid-cols-4 gap-4 md:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 scrollbar-hide">
-        
-        {/* Card 1 */}
-        <div className="min-w-[260px] snap-center bg-white/95 backdrop-blur rounded-2xl p-6 text-center shadow-lg hover:scale-[1.03] transition-transform">
-          <div className="h-12 w-12 mx-auto mb-4 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-2xl">
-            🛡️
+      {/* ======================= WHY JAWAI ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Why Jawai</span>
+            <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
+              Leopards, shepherds and <em className="italic font-normal text-saffron-600">ancient granite</em>
+            </h2>
+            <p className="mt-4 text-stone-600 md:text-lg">
+              Jawai is not a fenced park. Leopards live in the caves of granite hills that rise out of farmland, alongside the Rabari herders who have shared this land with them for generations.
+            </p>
           </div>
-          <h3 className="font-bold text-gray-900 mb-1">Verified Listings</h3>
-          <p className="text-gray-500 text-sm leading-relaxed">
-            Every safari & stay is personally checked by our local team.
-          </p>
-        </div>
-
-        {/* Card 2 */}
-        <div className="min-w-[260px] snap-center bg-white/95 backdrop-blur rounded-2xl p-6 text-center shadow-lg hover:scale-[1.03] transition-transform">
-          <div className="h-12 w-12 mx-auto mb-4 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-2xl">
-            💬
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            {[
+              { icon: Mountain, t: "Granite hill country", d: "Leopards rest on the rocks at dawn and dusk — often in plain view." },
+              { icon: Droplets, t: "Jawai Bandh", d: "A vast reservoir home to mugger crocodiles and beautiful sunsets." },
+              { icon: Bird, t: "Winter birdlife", d: "Flamingos, cranes and other migrants visit in the cooler months." },
+              { icon: Sunrise, t: "Best: Oct – Apr", d: "Pleasant weather. Early mornings and late evenings are ideal." },
+            ].map(({ icon: Icon, t, d }) => (
+              <div key={t} className="rounded-3xl bg-sand-100/70 p-4 sm:p-5 ring-1 ring-sand-200">
+                <Icon size={22} className="text-saffron-600" />
+                <h3 className="mt-3 font-semibold text-stone-900">{t}</h3>
+                <p className="mt-1 text-[13px] sm:text-sm text-stone-600">{d}</p>
+              </div>
+            ))}
           </div>
-          <h3 className="font-bold text-gray-900 mb-1">Local Support</h3>
-          <p className="text-gray-500 text-sm leading-relaxed">
-            We are based in Rajasthan — real people, real help .
-          </p>
         </div>
+      </section>
 
-        {/* Card 3 */}
-        <div className="min-w-[260px] snap-center bg-white/95 backdrop-blur rounded-2xl p-6 text-center shadow-lg hover:scale-[1.03] transition-transform">
-          <div className="h-12 w-12 mx-auto mb-4 rounded-full bg-yellow-100 text-yellow-600 flex items-center justify-center text-2xl">
-            ⚡
+      {/* ======================= TRUST ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <div className="rounded-[2rem] bg-white p-6 md:p-12 ring-1 ring-stone-200/70">
+          <h2 className="text-center font-display text-2xl md:text-4xl font-semibold tracking-tight">
+            Why travellers trust <span className="text-saffron-600">Jawai Unfiltered</span>
+          </h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
+            {[
+              { icon: ShieldCheck, t: "Verified listings", d: "Every safari and stay is personally checked by our local team." },
+              { icon: MapPin, t: "Local support", d: "We're based in Rajasthan — real people, real help." },
+              { icon: MessageCircle, t: "Quick confirmation", d: "Send a request and we confirm on WhatsApp — no long calls." },
+              { icon: Camera, t: "Great sighting odds", d: "Jawai is known for frequent leopard sightings with experienced trackers." },
+            ].map(({ icon: Icon, t, d }) => (
+              <div key={t} className="text-center">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-100 text-saffron-600">
+                  <Icon size={24} />
+                </span>
+                <h3 className="mt-4 font-semibold">{t}</h3>
+                <p className="mt-1 text-[13px] sm:text-sm text-stone-500">{d}</p>
+              </div>
+            ))}
           </div>
-          <h3 className="font-bold text-gray-900 mb-1">Instant Booking</h3>
-          <p className="text-gray-500 text-sm leading-relaxed">
-            Lock your safari or stay instantly. No long calls.
-          </p>
         </div>
+      </section>
 
-        {/* Card 4: High Leopard Sightings */}
-        <div className="min-w-[260px] snap-center bg-white/95 backdrop-blur rounded-2xl p-6 text-center shadow-lg hover:scale-[1.03] transition-transform">
-          <div className="h-12 w-12 mx-auto mb-4 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl">
-            🐆
+      {/* ======================= FINAL CTA ======================= */}
+      <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-dusk-900 via-dusk-800 to-[#7a3448] text-center text-white">
+          <div className="relative z-10 px-6 pt-14 pb-[210px] md:pb-[390px]">
+            <h2 className="font-display text-3xl md:text-5xl font-semibold tracking-tight">Ready for the hills?</h2>
+            <p className="mx-auto mt-3 max-w-xl text-white/70">Tell us your dates and we'll suggest the right safari slots and stays for your group.</p>
+            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+              <a
+                href={wa("Hello Jawai Unfiltered, I want to check safari availability for Jawai.")}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
+              >
+                <MessageCircle size={18} /> Check availability
+              </a>
+              <a
+                href={`tel:+${WA_NUMBER}`}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 font-semibold text-white hover:bg-white/20 transition"
+              >
+                <Phone size={18} /> Call +91 77425 40855
+              </a>
+            </div>
           </div>
-          <h3 className="font-bold text-gray-900 mb-1">High Leopard Sightings</h3>
-          <p className="text-gray-500 text-sm leading-relaxed">
-            Jawai has one of India's highest leopard sighting rates with experienced local trackers.
-          </p>
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[260px] md:h-[480px] bg-gradient-to-b from-transparent via-[#c55a45]/50 to-[#f6aa5e]" />
+          <JawaiScene className="pointer-events-none absolute inset-x-0 bottom-0 h-[210px] md:h-[380px] w-full" />
         </div>
+      </section>
 
-      </div>
-    </div>
-  </div>
-
-</section>
-{/* Sticky WhatsApp CTA for Mobile */}
-
-
-      {/* RENDER NEW INTERACTIVE ELEMENTS */}
-      <LiveIncentive />
-      <AdminVisitorCounter />
-      <StickyWhatsAppButton />
+      <MobileBookingBar />
 
       {/* SEO: Hidden semantic section for search engines */}
       <section className="sr-only" aria-hidden="true">

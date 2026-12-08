@@ -1,2 +1,149 @@
 @import "tailwindcss";
-/* Optional global styles below */
+
+/* ------------------------------------------------------------------
+   Jawai Unfiltered — brand tokens & homepage motion
+   ------------------------------------------------------------------ */
+@theme {
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --color-dusk-950: #0f0a17;
+  --color-dusk-900: #1a1226;
+  --color-dusk-800: #2a1a33;
+  --color-granite-700: #4a2e3a;
+  --color-saffron-400: #f6b25e;
+  --color-saffron-500: #ef8f35;
+  --color-saffron-600: #dc7020;
+  --color-sand-50: #fbf7f1;
+  --color-sand-100: #f4ece0;
+  --color-sand-200: #e9dcc8;
+}
+
+/* ---------- Hero scene ---------- */
+@keyframes ju-drive {
+  0% { transform: translateX(-1000px); }
+  100% { transform: translateX(0); }
+}
+@keyframes ju-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ju-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes ju-dust {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(-60px, -18px) scale(1.6); }
+}
+@keyframes ju-tail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes ju-ear {
+  0%, 92%, 100% { transform: rotate(0deg); }
+  95% { transform: rotate(-14deg); }
+}
+@keyframes ju-birds {
+  0% { transform: translate(-200px, 40px); }
+  100% { transform: translate(1900px, -40px); }
+}
+@keyframes ju-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(-0.6); }
+}
+@keyframes ju-glow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+@keyframes ju-shimmer {
+  0%, 100% { opacity: 0.15; transform: translateX(0); }
+  50% { opacity: 0.6; transform: translateX(14px); }
+}
+@keyframes ju-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
+}
+@keyframes ju-flicker {
+  0%, 100% { opacity: 0.7; }
+  40% { opacity: 1; }
+  60% { opacity: 0.55; }
+}
+@keyframes ju-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ju-beam {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.ju-jeep { animation: ju-drive 6.5s cubic-bezier(0.16, 0.8, 0.24, 1) 0.4s both; }
+.ju-jeep-body { animation: ju-bob 0.45s ease-in-out 0.4s 14; }
+.ju-wheel { transform-box: fill-box; transform-origin: center; animation: ju-spin 0.5s linear 0.4s 13; }
+.ju-dust { transform-box: fill-box; transform-origin: center; animation: ju-dust 1.1s ease-out infinite; }
+.ju-dust-wrap { animation: ju-beam 0.3s ease 6.6s reverse both; }
+.ju-beam { animation: ju-beam 1.2s ease 5.8s both; }
+.ju-tail { transform-box: fill-box; transform-origin: 0% 0%; animation: ju-tail 4.5s ease-in-out infinite; }
+.ju-ear { transform-box: fill-box; transform-origin: 50% 100%; animation: ju-ear 7s ease-in-out infinite; }
+.ju-birds { animation: ju-birds 38s linear infinite; }
+.ju-bird { transform-box: fill-box; transform-origin: center; animation: ju-flap 0.9s ease-in-out infinite; }
+.ju-sun { animation: ju-glow 6s ease-in-out infinite; }
+.ju-shimmer { animation: ju-shimmer 5s ease-in-out infinite; }
+.ju-star { animation: ju-twinkle 3.5s ease-in-out infinite; }
+.ju-lamp { animation: ju-flicker 2.4s ease-in-out infinite; }
+.ju-rise { animation: ju-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* ---------- Scroll reveal ---------- */
+.ju-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ju-reveal.is-visible { opacity: 1; transform: none; }
+
+.ju-noscroll::-webkit-scrollbar { display: none; }
+.ju-noscroll { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ju-jeep, .ju-jeep-body, .ju-wheel, .ju-dust, .ju-dust-wrap, .ju-beam, .ju-tail, .ju-ear,
+  .ju-birds, .ju-bird, .ju-sun, .ju-shimmer, .ju-star, .ju-lamp, .ju-rise {
+    animation: none !important;
+  }
+  .ju-dust-wrap { opacity: 0; }
+  .ju-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Shared page motion ---------- */
+@keyframes ju-lantern {
+  0% { transform: translate(0, 120px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 0.9; }
+  100% { transform: translate(40px, -260px); opacity: 0; }
+}
+@keyframes ju-pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ju-slide {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ju-sheet {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+.ju-lantern { animation: ju-lantern 9s ease-in infinite both; }
+.ju-pop { animation: ju-pop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-slide { animation: ju-slide 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-sheet { animation: ju-sheet 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-stagger > * { animation: ju-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.ju-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.ju-stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.ju-stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.ju-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.ju-stagger > *:nth-child(n + 7) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ju-lantern, .ju-pop, .ju-slide, .ju-sheet, .ju-stagger > * { animation: none !important; }
+  .ju-lantern { opacity: 0.8; }
+}
