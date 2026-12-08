@@ -1,19 +1,49 @@
 // src/components/Header.jsx
-import React, { useState, useEffect } from "react";
-import { Link,NavLink, useNavigate, useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
+} from "lucide-react";
 import { getAuthToken, setAuthToken } from "../lib/api";
+import { wa, PHONE_TEL } from "../lib/contact";
+
+const NAV = [
+  { to: "/", label: "Home", icon: Home, end: true },
+  { to: "/safaris", label: "Safaris", icon: CarFront },
+  { to: "/jawai-guide", label: "Jawai Guide", icon: BookOpen },
+  { to: "/hotels", label: "Stays", icon: BedDouble },
+  { to: "/celebrate", label: "Celebrate", icon: PartyPopper, dot: true },
+  { to: "/faq", label: "FAQ", icon: HelpCircle },
+  { to: "/contact", label: "Contact", icon: Headphones },
+];
+
+function Logo() {
+  return (
+    <Link to="/" className="flex items-center gap-2" aria-label="Jawai Unfiltered home">
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-dusk-900 text-saffron-400">
+        <svg viewBox="0 0 32 32" className="h-5 w-5" fill="currentColor" aria-hidden>
+          <path d="M2 24 C6 14 10 10 14 14 C17 8 22 6 26 12 C28 15 29 19 30 24 Z" opacity=".5" />
+          <circle cx="22" cy="8" r="3" />
+        </svg>
+      </span>
+      <span className="font-display text-lg font-semibold tracking-tight text-stone-900">
+        Jawai <span className="text-saffron-600">Unfiltered</span>
+      </span>
+    </Link>
+  );
+}
 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Close mobile menu when route changes
+  useEffect(() => setOpen(false), [location]);
   useEffect(() => {
-    setOpen(false);
-  }, [location]);
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
 
-  // Check auth state
   const token = getAuthToken();
   const user = (() => {
     try {
@@ -24,206 +54,139 @@ export default function Header() {
   })();
 
   function handleLogout() {
-    setAuthToken(null); // Remove token
-    localStorage.removeItem("user"); // Remove user data
-    navigate("/login"); // Send to login page
+    setAuthToken(null);
+    localStorage.removeItem("user");
+    navigate("/login");
   }
+
+  const links = token ? [...NAV.slice(0, 4), { to: "/bookings", label: "My Trips", icon: Ticket }, ...NAV.slice(4)] : NAV;
 
   return (
     <>
-      <header
-        className="w-full fixed top-0 left-0 bg-white/95 backdrop-blur-md border-b z-50 shadow-sm"
-        role="banner"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link to="/" className="text-xl font-bold text-gray-900 flex items-center gap-1">
-                <span>Safari</span>
-                <span className="text-orange-600">&</span>
-                <span>Hotels</span>
-              </Link>
-            </div>
-            {/* Desktop Navigation */}
-            <nav aria-label="Primary navigation" className="hidden md:flex items-center space-x-8 text-gray-700 font-medium">
-              <ul className="flex items-center space-x-8">
-                <li>
-                  <NavLink to="/" title="Home" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    Home
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/safaris" title="Safaris" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    Safaris
-                  </NavLink>
-                </li>
-                <li>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-stone-200/70 bg-white/90 backdrop-blur-md" role="banner">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Logo />
+
+          <nav aria-label="Primary navigation" className="hidden lg:block">
+            <ul className="flex items-center gap-1">
+              {links.map(({ to, label, end, dot }) => (
+                <li key={to}>
                   <NavLink
-                    to="/jawai-guide"
-                    title="Complete Jawai Travel Guide"
+                    to={to}
+                    end={end}
                     className={({ isActive }) =>
-                      isActive
-                        ? "text-orange-600 transition"
-                        : "hover:text-orange-600 transition"
+                      `relative rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+                        isActive ? "bg-sand-100 text-saffron-700" : "text-stone-600 hover:text-stone-900"
+                      }`
                     }
-                    aria-current={({ isActive }) => (isActive ? "page" : undefined)}
                   >
-                    Jawai Guide
+                    {label}
+                    {dot && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-saffron-500 animate-pulse" />}
                   </NavLink>
                 </li>
+              ))}
+              {user?.is_admin && (
                 <li>
-                  <NavLink to="/hotels" title="Hotels" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    Hotels
-                  </NavLink>
+                  <Link to="/admin/bookings" rel="nofollow" className="rounded-full px-3.5 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+                    Admin
+                  </Link>
                 </li>
-                
-                {/* Only show 'Bookings' if logged in */}
-                {token && (
-                  <li>
-                    <NavLink to="/bookings" title="My Bookings" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                      My Bookings
-                    </NavLink>
-                  </li>
-                )}
-                <li>
-                  <NavLink to="/celebrate" title="Celebrate" className="relative group hover:text-orange-500 font-bold transition-all" aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    Celebrate 
-                    <span className="absolute -top-1 -right-4 flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
-                    </span>
-                  </NavLink>
-                </li>
+              )}
+            </ul>
+          </nav>
 
-                <li>
-                  <NavLink to="/faq" title="FAQ" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    FAQ
-                  </NavLink>
-                </li>
-                <li>
-                  <NavLink to="/contact" title="Contact" className={({ isActive }) => isActive ? "text-orange-600 transition" : "hover:text-orange-600 transition"} aria-current={({ isActive }) => (isActive ? "page" : undefined)}>
-                    Contact
-                  </NavLink>
-                </li>
-
-                {/* Admin Link (Only visible to Admins) */}
-                {user?.is_admin && (
-                  <li>
-                    <Link to="/admin/bookings" rel="nofollow" className="text-red-600 hover:text-red-800 font-semibold" title="Admin Panel">
-                      Admin Panel
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </nav>
-
-            {/* Desktop Auth Buttons */}
-            <div className="hidden md:flex items-center space-x-4">
+          <div className="flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               {token ? (
-                <>
-                  <span className="text-sm text-gray-600">
-                    Hi, <span className="font-semibold text-gray-900">{user?.name || "User"}</span>
-                  </span>
-                  <button
-                    onClick={handleLogout}
-                    className="px-4 py-2 text-sm rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
-                  >
-                    Logout
-                  </button>
-                </>
+                <button onClick={handleLogout} className="rounded-full px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">
+                  Logout
+                </button>
               ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/signup"
-                    className="px-4 py-2 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700 transition"
-                  >
-                    Sign Up
-                  </Link>
-                </>
+                <Link to="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">
+                  Login
+                </Link>
               )}
             </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden">
-              <button
-                onClick={() => setOpen((v) => !v)}
-                className="p-2 rounded-md text-gray-700 hover:text-orange-600 focus:outline-none"
-                aria-expanded={open}
-                aria-controls="mobile-menu"
-              >
-                {open ? (
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                ) : (
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                  </svg>
-                )}
-              </button>
-            </div>
+            <Link
+              to="/price-calculator"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-saffron-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-saffron-600/25 hover:bg-saffron-500 transition"
+            >
+              <Calculator size={16} /> Plan safari
+            </Link>
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="lg:hidden grid h-11 w-11 place-items-center rounded-full text-stone-800 hover:bg-stone-100"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+            >
+              {open ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
       {open && (
-        <div className="fixed inset-0 z-40 md:hidden bg-black/20" onClick={() => setOpen(false)}>
-          <nav 
+        <div className="fixed inset-0 top-16 z-40 lg:hidden bg-dusk-950/40 backdrop-blur-sm" onClick={() => setOpen(false)}>
+          <nav
             id="mobile-menu"
             aria-label="Mobile primary navigation"
-            className="absolute top-16 left-0 w-full bg-white shadow-xl border-t p-6 flex flex-col space-y-4"
-            onClick={(e) => e.stopPropagation()} // Prevent close when clicking inside menu
+            className="ju-sheet max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-b-[2rem] bg-sand-50 px-4 pb-6 pt-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
           >
-            <ul>
-              <li><Link to="/" title="Home" className="text-lg font-medium text-gray-800">Home</Link></li>
-              <li><Link to="/safaris" title="Safaris" className="text-lg font-medium text-gray-800">Safaris</Link></li>
-              <li>
-                <Link
-                  to="/jawai-guide"
-                  title="Explore Jawai Travel Guide"
-                  className="text-lg font-medium text-gray-800"
-                >
-                  Jawai Guide
-                </Link>
-              </li>
-              <li><Link to="/hotels" title="Hotels" className="text-lg font-medium text-gray-800">Hotels</Link></li>
-              
-              {token && (
-                <li><Link to="/bookings" title="My Bookings" className="text-lg font-medium text-gray-800">My Bookings</Link></li>
-              )}
-              
-              <li><Link to="/contact" title="Contact" className="text-lg font-medium text-gray-800">Contact</Link></li>
-              <li><Link to="/faq" title="FAQ" className="text-lg font-medium text-gray-800">FAQ</Link></li>
-              <li><Link to="/celebrate" title="Plan Your Moment" className="text-lg font-medium text-gray-800">Plan Your Moment</Link></li>
-
+            <ul className="ju-stagger grid grid-cols-2 gap-2">
+              {links.map(({ to, label, icon: Icon, end }) => (
+                <li key={to}>
+                  <NavLink
+                    to={to}
+                    end={end}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-2xl px-4 py-4 font-semibold transition ${
+                        isActive ? "bg-dusk-900 text-white" : "bg-white text-stone-800 ring-1 ring-stone-200/70"
+                      }`
+                    }
+                  >
+                    <Icon size={19} className="text-saffron-500" /> {label}
+                  </NavLink>
+                </li>
+              ))}
               {user?.is_admin && (
-                <li><Link to="/admin" rel="nofollow" title="Admin Panel" className="text-lg font-medium text-red-600">Admin Panel</Link></li>
+                <li>
+                  <Link to="/admin/bookings" rel="nofollow" className="flex items-center gap-3 rounded-2xl bg-white px-4 py-4 font-semibold text-rose-600 ring-1 ring-stone-200/70">
+                    <Shield size={19} /> Admin
+                  </Link>
+                </li>
               )}
             </ul>
 
-            <div className="border-t pt-4 mt-2">
+            <Link to="/price-calculator" className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-saffron-600 py-4 font-bold text-white">
+              <Calculator size={18} /> Plan my safari
+            </Link>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <a href={wa()} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 font-semibold text-white">
+                <MessageCircle size={18} /> WhatsApp
+              </a>
+              <a href={PHONE_TEL} className="flex items-center justify-center gap-2 rounded-2xl bg-dusk-900 py-3.5 font-semibold text-white">
+                <Phone size={18} /> Call
+              </a>
+            </div>
+
+            <div className="mt-4 border-t border-sand-200 pt-4">
               {token ? (
-                <div className="space-y-3">
-                   <div className="text-gray-500">Signed in as <strong>{user?.name}</strong></div>
-                   <button 
-                     onClick={handleLogout}
-                     className="block w-full text-center py-2 rounded-lg border border-red-200 text-red-600 font-medium hover:bg-red-50"
-                   >
-                     Logout
-                   </button>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-stone-500">Signed in as <strong className="text-stone-800">{user?.name || "you"}</strong></span>
+                  <button onClick={handleLogout} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+                    <LogOut size={16} /> Logout
+                  </button>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <Link to="/login" className="block w-full text-center py-2 rounded-lg border border-gray-300">Login</Link>
-                  <Link to="/signup" className="block w-full text-center py-2 rounded-lg bg-orange-600 text-white font-semibold">Sign Up</Link>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link to="/login" className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3 font-semibold ring-1 ring-stone-200">
+                    <LogIn size={17} /> Login
+                  </Link>
+                  <Link to="/signup" className="flex items-center justify-center gap-2 rounded-2xl bg-white py-3 font-semibold ring-1 ring-stone-200">
+                    <UserPlus size={17} /> Sign up
+                  </Link>
                 </div>
               )}
             </div>

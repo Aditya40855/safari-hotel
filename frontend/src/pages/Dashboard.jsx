@@ -1,107 +1,105 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { listBookings, getHotelById, getSafariById, API_BASE } from "../lib/api"; // Added fetchers
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  CalendarDays, Users, CarFront, BedDouble, Ticket, Clock3, CheckCircle2, XCircle, Compass, MessageCircle, Calculator, Trash2,
+} from "lucide-react";
+import { listBookings, getHotelById, getSafariById, deleteBooking } from "../lib/api";
 import SafeImage from "@/components/SafeImage";
-import { ASSET_BASE } from "@/lib/api";
+import { PageHero, Chips, EmptyState, PLACEHOLDER, parseImages } from "@/components/ui";
+import { wa } from "@/lib/contact";
 
-// Helper for dates
 function fmt(d) {
-  if (!d) return "-";
+  if (!d) return "—";
   try {
-    return new Date(d).toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+    return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   } catch {
     return d;
   }
 }
 
-function fmtDateTime(d) {
-  if (!d) return "-";
-  try {
-    return new Date(d).toLocaleString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return d;
-  }
+const STATUS = {
+  pending: { label: "Awaiting confirmation", cls: "bg-amber-100 text-amber-800", icon: Clock3 },
+  confirmed: { label: "Confirmed", cls: "bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
+  cancelled: { label: "Cancelled", cls: "bg-rose-100 text-rose-700", icon: XCircle },
+};
+
+function daysUntil(d) {
+  if (!d) return null;
+  const start = new Date(d);
+  if (Number.isNaN(start.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  start.setHours(0, 0, 0, 0);
+  return Math.round((start - today) / 86400000);
 }
 
-function BookingCard({ b, onCancel }) {
-  
+function BookingCard({ b, onCancel, busy }) {
+  const st = STATUS[b.status] || STATUS.confirmed;
+  const StIcon = st.icon;
+  const TypeIcon = b.booking_type === "hotel" ? BedDouble : CarFront;
+  const left = daysUntil(b.start_date);
+  const guests = Number(b.guests) || 1;
+
   return (
-    <div className="bg-white rounded-lg shadow p-4 flex flex-col sm:flex-row gap-4">
-      <div className="w-full sm:w-48 flex-none">
-        <div className="h-32 bg-gray-100 rounded overflow-hidden relative">
-          {b.image ? (
-            <SafeImage
-              src={b.image}
-              alt={b.item_name}
-              className="w-full h-full object-cover"
-              fallback="/images/placeholder.jpg"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center text-gray-600 text-xs">
-              No Image
-            </div>
+    <article className="ju-pop overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/70 shadow-sm">
+      <div className="flex flex-col sm:flex-row">
+        <div className="relative h-44 sm:h-auto sm:w-56 shrink-0 bg-dusk-800">
+          <SafeImage src={b.image} alt={b.item_name} fallback={PLACEHOLDER} className="h-full w-full object-cover" />
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-800">
+            <TypeIcon size={13} /> {b.booking_type === "hotel" ? "Stay" : "Safari"}
+          </span>
+          {left != null && left >= 0 && b.status !== "cancelled" && (
+            <span className="absolute bottom-3 left-3 rounded-full bg-saffron-500 px-3 py-1 text-xs font-bold text-dusk-950">
+              {left === 0 ? "Today!" : left === 1 ? "Tomorrow" : `In ${left} days`}
+            </span>
           )}
         </div>
-      </div>
 
-      <div className="flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-lg font-semibold">
-              {b.item_name}
-            </h3>
-            <div className="text-sm text-gray-600 mt-1">
-              <span className="capitalize font-medium text-orange-600">{b.booking_type}</span> •{" "}
-              {b.guests || 1} guest{b.guests > 1 ? "s" : ""}
+        <div className="flex flex-1 flex-col p-5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="font-display text-xl font-semibold text-stone-900">{b.item_name}</h3>
+            <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${st.cls}`}>
+              <StIcon size={13} /> {st.label}
+            </span>
+          </div>
+
+          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-2xl bg-sand-50 p-3">
+              <dt className="flex items-center gap-1.5 text-xs text-stone-500"><CalendarDays size={13} /> Dates</dt>
+              <dd className="mt-0.5 font-semibold text-stone-800">
+                {fmt(b.start_date)}
+                {b.end_date ? ` → ${fmt(b.end_date)}` : ""}
+              </dd>
             </div>
-          </div>
-
-          <div className="text-right">
-            <div className={`inline-block px-2 py-1 rounded text-xs font-bold uppercase tracking-wide ${
-                b.status === "pending"
-                  ? "bg-yellow-100 text-yellow-800"
-                  : b.status === "cancelled"
-                  ? "bg-red-100 text-red-800"
-                  : "bg-green-100 text-green-800"
-              }`}>
-              {b.status}
+            <div className="rounded-2xl bg-sand-50 p-3">
+              <dt className="flex items-center gap-1.5 text-xs text-stone-500"><Users size={13} /> Guests</dt>
+              <dd className="mt-0.5 font-semibold text-stone-800">{guests} guest{guests > 1 ? "s" : ""}</dd>
             </div>
-          </div>
-        </div>
+          </dl>
 
-        <div className="mt-4 text-sm grid grid-cols-1 sm:grid-cols-2 gap-y-2 text-gray-700">
-          <div>
-            <span className="text-gray-500 block text-xs">Dates</span>
-            {fmt(b.start_date)} {b.end_date ? `→ ${fmt(b.end_date)}` : ""}
-          </div>
-          <div>
-             <span className="text-gray-500 block text-xs">Booked On</span>
-             {fmtDateTime(b.created_at)}
-          </div>
-        </div>
-
-        <div className="mt-4 flex gap-3 pt-3 border-t">
-          {b.status !== "cancelled" && (
-            <button
-              onClick={() => onCancel(b)}
-              className="text-red-600 hover:text-red-800 text-sm font-medium"
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+            <span className="mr-auto text-xs text-stone-400">Booking #{b.id} · made {fmt(b.created_at)}</span>
+            <a
+              href={wa(`Hello Jawai Unfiltered, I have a question about my booking #${b.id} (${b.item_name}).`)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366]/10 px-4 py-2 text-sm font-semibold text-[#128C7E] hover:bg-[#25D366]/20"
             >
-              Cancel Booking
-            </button>
-          )}
+              <MessageCircle size={15} /> Ask us
+            </a>
+            {b.status !== "cancelled" && (
+              <button
+                onClick={() => onCancel(b)}
+                disabled={busy}
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+              >
+                <Trash2 size={15} /> {busy ? "Cancelling…" : "Cancel"}
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -109,179 +107,161 @@ export default function Dashboard() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [filterType, setFilterType] = useState("all");
-  const [filterStatus, setFilterStatus] = useState("all");
-  const navigate = useNavigate();
+  const [filter, setFilter] = useState("all");
+  const [busyId, setBusyId] = useState(null);
+  const mounted = useRef(true);
 
   useEffect(() => {
-    let mounted = true;
-    
+    mounted.current = true;
     async function fetchAll() {
       try {
         const data = await listBookings();
-        if (!mounted) return;
-
-        // Fetch details for each booking to get the IMAGE and NAME
         const enriched = await Promise.all(
-          data.map(async (booking) => {
+          (data || []).map(async (booking) => {
             let details = {};
-            let image = null;
-
             try {
-              if (booking.booking_type === "hotel") {
-                details = await getHotelById(booking.item_id);
-              } else if (booking.booking_type === "safari") {
-                details = await getSafariById(booking.item_id);
-              }
+              if (booking.booking_type === "hotel") details = await getHotelById(booking.item_id);
+              else if (booking.booking_type === "safari") details = await getSafariById(booking.item_id);
             } catch (err) {
               console.warn("Could not load item details", err);
             }
-
-            // Extract the first image if available
-            if (details && details.images && details.images.length > 0) {
-              image = details.images[0];
-            }
-
+            const images = parseImages(details?.images);
             return {
               ...booking,
-              item_name: details.name || details.title || `${booking.booking_type} #${booking.item_id}`,
-              image: image
+              item_name: details?.name || details?.title || `${booking.booking_type} #${booking.item_id}`,
+              image: images[0] || null,
             };
           })
         );
-
-        setBookings(enriched);
+        if (mounted.current) setBookings(enriched);
       } catch (err) {
         console.error(err);
-        if (mounted) setError("Could not load bookings");
+        if (mounted.current) setError("Could not load bookings");
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted.current) setLoading(false);
       }
     }
-
     fetchAll();
-
-    return () => { mounted = false; };
+    return () => { mounted.current = false; };
   }, []);
 
-  const stats = useMemo(() => {
-    const total = bookings.length;
-    const pending = bookings.filter((b) => b.status === "pending").length;
-    return { total, pending };
+  const counts = useMemo(() => {
+    const c = { all: bookings.length, upcoming: 0, pending: 0, cancelled: 0 };
+    bookings.forEach((b) => {
+      if (b.status === "pending") c.pending++;
+      if (b.status === "cancelled") c.cancelled++;
+      const d = daysUntil(b.start_date);
+      if (b.status !== "cancelled" && d != null && d >= 0) c.upcoming++;
+    });
+    return c;
   }, [bookings]);
 
   const filtered = useMemo(() => {
-    return bookings.filter((b) => {
-      if (filterType !== "all" && b.booking_type !== filterType) return false;
-      if (filterStatus !== "all" && b.status !== filterStatus) return false;
+    const list = bookings.filter((b) => {
+      if (filter === "upcoming") return b.status !== "cancelled" && (daysUntil(b.start_date) ?? -1) >= 0;
+      if (filter === "pending") return b.status === "pending";
+      if (filter === "cancelled") return b.status === "cancelled";
       return true;
     });
-  }, [bookings, filterType, filterStatus]);
+    return list.sort((a, b) => new Date(a.start_date || 0) - new Date(b.start_date || 0));
+  }, [bookings, filter]);
+
+  const next = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status !== "cancelled" && (daysUntil(b.start_date) ?? -1) >= 0)
+        .sort((a, b) => new Date(a.start_date) - new Date(b.start_date))[0],
+    [bookings]
+  );
 
   async function handleCancel(b) {
-    if (!window.confirm("Are you sure you want to cancel this booking?")) return;
-
-    // Optimistic UI update
-    setBookings((prev) =>
-      prev.map((x) => (x.id === b.id ? { ...x, status: "cancelled" } : x))
-    );
-
+    if (!window.confirm(`Cancel your booking for ${b.item_name}?`)) return;
+    setBusyId(b.id);
     try {
-      const url = `${API_BASE}/bookings/${b.id}`;
-      // In a real app, use the deleteBooking() from api.js, here we patch manually or DELETE
-      // Assuming your backend DELETE actually deletes the row, we might just remove it.
-      // But usually 'cancel' means status update. Your backend DELETE removes it.
-      // Let's use the DELETE endpoint for now as per your server.js
-      
-      const res = await fetch(url, { method: "DELETE" });
-      if (!res.ok) throw new Error("Failed");
-
-      // If delete is permanent, remove from list:
-      // setBookings(prev => prev.filter(x => x.id !== b.id)); 
-      
-      // If you prefer to keep it visible but marked cancelled (requires backend update to support PATCH status)
-      // For now, let's assume DELETE removes it from view, or reload:
-      
-      // Since your server.js DELETE removes the row, let's remove it from UI:
-      setBookings(prev => prev.filter(x => x.id !== b.id));
-
+      await deleteBooking(b.id);
+      setBookings((prev) => prev.filter((x) => x.id !== b.id));
     } catch (err) {
-      alert("Failed to cancel.");
-      // Revert if failed (requires reloading data actually)
+      console.error(err);
+      alert("We couldn't cancel this booking. Please try again or message us on WhatsApp.");
+    } finally {
+      setBusyId(null);
     }
   }
 
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const user = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      return null;
+    }
+  })();
+  const firstName = (user?.name || user?.email?.split("@")[0] || "traveller").split(" ")[0];
+  const nextIn = next ? daysUntil(next.start_date) : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-      <div className="max-w-5xl mx-auto">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">
-              {user ? `Hello, ${user.name || user.email.split("@")[0]}!` : "My Dashboard"}
-            </h1>
-            <p className="text-gray-600 mt-1">Here is the status of your upcoming adventures.</p>
-          </div>
-          <div className="mt-4 md:mt-0 flex gap-4">
-             <div className="bg-white px-4 py-2 rounded shadow-sm text-center">
-                <span className="block text-xl font-bold text-orange-600">{stats.total}</span>
-                <span className="text-xs text-gray-500 uppercase">Total</span>
-             </div>
-             <div className="bg-white px-4 py-2 rounded shadow-sm text-center">
-                <span className="block text-xl font-bold text-blue-600">{stats.pending}</span>
-                <span className="text-xs text-gray-500 uppercase">Pending</span>
-             </div>
-          </div>
+    <div className="min-h-screen bg-sand-50 pb-20">
+      <PageHero
+        eyebrow="My trips"
+        eyebrowIcon={Ticket}
+        title={`Namaste, ${firstName}`}
+        sub={
+          next
+            ? `Your next adventure — ${next.item_name} — is ${nextIn === 0 ? "today" : nextIn === 1 ? "tomorrow" : `in ${nextIn} days`}.`
+            : "All your safaris and stays in one place."
+        }
+        scene={false}
+      >
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
+          {[
+            ["Total", counts.all],
+            ["Upcoming", counts.upcoming],
+            ["Pending", counts.pending],
+          ].map(([l, v]) => (
+            <div key={l} className="rounded-2xl bg-white/10 px-3 py-3 ring-1 ring-white/15">
+              <div className="font-display text-3xl font-semibold">{loading ? "–" : v}</div>
+              <div className="text-[11px] uppercase tracking-widest text-white/60">{l}</div>
+            </div>
+          ))}
+        </div>
+      </PageHero>
+
+      <div className="mx-auto max-w-4xl px-4 md:px-6 -mt-6 relative z-10">
+        <div className="rounded-2xl bg-white p-3 shadow-lg ring-1 ring-stone-200/70">
+          <Chips
+            label="Filter bookings"
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: "All", count: counts.all },
+              { value: "upcoming", label: "Upcoming", count: counts.upcoming },
+              { value: "pending", label: "Pending", count: counts.pending },
+              { value: "cancelled", label: "Cancelled", count: counts.cancelled },
+            ]}
+          />
         </div>
 
-        {/* Filters */}
-        <div className="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-wrap gap-4 items-center border border-gray-100">
-          <span className="text-sm font-medium text-gray-700">Filter By:</span>
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="border-gray-300 border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none"
-          >
-            <option value="all">All Items</option>
-            <option value="hotel">Hotels</option>
-            <option value="safari">Safaris</option>
-          </select>
-
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="border-gray-300 border rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none"
-          >
-            <option value="all">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+        <div className="mt-6 grid gap-4">
+          {loading ? (
+            [1, 2].map((i) => <div key={i} className="h-56 rounded-3xl bg-stone-200/70 animate-pulse" />)
+          ) : error ? (
+            <EmptyState icon={XCircle} title="We couldn't load your trips" text="Please refresh the page. If it keeps happening, message us on WhatsApp." />
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={Compass}
+              title={bookings.length ? "Nothing here" : "Your first adventure awaits"}
+              text={bookings.length ? "No bookings match this filter." : "Book a leopard safari or a stay and it will show up here."}
+            >
+              <Link to="/safaris" className="inline-flex items-center gap-2 rounded-2xl bg-dusk-900 px-6 py-3 font-semibold text-white">
+                <CarFront size={17} /> Browse safaris
+              </Link>
+              <Link to="/price-calculator" className="inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-6 py-3 font-semibold text-dusk-950">
+                <Calculator size={17} /> Plan a trip
+              </Link>
+            </EmptyState>
+          ) : (
+            filtered.map((b) => <BookingCard key={b.id} b={b} onCancel={handleCancel} busy={busyId === b.id} />)
+          )}
         </div>
-
-        {/* List */}
-        {loading ? (
-          <div className="text-center py-12 text-gray-500">Loading your bookings...</div>
-        ) : error ? (
-          <div className="bg-red-50 text-red-600 p-4 rounded-lg">{error}</div>
-        ) : filtered.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
-            <p className="text-gray-500 text-lg">You haven't booked anything yet.</p>
-            <button onClick={() => navigate('/')} className="mt-4 text-orange-600 font-medium hover:underline">
-              Start Exploring →
-            </button>
-          </div>
-        ) : (
-          <div className="grid gap-4">
-            {filtered.map((b) => (
-              <BookingCard key={b.id} b={b} onCancel={handleCancel} />
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

@@ -66,7 +66,7 @@ export default function App() {
 
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
-    <div className="min-h-screen bg-gray-50 font-sans text-gray-900 flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip">
       <Header />
       
       <main className="pt-20 flex-grow">

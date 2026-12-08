@@ -111,3 +111,39 @@
   .ju-dust-wrap { opacity: 0; }
   .ju-reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---------- Shared page motion ---------- */
+@keyframes ju-lantern {
+  0% { transform: translate(0, 120px); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 0.9; }
+  100% { transform: translate(40px, -260px); opacity: 0; }
+}
+@keyframes ju-pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ju-slide {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ju-sheet {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+.ju-lantern { animation: ju-lantern 9s ease-in infinite both; }
+.ju-pop { animation: ju-pop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-slide { animation: ju-slide 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-sheet { animation: ju-sheet 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-stagger > * { animation: ju-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ju-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.ju-stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.ju-stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.ju-stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.ju-stagger > *:nth-child(6) { animation-delay: 0.3s; }
+.ju-stagger > *:nth-child(n + 7) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ju-lantern, .ju-pop, .ju-slide, .ju-sheet, .ju-stagger > * { animation: none !important; }
+  .ju-lantern { opacity: 0.8; }
+}

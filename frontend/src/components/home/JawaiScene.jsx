@@ -7,11 +7,15 @@ import React from "react";
  * driving in along the shore. Pure SVG + CSS animations (see index.css),
  * no images, so it is light and sharp on every screen.
  */
-export default function JawaiScene({ className = "" }) {
+const LANTERNS = [
+  [640, 250, 0], [760, 210, 2.5], [980, 240, 5], [520, 200, 7.5], [1080, 190, 10], [860, 260, 12.5],
+];
+
+export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", festive = false }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 1600 600"
+      viewBox={viewBox}
       preserveAspectRatio="xMaxYMax slice"
       role="img"
       aria-label="Illustration of a leopard resting on a granite hill above Jawai dam at sunset while a safari jeep arrives"
@@ -58,6 +62,19 @@ export default function JawaiScene({ className = "" }) {
       {/* sun */}
       <circle className="ju-sun" cx="880" cy="290" r="260" fill="url(#ju-sunglow)" />
       <circle cx="880" cy="296" r="56" fill="url(#ju-sun)" />
+
+      {/* sky lanterns for celebrations */}
+      {festive && (
+        <g>
+          {LANTERNS.map(([x, y, d], i) => (
+            <g key={i} className="ju-lantern" style={{ animationDelay: `${d * 0.6}s` }}>
+              <circle cx={x} cy={y} r="22" fill="url(#ju-lampglow)" />
+              <path d={`M${x - 7},${y - 9} h14 l-2,18 h-10 Z`} fill="#ffc46b" />
+              <rect x={x - 4} y={y + 9} width="8" height="2" fill="#ffefc4" />
+            </g>
+          ))}
+        </g>
+      )}
 
       {/* birds */}
       <g className="ju-birds" fill="none" stroke="#2a1520" strokeWidth="2.2" strokeLinecap="round">

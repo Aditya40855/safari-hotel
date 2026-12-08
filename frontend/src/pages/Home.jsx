@@ -3,8 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "@fontsource-variable/fraunces";
 import { getSafaris, getHotels, getCities } from "../lib/api";
 import SEO from "../components/SEO";
-import SafeImage from "@/components/SafeImage";
-import Price from "@/components/Price";
+import { ListingCard, CardSkeleton, SectionHeading } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
 import {
   ArrowRight,
@@ -30,7 +29,6 @@ import {
 
 const WA_NUMBER = "919351411559";
 const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-const PLACEHOLDER = "/images/jawai-placeholder.svg";
 
 /* ---------------------------------------------------------------
    Reveal sections as they scroll into view
@@ -127,85 +125,6 @@ function BookingCard({ cities }) {
         </button>
       </div>
     </form>
-  );
-}
-
-/* ---------------------------------------------------------------
-   Listing card (safari / hotel)
----------------------------------------------------------------- */
-function ListingCard({ item, type }) {
-  let images = [];
-  try {
-    images = typeof item.images === "string" ? JSON.parse(item.images || "[]") : item.images || [];
-  } catch {
-    images = [];
-  }
-  const meta =
-    type === "safari"
-      ? item.duration
-        ? `${item.duration}${/^\d+$/.test(String(item.duration)) ? " hrs" : ""}`
-        : "Jeep safari"
-      : item.city_slug;
-
-  return (
-    <Link
-      to={`/${type}s/${item.slug || item.id}`}
-      className="group snap-start shrink-0 w-[78%] sm:w-[46%] md:w-auto flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/70 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden bg-dusk-800">
-        <SafeImage
-          src={images[0]}
-          alt={`${item.name || item.title} — ${type === "safari" ? "safari" : "stay"} in ${item.city_slug || "Jawai"}, Rajasthan`}
-          fallback={PLACEHOLDER}
-          className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
-          loading="lazy"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/0" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-800">
-          {type === "safari" ? "Safari" : "Stay"}
-        </span>
-        {Number(item.discount_percent) > 0 && (
-          <span className="absolute right-3 top-3 rounded-full bg-saffron-600 px-3 py-1 text-[11px] font-bold text-white">
-            {item.discount_percent}% off
-          </span>
-        )}
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white/95 capitalize">
-          {type === "safari" ? <Clock size={13} /> : <MapPin size={13} />} {meta}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-xl font-semibold leading-snug text-stone-900 line-clamp-2 group-hover:text-saffron-600 transition-colors">
-          {item.name || item.title}
-        </h3>
-        <p className="mt-1.5 text-sm text-stone-500 line-clamp-2 flex-1">{item.description || "Tap to see details, photos and availability."}</p>
-        <div className="mt-4 flex items-end justify-between border-t border-stone-100 pt-4">
-          <div>
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-stone-400">From</span>
-            <Price price={Number(item.price)} discount={item.discount_percent || 0} />
-          </div>
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-sand-100 text-stone-800 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
-            <ArrowUpRight size={18} />
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-function CardSkeleton() {
-  return <div className="snap-start shrink-0 w-[78%] sm:w-[46%] md:w-auto h-[360px] rounded-3xl bg-stone-200/70 animate-pulse" />;
-}
-
-function SectionHeading({ eyebrow, title, sub, action }) {
-  return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="max-w-2xl">
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">{eyebrow}</span>
-        <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight text-stone-900">{title}</h2>
-        {sub && <p className="mt-2 text-stone-500 md:text-lg">{sub}</p>}
-      </div>
-      {action}
-    </div>
   );
 }
 

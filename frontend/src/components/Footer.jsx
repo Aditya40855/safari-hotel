@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 export default function Footer() {
   return (
     <footer
-      className="bg-slate-900 text-gray-300 pt-6 md:pt-8 pb-6 font-sans border-t border-gray-800"
+      className="bg-dusk-950 text-gray-300 pt-6 md:pt-8 pb-6 font-sans border-t border-gray-800"
       itemScope
       itemType="https://schema.org/LocalBusiness"
       aria-label="Footer with company information and navigation links"
