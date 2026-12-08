@@ -158,8 +158,13 @@ export default function SummaryStep({ summary = {}, result = null, loading = fal
       }
     };
 
-    await createBookingRequest(payload);
-    setSubmitted(true);
+    try {
+      await createBookingRequest(payload);
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Booking request failed:", err);
+      alert("Sorry, we couldn't send your request. Please try again, or contact us on WhatsApp.");
+    }
   };
 
   const handleFinish = async () => {
@@ -535,6 +540,7 @@ export default function SummaryStep({ summary = {}, result = null, loading = fal
                     return;
                   }
 
+                  try {
                   await createBookingRequest({
                     source: "price_calculator_budget_help",
 
@@ -558,6 +564,10 @@ export default function SummaryStep({ summary = {}, result = null, loading = fal
 
                   setShowBudgetHelp(false);
                   setSubmitted(true);
+                  } catch (err) {
+                    console.error("Budget help request failed:", err);
+                    alert("Sorry, we couldn't send your request. Please try again, or contact us on WhatsApp.");
+                  }
                 }}
                 className="w-full py-2.5 rounded-xl bg-emerald-700 text-white font-semibold text-sm hover:bg-emerald-800 transition"
               >

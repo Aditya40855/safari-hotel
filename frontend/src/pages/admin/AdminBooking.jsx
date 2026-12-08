@@ -53,6 +53,9 @@ export default function AdminBookings() {
           <Link to="/admin/inventory" className="bg-gray-800 text-white px-4 py-2 rounded">
             Manage Inventory
           </Link>
+          <Link to="/admin/booking-requests" className="bg-emerald-700 text-white px-4 py-2 rounded">
+            Safari Requests
+          </Link>
         </div>
         <div className="flex gap-3">
           <Link 
