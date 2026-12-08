@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, MessageCircle, Mail, X, Headphones, Send, Clock } from 'lucide-react';
+import { wa, PHONE_TEL, EMAIL } from '@/lib/contact';
 
 const ContactHub = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,21 +18,21 @@ const ContactHub = () => {
       desc: "Fastest response", 
       icon: <MessageCircle size={24} />, 
       color: "bg-[#25D366]", 
-      link: "https://wa.me/919351411559?text=I'm%20interested%20in%20booking%20a%20Safari" 
+      link: wa("I'm interested in booking a Safari")
     },
     { 
       title: "Quick Call", 
       desc: "Talk to an expert", 
       icon: <Phone size={24} />, 
       color: "bg-orange-600", 
-      link: "tel:+919351411559" 
+      link: PHONE_TEL
     },
     { 
       title: "Email", 
       desc: "For group bookings", 
       icon: <Mail size={24} />, 
       color: "bg-gray-800", 
-      link: "mailto:info@safarihotels.com" 
+      link: `mailto:${EMAIL}` 
     }
   ];
 

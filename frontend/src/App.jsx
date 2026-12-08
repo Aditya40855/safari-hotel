@@ -196,7 +196,8 @@ export default function App() {
       {/* CRITICAL: ContactHub must be OUTSIDE Suspense/Routes.
           This ensures it remains persistent and floats above the entire layout.
       */}
-      <ContactHub /> 
+      {/* The price calculator has its own bottom bar with WhatsApp and Call. */}
+      {!hideFooter && <ContactHub />}
     </div>
   );
 }

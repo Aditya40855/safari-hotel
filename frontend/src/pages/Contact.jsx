@@ -62,7 +62,7 @@ export default function Contact() {
               name: "Jawai Unfiltered",
               url: SITE,
               email: EMAIL,
-              telephone: "+919351411559",
+              telephone: "+917742540855",
               address: { "@type": "PostalAddress", streetAddress: "04 Band Line, Paota", addressLocality: "Jodhpur", addressRegion: "Rajasthan", postalCode: "342006", addressCountry: "IN" },
             },
           })}

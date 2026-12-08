@@ -1,7 +1,7 @@
 // Single source for public contact details used across the site.
-export const WA_NUMBER = "919351411559";
-export const PHONE_DISPLAY = "+91 93514 11559";
-export const PHONE_TEL = "tel:+919351411559";
+export const WA_NUMBER = "917742540855";
+export const PHONE_DISPLAY = "+91 77425 40855";
+export const PHONE_TEL = "tel:+917742540855";
 export const EMAIL = "info@JawaiUnfiltered.com";
 export const ADDRESS = "04 Band Line, Paota, Jodhpur, Rajasthan 342006";
 

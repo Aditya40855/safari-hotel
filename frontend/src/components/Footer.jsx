@@ -155,7 +155,7 @@ export default function Footer() {
             </li>
             <li className="flex items-center gap-3">
               <span className="text-orange-500" aria-hidden="true">📞</span>
-              <a href="tel:+919351411559" className="hover:text-white font-medium" itemProp="telephone" aria-label="Call +91 9351411559">+91 9351411559</a>
+              <a href="tel:+917742540855" className="hover:text-white font-medium" itemProp="telephone" aria-label="Call +91 77425 40855">+91 77425 40855</a>
             </li>
             <li className="flex items-center gap-3">
               <span className="text-orange-500" aria-hidden="true">✉️</span>

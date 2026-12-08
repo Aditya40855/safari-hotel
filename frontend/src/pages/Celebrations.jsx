@@ -102,7 +102,7 @@ export default function CelebrationConcierge() {
             name: "Jawai Unfiltered",
             url: SITE,
             sameAs: ["https://www.facebook.com/jawaiunfiltered", "https://www.instagram.com/jawaiunfiltered"],
-            contactPoint: { "@type": "ContactPoint", telephone: "+919351411559", contactType: "customer service", areaServed: "IN" },
+            contactPoint: { "@type": "ContactPoint", telephone: "+917742540855", contactType: "customer service", areaServed: "IN" },
           })}
         </script>
       </Helmet>

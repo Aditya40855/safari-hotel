@@ -27,7 +27,7 @@ import {
   Droplets,
 } from "lucide-react";
 
-const WA_NUMBER = "919351411559";
+const WA_NUMBER = "917742540855";
 const wa = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
 /* ---------------------------------------------------------------
@@ -202,7 +202,7 @@ export default function Home() {
     "name": "Safari & Hotels Jawai",
     "description": "Premium leopard safaris and luxury hotel bookings in Jawai, Rajasthan.",
     "url": "https://safariandhotels.com",
-    "telephone": "+919876543210",
+    "telephone": "+917742540855",
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Jawai",
@@ -252,7 +252,7 @@ export default function Home() {
     "contactPoint": [
       {
         "@type": "ContactPoint",
-        "telephone": "+919351411559",
+        "telephone": "+917742540855",
         "contactType": "customer support",
         "areaServed": "IN",
         "availableLanguage": ["English", "Hindi"]
@@ -602,7 +602,7 @@ export default function Home() {
                 href={`tel:+${WA_NUMBER}`}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 font-semibold text-white hover:bg-white/20 transition"
               >
-                <Phone size={18} /> Call +91 93514 11559
+                <Phone size={18} /> Call +91 77425 40855
               </a>
             </div>
           </div>
