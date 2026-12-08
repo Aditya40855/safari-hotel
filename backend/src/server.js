@@ -237,7 +237,8 @@ function requireAdmin(req, res, next) {
 // --- ROUTES ---
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
-app.post("/api/upload", upload.single("photo"), async (req, res) => {
+// Logged-in users only (admins add listings, members attach review photos).
+app.post("/api/upload", authenticateToken, upload.single("photo"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
   try {
     const originalPath = req.file.path;
@@ -248,8 +249,10 @@ app.post("/api/upload", upload.single("photo"), async (req, res) => {
       .webp({ quality: 80 }) 
       .toFile(outputPath);
     if (fs.existsSync(originalPath)) fs.unlinkSync(originalPath);
+    // Relative path: the frontend prefixes ASSET_BASE (localhost:4000 in dev,
+    // https://assets.jawaiunfiltered.com in production).
     res.json({
-      url: `https://assets.jawaiunfiltered.com/${webpFilename}`
+      url: `/uploads/${webpFilename}`
     });
   } catch (err) {
     console.error("❌ Image optimization failed:", err);
