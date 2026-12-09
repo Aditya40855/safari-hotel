@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "@fontsource-variable/fraunces";
 import { getSafaris, getHotels } from "../lib/api";
+import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
 import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
@@ -180,9 +181,12 @@ const STARS = [
 ---------------------------------------------------------------- */
 export default function Home() {
   const pageRef = useRef(null);
-  const [safaris, setSafaris] = useState([]);
-  const [hotels, setHotels] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Lists baked into the page at build time show at once; we still refresh them below.
+  const [prebuiltSafaris] = useState(() => initialData("safaris"));
+  const [prebuiltHotels] = useState(() => initialData("hotels"));
+  const [safaris, setSafaris] = useState(() => (prebuiltSafaris || []).slice(0, 4));
+  const [hotels, setHotels] = useState(() => (prebuiltHotels || []).slice(0, 4));
+  const [loading, setLoading] = useState(!(prebuiltSafaris && prebuiltHotels));
   useReveal(pageRef);
 
   const homeSchema = {
@@ -190,7 +194,7 @@ export default function Home() {
     "@type": "TravelAgency",
     "name": "Safari & Hotels Jawai",
     "description": "Premium leopard safaris and luxury hotel bookings in Jawai, Rajasthan.",
-    "url": "https://safariandhotels.com",
+    "url": "https://www.jawaiunfiltered.com",
     "telephone": "+917742540855",
     "address": {
       "@type": "PostalAddress",
@@ -209,19 +213,19 @@ export default function Home() {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://safariandhotels.com/"
+        "item": "https://www.jawaiunfiltered.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Safaris",
-        "item": "https://safariandhotels.com/safaris"
+        "item": "https://www.jawaiunfiltered.com/safaris"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": "Hotels",
-        "item": "https://safariandhotels.com/hotels"
+        "item": "https://www.jawaiunfiltered.com/hotels"
       }
     ]
   };
@@ -231,13 +235,8 @@ export default function Home() {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "Jawai Unfiltered Safaris",
-    "url": "https://safariandhotels.com",
-    "logo": "https://safariandhotels.com/logo.png",
-    "sameAs": [
-      "https://facebook.com/jawaiunfiltered",
-      "https://instagram.com/jawaiunfiltered",
-      "https://twitter.com/jawaiunfiltered"
-    ],
+    "url": "https://www.jawaiunfiltered.com",
+    "logo": "https://www.jawaiunfiltered.com/android-chrome-512x512.png",
     "contactPoint": [
       {
         "@type": "ContactPoint",
@@ -290,19 +289,19 @@ export default function Home() {
       {
         "@type": "TouristAttraction",
         "name": "Leopard Safari in Jawai",
-        "url": "https://safariandhotels.com/safaris",
+        "url": "https://www.jawaiunfiltered.com/safaris",
         "description": "Best leopard safari in Jawai Rajasthan with expert guides and private jeep options."
       },
       {
         "@type": "LodgingBusiness",
         "name": "Luxury Hotels near Jawai Bandh",
-        "url": "https://safariandhotels.com/hotels",
+        "url": "https://www.jawaiunfiltered.com/hotels",
         "description": "Luxury wildlife resorts and heritage stays near Jawai Bandh for a premium experience."
       },
       {
         "@type": "TouristAttraction",
         "name": "Private Jeep Safari Jawai",
-        "url": "https://safariandhotels.com/safaris/private-jeep",
+        "url": "https://www.jawaiunfiltered.com/safaris",
         "description": "Book a private jeep safari in Jawai for exclusive wildlife and leopard sightings."
       }
     ]

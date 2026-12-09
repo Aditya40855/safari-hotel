@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 
 // 1. CRITICAL IMPORTS: Load these instantly for the user
@@ -61,8 +61,45 @@ const AdminInventory = lazy(() => import("./pages/admin/AdminInventory"));
 const GuideLayout = lazy(() => import("./components/RelatedGuides"));
 const AdminBookingRequests = lazy(() => import("./pages/admin/AdminBookingRequests") )
 
+/* After the page has loaded and the browser is idle, download the code for
+   the main pages, so tapping a link shows the page at once. Skipped when the
+   visitor asked to save data or is on a very slow connection. */
+const WARM_PAGES = [
+  () => import("./pages/Home"),
+  () => import("./pages/Safaris"),
+  () => import("./pages/SafariDetail"),
+  () => import("./pages/Hotels"),
+  () => import("./pages/PriceCal/PriceCalculator"),
+  () => import("./pages/jawai-guide/JawaiGuideIndex"),
+  () => import("./components/RelatedGuides"),
+  () => import("./pages/Celebrations"),
+  () => import("./pages/Contact"),
+  () => import("./pages/SEO/Header_Faq"),
+];
+function useWarmPages() {
+  useEffect(() => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))) return;
+    let cancelled = false;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+    const start = () =>
+      setTimeout(() => {
+        // one at a time, each in an idle moment, so it never competes with the visitor
+        const next = (i) => {
+          if (cancelled || i >= WARM_PAGES.length) return;
+          idle(() => WARM_PAGES[i]().catch(() => {}).finally(() => next(i + 1)));
+        };
+        next(0);
+      }, 2500);
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => { cancelled = true; };
+  }, []);
+}
+
 export default function App() {
   const location = useLocation();
+  useWarmPages();
   const hideFooter = location.pathname === "/price-calculator";
 
   return (
