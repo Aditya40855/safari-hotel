@@ -356,7 +356,7 @@ export default function JawaiGuideIndex() {
           crumbs={[{ label: "Home", to: "/" }, { label: "Jawai Guide" }]}
         >
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/75">
-            {["Trusted by 1,200+ travelers", "Local experts", "No resellers"].map((t) => (
+            {["Free trip planning", "Local experts", "No resellers"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> {t}</li>
             ))}
           </ul>

@@ -603,7 +603,7 @@ export default function JawaiSafariCostForFamilies() {
               <FaShieldAlt className="mr-1" /> Local coordination team in Jawai
             </span>
             <span className="inline-flex items-center bg-yellow-100 text-yellow-700 text-sm font-medium px-3 py-1 rounded-full border border-yellow-200">
-              <FaUsers className="mr-1" /> Used by 1,000+ families & couples
+              <FaUsers className="mr-1" /> Plans for families & couples
             </span>
           </div>
         </section>

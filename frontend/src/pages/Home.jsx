@@ -385,7 +385,7 @@ export default function Home() {
             </a>
           </div>
           <ul className="ju-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/70" style={{ animationDelay: "0.48s" }}>
-            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> 1,200+ travellers hosted</li>
+            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Free trip planning</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Private jeeps</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Jawai-based team</li>
           </ul>

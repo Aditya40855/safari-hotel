@@ -601,7 +601,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
             Why Travelers Trust Jawai Unfiltered
           </h2>
           <ul className="grid md:grid-cols-3 gap-4 text-sm text-gray-700">
-            <li>✅ Trusted by 1,200+ Jawai travelers</li>
+            <li>✅ Planned by a Jawai-based team</li>
             <li>✅ Local experts based in Jawai</li>
             <li>✅ No third‑party resellers</li>
             <li>✅ Transparent pricing</li>

@@ -99,7 +99,7 @@ export default function JawaiSafariCostBreakdown() {
         {/* Hero Trust Strip */}
         <div className="bg-orange-50 border-l-4 border-orange-500 p-4 rounded mb-8">
           <p className="font-semibold">
-            Trusted by 1,200+ Jawai travelers · Local experts based in Jawai · No resellers
+            Local experts based in Jawai · No resellers
           </p>
         </div>
 

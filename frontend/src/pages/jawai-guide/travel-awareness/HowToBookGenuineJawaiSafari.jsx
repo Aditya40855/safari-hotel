@@ -156,7 +156,7 @@ const HowToBookGenuineJawaiSafari = () => {
 
       <section className="max-w-2xl mx-auto px-4 mb-6">
         <div className="flex flex-col md:flex-row items-center justify-center gap-3 text-sm bg-green-50 border border-green-200 rounded-lg p-3 text-green-800">
-          <span>✔ Trusted by 500+ Jawai travelers</span>
+          <span>✔ Run by a local Jawai team</span>
           <span>✔ Local coordination team based in Jawai</span>
           <span>✔ No third-party resellers</span>
         </div>

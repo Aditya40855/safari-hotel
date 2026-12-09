@@ -534,25 +534,14 @@ function TableOfContents() {
 
 // Hero Trust Strip
 function TrustStrip() {
+  const items = ["Local Jawai team", "Open gypsy safaris", "Free trip planning"];
   return (
     <div className="flex flex-wrap items-center justify-center gap-6 py-4 mb-8">
-      <div className="flex items-center gap-2">
-        <span className="text-green-600 font-bold">4.9/5</span>
-        <span className="text-gray-500">Guest Rating</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="font-bold text-blue-700">#1</span>
-        <span className="text-gray-500">Jawai Safari Guide</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="font-bold">1000+</span>
-        <span className="text-gray-500">Happy Travelers</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="font-bold">Trusted by:</span>
-        <img src="/img/tripadvisor.svg" alt="TripAdvisor" className="h-6" />
-        <img src="/img/google.svg" alt="Google" className="h-6" />
-      </div>
+      {items.map((t) => (
+        <div key={t} className="flex items-center gap-2 text-gray-600">
+          <span className="font-bold text-green-600">✓</span> {t}
+        </div>
+      ))}
     </div>
   );
 }

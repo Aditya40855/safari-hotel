@@ -128,7 +128,7 @@ export default function SafariBudgetGuide() {
           Jawai Safari Cost & Budget Guide (2025)
         </h1>
         <div className="flex flex-wrap gap-6 mb-6 text-gray-700 font-semibold text-sm md:text-base">
-          <div>Trusted by 1,200+ Jawai travelers</div>
+          <div>Planned by a Jawai-based team</div>
           <div>Local Jawai leopard tracking experts</div>
           <div>No third‑party resellers</div>
         </div>

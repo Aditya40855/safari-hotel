@@ -73,14 +73,7 @@ export default function HotelDetail() {
         "value": true
       }
     ],
-    // Only add rating schema if a rating exists
-    ...(hotel.rating && {
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": hotel.rating,
-        "reviewCount": "12" // Placeholder or dynamic if you have review count
-      }
-    })
+    // No aggregateRating: Google needs a real review count, and we don't collect one yet.
   };
 
   return (
