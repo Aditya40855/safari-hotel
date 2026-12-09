@@ -181,7 +181,7 @@ export default function Safaris() {
           {STEPS.map(({ icon: Icon, t, d }, i) => (
             <li key={t} className="relative w-[78%] shrink-0 snap-start rounded-3xl bg-white p-6 ring-1 ring-stone-200/70 sm:w-auto">
               <span className="absolute right-5 top-4 font-display text-5xl font-semibold text-sand-200">0{i + 1}</span>
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-600"><Icon size={22} /></span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-700"><Icon size={22} /></span>
               <h3 className="mt-5 font-display text-xl font-semibold">{t}</h3>
               <p className="mt-1.5 text-sm text-stone-500">{d}</p>
             </li>

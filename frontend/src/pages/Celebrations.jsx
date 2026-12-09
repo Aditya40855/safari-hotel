@@ -130,14 +130,14 @@ export default function CelebrationConcierge() {
                     type="button"
                     onClick={() => (i <= step || canNext) && setStep(i)}
                     className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition-all ${
-                      i < step ? "bg-saffron-600 text-white" : i === step ? "bg-dusk-900 text-white ring-4 ring-saffron-400/30" : "bg-sand-100 text-stone-400"
+                      i < step ? "bg-saffron-600 text-white" : i === step ? "bg-dusk-900 text-white ring-4 ring-saffron-400/30" : "bg-sand-100 text-stone-500"
                     }`}
                     aria-current={i === step ? "step" : undefined}
                     aria-label={`Step ${i + 1}: ${s}`}
                   >
                     {i < step ? <Check size={16} /> : i + 1}
                   </button>
-                  <span className={`hidden sm:block text-sm font-semibold ${i === step ? "text-stone-900" : "text-stone-400"}`}>{s}</span>
+                  <span className={`hidden sm:block text-sm font-semibold ${i === step ? "text-stone-900" : "text-stone-500"}`}>{s}</span>
                   {i < STEPS.length - 1 && <span className={`h-0.5 flex-1 rounded ${i < step ? "bg-saffron-500" : "bg-sand-200"}`} />}
                 </li>
               ))}
@@ -145,7 +145,7 @@ export default function CelebrationConcierge() {
 
             {step === 0 && (
               <div key="s0" className="ju-slide">
-                <h3 className="font-display text-3xl md:text-4xl font-semibold">What are we <em className="italic font-normal text-saffron-600">celebrating?</em></h3>
+                <h3 className="font-display text-3xl md:text-4xl font-semibold">What are we <em className="italic font-normal text-saffron-700">celebrating?</em></h3>
                 <p className="mt-2 text-stone-500">Pick one or more.</p>
                 <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {OCCASIONS.map(({ name, icon: Icon }) => {
@@ -161,7 +161,7 @@ export default function CelebrationConcierge() {
                         }`}
                       >
                         {on && <Check size={16} className="absolute right-3 top-3 text-saffron-400" />}
-                        <span className={`grid h-12 w-12 place-items-center rounded-2xl ${on ? "bg-saffron-500 text-dusk-950" : "bg-white text-saffron-600"}`}>
+                        <span className={`grid h-12 w-12 place-items-center rounded-2xl ${on ? "bg-saffron-500 text-dusk-950" : "bg-white text-saffron-700"}`}>
                           <Icon size={22} />
                         </span>
                         <span className="text-sm font-bold">{name}</span>
@@ -174,7 +174,7 @@ export default function CelebrationConcierge() {
 
             {step === 1 && (
               <div key="s1" className="ju-slide">
-                <h3 className="font-display text-3xl md:text-4xl font-semibold">Make it <em className="italic font-normal text-saffron-600">unforgettable</em></h3>
+                <h3 className="font-display text-3xl md:text-4xl font-semibold">Make it <em className="italic font-normal text-saffron-700">unforgettable</em></h3>
                 <p className="mt-2 text-stone-500">Optional — add anything you'd love. We'll price it for you.</p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {SERVICES.map(({ label, icon: Icon }) => {
@@ -189,7 +189,7 @@ export default function CelebrationConcierge() {
                           on ? "bg-saffron-500/10 ring-2 ring-saffron-500 text-stone-900" : "bg-sand-50 ring-1 ring-sand-200 text-stone-700 hover:ring-saffron-400"
                         }`}
                       >
-                        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? "bg-saffron-600 text-white" : "bg-white text-saffron-600"}`}>
+                        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${on ? "bg-saffron-600 text-white" : "bg-white text-saffron-700"}`}>
                           <Icon size={20} />
                         </span>
                         <span className="flex-1 font-semibold">{label}</span>
@@ -205,7 +205,7 @@ export default function CelebrationConcierge() {
 
             {step === 2 && (
               <div key="s2" className="ju-slide">
-                <h3 className="font-display text-3xl md:text-4xl font-semibold">Tell us your <em className="italic font-normal text-saffron-600">vision</em></h3>
+                <h3 className="font-display text-3xl md:text-4xl font-semibold">Tell us your <em className="italic font-normal text-saffron-700">vision</em></h3>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-stone-500">Your name</span>
@@ -258,7 +258,7 @@ export default function CelebrationConcierge() {
                 onClick={next}
                 disabled={!canNext}
                 className={`flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 font-bold transition disabled:opacity-40 ${
-                  step === 2 ? "bg-[#25D366] text-white" : "bg-dusk-900 text-white hover:bg-dusk-800"
+                  step === 2 ? "bg-[#15803d] text-white" : "bg-dusk-900 text-white hover:bg-dusk-800"
                 }`}
               >
                 {step === 2 ? <><MessageCircle size={19} /> Plan it with us on WhatsApp</> : <>Continue <ChevronRight size={18} /></>}
@@ -291,7 +291,7 @@ export default function CelebrationConcierge() {
                 No payment now. We reply on WhatsApp with ideas and a quote.
               </p>
             </div>
-            <p className="mt-4 text-center text-[11px] uppercase tracking-widest text-stone-400">
+            <p className="mt-4 text-center text-[11px] uppercase tracking-widest text-stone-600">
               Government Registered Travel Enterprise · UDYAM-RJ-22-0193418
             </p>
           </aside>
@@ -310,7 +310,7 @@ export default function CelebrationConcierge() {
             onClick={next}
             disabled={!canNext}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold disabled:bg-white/10 disabled:text-white/60 ${
-              step === 2 ? "bg-[#25D366] text-white" : "bg-saffron-500 text-dusk-950"
+              step === 2 ? "bg-[#15803d] text-white" : "bg-saffron-500 text-dusk-950"
             }`}
           >
             {step === 2 ? <><MessageCircle size={17} /> Send on WhatsApp</> : !canNext ? "Pick an occasion" : <>Continue <ChevronRight size={17} /></>}

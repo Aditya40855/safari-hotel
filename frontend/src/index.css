@@ -12,6 +12,7 @@
   --color-saffron-400: #f6b25e;
   --color-saffron-500: #ef8f35;
   --color-saffron-600: #dc7020;
+  --color-saffron-700: #a84f15; /* readable orange text on light backgrounds (5.2:1) */
   --color-sand-50: #fbf7f1;
   --color-sand-100: #f4ece0;
   --color-sand-200: #e9dcc8;
@@ -91,6 +92,12 @@
 .ju-star { animation: ju-twinkle 3.5s ease-in-out infinite; }
 .ju-lamp { animation: ju-flicker 2.4s ease-in-out infinite; }
 .ju-rise { animation: ju-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* Main headings: slide up without fading, so they count as painted immediately (LCP). */
+@keyframes ju-lift {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+.ju-lift { animation: ju-lift 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
 /* ---------- Scroll reveal ---------- */
 .ju-reveal {
@@ -104,7 +111,7 @@
 .ju-noscroll { scrollbar-width: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ju-jeep, .ju-jeep-body, .ju-wheel, .ju-dust, .ju-dust-wrap, .ju-beam, .ju-tail, .ju-ear,
+  .ju-lift, .ju-jeep, .ju-jeep-body, .ju-wheel, .ju-dust, .ju-dust-wrap, .ju-beam, .ju-tail, .ju-ear,
   .ju-birds, .ju-bird, .ju-sun, .ju-shimmer, .ju-star, .ju-lamp, .ju-rise {
     animation: none !important;
   }

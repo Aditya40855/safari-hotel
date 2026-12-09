@@ -141,19 +141,19 @@ export default function TravelSafetyInJawai() {
               "@type": "ListItem",
               "position": 1,
               "name": "Home",
-              "item": window.location.origin + "/"
+              "item": "https://www.jawaiunfiltered.com" + "/"
             },
             {
               "@type": "ListItem",
               "position": 2,
               "name": "Jawai Guide",
-              "item": window.location.origin + "/jawai-guide"
+              "item": "https://www.jawaiunfiltered.com" + "/jawai-guide"
             },
             {
               "@type": "ListItem",
               "position": 3,
               "name": "Travel Safety in Jawai",
-              "item": window.location.href
+              "item": "https://www.jawaiunfiltered.com/jawai-guide/travel-safety"
             }
           ]
         })}

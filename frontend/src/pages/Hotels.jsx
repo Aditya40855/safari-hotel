@@ -133,7 +133,7 @@ export default function Hotels() {
         <div className="grid gap-4 md:grid-cols-3">
           {STYLES.map(({ icon: Icon, t, d }) => (
             <div key={t} className="group rounded-3xl bg-white p-6 ring-1 ring-stone-200/70 hover:shadow-xl hover:ring-saffron-400/60 transition-all">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-600 group-hover:bg-saffron-600 group-hover:text-white transition-colors"><Icon size={22} /></span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-700 group-hover:bg-saffron-600 group-hover:text-white transition-colors"><Icon size={22} /></span>
               <h3 className="mt-5 font-display text-xl font-semibold">{t}</h3>
               <p className="mt-1.5 text-sm text-stone-500">{d}</p>
             </div>

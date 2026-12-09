@@ -27,7 +27,7 @@ function Logo() {
         </svg>
       </span>
       <span className="font-display text-lg font-semibold tracking-tight text-stone-900">
-        Jawai <span className="text-saffron-600">Unfiltered</span>
+        Jawai <span className="text-saffron-700">Unfiltered</span>
       </span>
     </Link>
   );
@@ -44,18 +44,23 @@ export default function Header() {
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
-  const token = getAuthToken();
-  const user = (() => {
+  // Read the saved login after mount (and on every page change, which covers
+  // login/logout), so pre-rendered HTML and the first browser render match.
+  const [{ token, user }, setAuth] = useState({ token: null, user: null });
+  useEffect(() => {
+    let saved = null;
     try {
-      return JSON.parse(localStorage.getItem("user") || "null");
+      saved = JSON.parse(localStorage.getItem("user") || "null");
     } catch {
-      return null;
+      saved = null;
     }
-  })();
+    setAuth({ token: getAuthToken(), user: saved });
+  }, [location]);
 
   function handleLogout() {
     setAuthToken(null);
     localStorage.removeItem("user");
+    setAuth({ token: null, user: null });
     navigate("/login");
   }
 
@@ -163,7 +168,7 @@ export default function Header() {
               <Calculator size={18} /> Plan my safari
             </Link>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <a href={wa()} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 font-semibold text-white">
+              <a href={wa()} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3.5 font-semibold text-white">
                 <MessageCircle size={18} /> WhatsApp
               </a>
               <a href={PHONE_TEL} className="flex items-center justify-center gap-2 rounded-2xl bg-dusk-900 py-3.5 font-semibold text-white">

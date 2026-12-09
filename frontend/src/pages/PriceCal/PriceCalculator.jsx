@@ -232,7 +232,7 @@ export default function PriceCalculator() {
           <p className="ju-rise inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-saffron-400 backdrop-blur">
             <Sparkles size={14} /> Trip price calculator
           </p>
-          <h1 className="ju-rise mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
+          <h1 className="ju-lift mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
             Plan your Jawai trip <em className="italic font-normal text-saffron-400">in a minute</em>
           </h1>
           <p className="ju-rise mx-auto mt-3 max-w-2xl text-sm sm:text-lg text-white/75" style={{ animationDelay: "0.2s" }}>
@@ -252,7 +252,7 @@ export default function PriceCalculator() {
               <Progress step={step} maxStep={maxStep} onJump={go} />
 
               <div key={step} className="ju-slide px-4 pb-6 pt-5 sm:px-8 sm:pb-8">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Step {step + 1} of {STEPS.length}</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Step {step + 1} of {STEPS.length}</p>
                 <h2 className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">{meta.title}</h2>
                 <p className="mt-1 text-sm sm:text-base text-stone-500">{meta.sub}</p>
 
@@ -426,12 +426,12 @@ function Progress({ step, maxStep, onJump }) {
                       ? "scale-110 bg-saffron-500 text-dusk-950 shadow-lg shadow-saffron-500/40"
                       : isDone
                       ? "bg-dusk-900 text-white"
-                      : "bg-stone-100 text-stone-400"
+                      : "bg-stone-100 text-stone-600"
                   }`}
                 >
                   {isDone ? <Check size={17} strokeWidth={3} /> : <Icon size={17} />}
                 </span>
-                <span className={`text-[10px] sm:text-xs font-semibold ${active ? "text-stone-900" : "text-stone-400"}`}>{s.label}</span>
+                <span className={`text-[10px] sm:text-xs font-semibold ${active ? "text-stone-900" : "text-stone-500"}`}>{s.label}</span>
               </button>
               {i < STEPS.length - 1 && (
                 <span className="mx-1 mb-4 h-[3px] flex-1 overflow-hidden rounded-full bg-stone-100">
@@ -481,12 +481,12 @@ function ChoiceList({ items, value, onPick, safari = false }) {
                 {it.jeep && <Tag premium={it.premium}>{it.jeep}</Tag>}
               </span>
               <span className="mt-2 block text-sm leading-snug text-stone-500">{it.text}</span>
-              {safari && <span className="mt-1.5 block text-xs text-stone-400">Best for: {it.bestFor}</span>}
+              {safari && <span className="mt-1.5 block text-xs text-stone-500">Best for: {it.bestFor}</span>}
               {it.features && (
                 <span className="mt-2 hidden flex-wrap gap-1.5 md:flex">
                   {it.features.map((f) => (
                     <span key={f} className="inline-flex items-center gap-1 text-xs text-stone-500">
-                      <Check size={12} className="text-saffron-600" /> {f}
+                      <Check size={12} className="text-saffron-700" /> {f}
                     </span>
                   ))}
                 </span>
@@ -495,7 +495,7 @@ function ChoiceList({ items, value, onPick, safari = false }) {
                 <span className="mt-3 flex items-center gap-2" aria-label={`Cost level ${it.level} of 3: ${it.levelLabel}`}>
                   <span className="font-display text-lg font-semibold tracking-wider">
                     {[1, 2, 3].map((n) => (
-                      <span key={n} className={n <= it.level ? "text-saffron-600" : "text-stone-200"}>₹</span>
+                      <span key={n} className={n <= it.level ? "text-saffron-700" : "text-stone-200"}>₹</span>
                     ))}
                   </span>
                   <span className="text-xs font-medium text-stone-500">{it.levelLabel}</span>
@@ -583,7 +583,7 @@ function GuestsStep({ guests, setGuests, nights, setNights, budget, setBudget })
 
       <div>
         <p className="flex items-center gap-2 font-semibold text-stone-900">
-          <Wallet size={18} className="text-saffron-600" /> Your budget <span className="text-xs font-normal text-stone-400">(optional)</span>
+          <Wallet size={18} className="text-saffron-700" /> Your budget <span className="text-xs font-normal text-stone-500">(optional)</span>
         </p>
         <p className="mt-1 text-sm text-stone-500">We'll tell you if your plan fits, and how to make it fit if it doesn't.</p>
         <div role="radiogroup" aria-label="Budget" className="mt-3 flex flex-wrap gap-2">
@@ -665,7 +665,7 @@ function ExtrasStep({ extras, setExtras }) {
               <span className="mt-3 text-sm font-semibold leading-tight text-stone-900">{e.name}</span>
               <span className="mt-1 text-xs leading-snug text-stone-500">{e.text}</span>
               <span className="mt-auto pt-3 text-sm font-semibold text-stone-900">
-                {e.price ? `+ ${inr(e.price)}` : <span className="text-xs font-medium text-stone-400">Priced on call</span>}
+                {e.price ? `+ ${inr(e.price)}` : <span className="text-xs font-medium text-stone-500">Priced on call</span>}
               </span>
               <span
                 aria-hidden
@@ -772,7 +772,7 @@ function Review({
         {rows.map((r) => (
           <li key={r.label} className="flex items-center gap-3 px-4 py-3.5">
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-stone-400">{r.label}</p>
+              <p className="text-xs text-stone-500">{r.label}</p>
               <p className="truncate font-medium text-stone-900">{r.value || "Not chosen"}</p>
               {r.detail && <p className="text-xs text-stone-500">{r.detail}</p>}
             </div>
@@ -781,7 +781,7 @@ function Review({
               type="button"
               onClick={() => onEdit(r.step)}
               aria-label={`Change ${r.label.toLowerCase()}`}
-              className="grid h-9 w-9 place-items-center rounded-full text-stone-400 transition hover:bg-sand-100 hover:text-saffron-600"
+              className="grid h-9 w-9 place-items-center rounded-full text-stone-500 transition hover:bg-sand-100 hover:text-saffron-700"
             >
               <Pencil size={15} />
             </button>
@@ -823,19 +823,19 @@ function Review({
         </div>
         {sendError && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{sendError}</p>}
         <div className="mt-4 flex flex-col gap-2 sm:hidden">
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3 font-semibold text-white">
+          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3 font-semibold text-white">
             <MessageCircle size={18} /> Or send on WhatsApp
           </a>
         </div>
         <div className="mt-4 hidden items-center gap-3 sm:flex">
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 font-semibold text-white transition hover:brightness-105">
+          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 font-semibold text-white transition hover:brightness-105">
             <MessageCircle size={18} /> Send on WhatsApp instead
           </a>
         </div>
       </form>
 
       <p className="flex items-start gap-2 text-xs text-stone-500">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-saffron-600" />
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-saffron-700" />
         This is an estimate, not a booking. No payment is taken here. Final price depends on dates and availability.
       </p>
     </div>
@@ -889,12 +889,12 @@ function TripCard({ stay, safari, guests, nights, extras, budget, range, loading
           return (
             <li key={it.label}>
               <button type="button" onClick={() => onEdit(it.step)} disabled={it.step > maxStep} className="group flex w-full items-center gap-3 py-3 text-left disabled:cursor-default">
-                <Icon size={17} className="shrink-0 text-saffron-600" />
+                <Icon size={17} className="shrink-0 text-saffron-700" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] text-stone-400">{it.label}</span>
-                  <span className={`block truncate text-sm ${it.value ? "font-medium text-stone-900" : "text-stone-400"}`}>{it.value || "Not chosen"}</span>
+                  <span className="block text-[11px] text-stone-500">{it.label}</span>
+                  <span className={`block truncate text-sm ${it.value ? "font-medium text-stone-900" : "text-stone-500"}`}>{it.value || "Not chosen"}</span>
                 </span>
-                <Pencil size={14} className="text-stone-300 transition group-hover:text-saffron-600" />
+                <Pencil size={14} className="text-stone-300 transition group-hover:text-saffron-700" />
               </button>
             </li>
           );
@@ -904,7 +904,7 @@ function TripCard({ stay, safari, guests, nights, extras, budget, range, loading
         <a href={PHONE_TEL} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-stone-100 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-200">
           <Phone size={15} /> Call us
         </a>
-        <a href={wa("Hi! I'm planning a Jawai trip and have a question.")} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] py-2.5 text-sm font-semibold text-white">
+        <a href={wa("Hi! I'm planning a Jawai trip and have a question.")} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#15803d] py-2.5 text-sm font-semibold text-white">
           <MessageCircle size={15} /> WhatsApp
         </a>
       </div>
@@ -924,9 +924,9 @@ function Success({ name, lines, onRestart }) {
       <p className="mt-2 text-stone-600">
         We've got your plan. A local expert will call or WhatsApp you to confirm your dates and final price.
       </p>
-      <p className="mt-1 text-sm text-stone-400">No payment taken · no obligation</p>
+      <p className="mt-1 text-sm text-stone-500">No payment taken · no obligation</p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <a href={wa(lines)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-5 py-3 font-semibold text-white">
+        <a href={wa(lines)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 font-semibold text-white">
           <MessageCircle size={18} /> Chat on WhatsApp now
         </a>
         <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-100 px-5 py-3 font-semibold text-stone-700">
@@ -934,7 +934,7 @@ function Success({ name, lines, onRestart }) {
         </a>
       </div>
       <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm">
-        <button type="button" onClick={onRestart} className="inline-flex items-center gap-1.5 font-semibold text-saffron-600 hover:underline">
+        <button type="button" onClick={onRestart} className="inline-flex items-center gap-1.5 font-semibold text-saffron-700 hover:underline">
           <RotateCcw size={15} /> Plan another trip
         </button>
         <Link to="/safaris" className="font-semibold text-stone-500 hover:text-stone-900">Browse safaris</Link>
