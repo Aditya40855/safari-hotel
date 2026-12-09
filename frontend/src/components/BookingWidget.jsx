@@ -107,12 +107,12 @@ export default function BookingWidget({ itemId, type, pricePerNight, onBooked })
 
       <div className="flex justify-between items-center mb-4 pt-2 border-t">
         <span className="text-gray-600">Total</span>
-        <span className="font-bold text-xl text-orange-600">₹{(pricePerNight || 0)}</span>
+        <span className="font-bold text-xl text-saffron-700">₹{(pricePerNight || 0)}</span>
       </div>
 
       {error && <div className="text-red-600 text-xs mb-3">{error}</div>}
 
-      <button disabled={loading} className="w-full bg-orange-600 text-white font-bold py-3 rounded hover:bg-orange-700 disabled:opacity-50">
+      <button disabled={loading} className="w-full bg-saffron-600 text-white font-bold py-3 rounded hover:bg-saffron-700 disabled:opacity-50">
         {loading ? "Processing..." : "Confirm Booking"}
       </button>
     </form>

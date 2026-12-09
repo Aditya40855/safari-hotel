@@ -81,9 +81,9 @@ export default function JawaiSafariCostBreakdown() {
         </script>
       </Helmet>
 
-      <main className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
+      <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
         {/* Visible Breadcrumbs */}
-        <nav className="text-sm text-gray-500 mb-4">
+        <nav className="text-sm text-gray-600 mb-4">
           <Link to="/" className="hover:underline">Home</Link> /{" "}
           <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> /{" "}
           <span className="text-gray-700 font-medium">
@@ -99,7 +99,7 @@ export default function JawaiSafariCostBreakdown() {
         {/* Hero Trust Strip */}
         <div className="bg-orange-50 border-l-4 border-orange-500 p-4 rounded mb-8">
           <p className="font-semibold">
-            Trusted by 1,200+ Jawai travelers · Local experts based in Jawai · No resellers
+            Local experts based in Jawai · No resellers
           </p>
         </div>
 
@@ -124,7 +124,7 @@ export default function JawaiSafariCostBreakdown() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
             {/* Budget Safari */}
             <div className="bg-white border rounded shadow-sm p-5">
-              <h3 className="font-semibold text-lg mb-2 text-orange-600">Budget Safari</h3>
+              <h2 className="font-semibold text-lg mb-2 text-saffron-700">Budget Safari</h2>
               <ul className="space-y-1 text-gray-700">
                 <li><span className="font-medium">Total Cost:</span> ₹6,000 – ₹8,500</li>
                 <li><span className="font-medium">Safari Type:</span> Shared Jeep</li>
@@ -133,7 +133,7 @@ export default function JawaiSafariCostBreakdown() {
             </div>
             {/* Mid-range Safari */}
             <div className="bg-white border rounded shadow-sm p-5">
-              <h3 className="font-semibold text-lg mb-2 text-orange-600">Mid-range Safari</h3>
+              <h2 className="font-semibold text-lg mb-2 text-saffron-700">Mid-range Safari</h2>
               <ul className="space-y-1 text-gray-700">
                 <li><span className="font-medium">Total Cost:</span> ₹12,000 – ₹18,000</li>
                 <li><span className="font-medium">Safari Type:</span> Private Jeep</li>
@@ -142,7 +142,7 @@ export default function JawaiSafariCostBreakdown() {
             </div>
             {/* Luxury Safari */}
             <div className="bg-white border rounded shadow-sm p-5">
-              <h3 className="font-semibold text-lg mb-2 text-orange-600">Luxury Safari</h3>
+              <h2 className="font-semibold text-lg mb-2 text-saffron-700">Luxury Safari</h2>
               <ul className="space-y-1 text-gray-700">
                 <li><span className="font-medium">Total Cost:</span> ₹30,000 – ₹60,000+</li>
                 <li><span className="font-medium">Safari Type:</span> Private Jeep (customized)</li>
@@ -174,7 +174,7 @@ export default function JawaiSafariCostBreakdown() {
             </li>
           </ul>
           <p className="mt-4 text-gray-700">
-            Learn more about planning your trip in our <Link to="/jawai-guide/leopard-safari-guide" className="text-orange-600 hover:underline font-medium">complete Jawai leopard safari guide</Link>.
+            Learn more about planning your trip in our <Link to="/jawai-guide/leopard-safari-guide" className="text-saffron-700 hover:underline font-medium">complete Jawai leopard safari guide</Link>.
           </p>
         </section>
         {/* User Journey Coverage Section */}
@@ -184,7 +184,7 @@ export default function JawaiSafariCostBreakdown() {
           </h2>
           <ol className="list-decimal ml-6 space-y-2 text-gray-800">
             <li>
-              <strong>Choosing dates:</strong> Decide when to visit (see our <Link to="/jawai-guide/best-time-to-visit" className="text-orange-600 hover:underline font-medium">best time to visit Jawai</Link> guide for seasonal tips).
+              <strong>Choosing dates:</strong> Decide when to visit (see our <Link to="/jawai-guide/best-time-to-visit" className="text-saffron-700 hover:underline font-medium">best time to visit Jawai</Link> guide for seasonal tips).
             </li>
             <li>
               <strong>Selecting your stay:</strong> Pick between homestays, lodges, or luxury camps based on your comfort and budget.
@@ -193,7 +193,7 @@ export default function JawaiSafariCostBreakdown() {
               <strong>Deciding safari count:</strong> Choose how many safaris you want—most travelers opt for 2–3 to maximize sightings.
             </li>
             <li>
-              <strong>Using the price calculator:</strong> Use our <Link to="/price-calculator" className="text-orange-600 hover:underline font-medium">Jawai safari price calculator</Link> to get a personalized estimate.
+              <strong>Using the price calculator:</strong> Use our <Link to="/price-calculator" className="text-saffron-700 hover:underline font-medium">Jawai safari price calculator</Link> to get a personalized estimate.
             </li>
           </ol>
         </section>
@@ -221,7 +221,7 @@ export default function JawaiSafariCostBreakdown() {
           </p>
           <Link
             to="/price-calculator"
-            className="inline-block bg-orange-600 text-white px-6 py-3 rounded font-semibold hover:bg-orange-700"
+            className="inline-block bg-saffron-600 text-white px-6 py-3 rounded font-semibold hover:bg-saffron-700"
           >
             Get Your Jawai Safari Estimate
           </Link>
@@ -271,7 +271,7 @@ export default function JawaiSafariCostBreakdown() {
 
           <p className="mt-4">
             Explore our detailed guide on{" "}
-            <Link to="/jawai-guide/best-safari-lodges-in-jawai" className="text-orange-600 font-medium hover:underline">
+            <Link to="/jawai-guide/best-safari-lodges-in-jawai" className="text-saffron-700 font-medium hover:underline">
               best safari lodges in Jawai
             </Link>.
           </p>
@@ -288,7 +288,7 @@ export default function JawaiSafariCostBreakdown() {
             See a full comparison in{" "}
             <Link
               to="/jawai-guide/jawai-vs-other-safaris"
-              className="text-orange-600 font-medium hover:underline"
+              className="text-saffron-700 font-medium hover:underline"
             >
               Jawai vs Other Safaris
             </Link>.
@@ -305,7 +305,7 @@ export default function JawaiSafariCostBreakdown() {
           </p>
           <Link
             to="/price-calculator"
-            className="inline-block bg-orange-600 text-white px-6 py-3 rounded font-semibold hover:bg-orange-700"
+            className="inline-block bg-saffron-600 text-white px-6 py-3 rounded font-semibold hover:bg-saffron-700"
           >
             Calculate Jawai Safari Cost
           </Link>
@@ -328,16 +328,16 @@ export default function JawaiSafariCostBreakdown() {
         </section>
 
         {/* EEAT Footer */}
-        <footer className="text-sm text-gray-500 border-t pt-6">
+        <footer className="text-sm text-gray-600 border-t pt-6">
           <p>
             Written by Jawai Unfiltered local safari experts · Updated for 2026 ·
             Based on real booking data and on-ground experience.
           </p>
-          <div className="mt-3 text-xs text-gray-400">
+          <div className="mt-3 text-xs text-gray-600">
             Last updated: March 2026 &middot; Pricing reviewed quarterly
           </div>
         </footer>
-      </main>
+      </article>
     </>
   );
 }

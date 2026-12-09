@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 
 export default function SafariBudgetGuide() {
   return (
-    <main className="container mx-auto px-4 py-10 max-w-6xl">
+    <article className="container mx-auto px-4 py-10 max-w-6xl">
       <Helmet>
         <title>Jawai Safari Cost & Budget Guide 2025 | Jawai Unfiltered</title>
         <meta
@@ -116,7 +116,7 @@ export default function SafariBudgetGuide() {
       </Helmet>
 
       {/* Breadcrumb */}
-      <nav className="text-sm mb-6 text-gray-500">
+      <nav className="text-sm mb-6 text-gray-600">
         <Link to="/" className="hover:underline">Home</Link> ›{" "}
         <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
         <span className="text-gray-800">Jawai Safari Cost & Budget</span>
@@ -128,7 +128,7 @@ export default function SafariBudgetGuide() {
           Jawai Safari Cost & Budget Guide (2025)
         </h1>
         <div className="flex flex-wrap gap-6 mb-6 text-gray-700 font-semibold text-sm md:text-base">
-          <div>Trusted by 1,200+ Jawai travelers</div>
+          <div>Planned by a Jawai-based team</div>
           <div>Local Jawai leopard tracking experts</div>
           <div>No third‑party resellers</div>
         </div>
@@ -434,6 +434,6 @@ export default function SafariBudgetGuide() {
           </Link>
         </p>
       </footer>
-    </main>
+    </article>
   );
 }

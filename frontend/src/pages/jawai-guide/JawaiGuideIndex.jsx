@@ -356,7 +356,7 @@ export default function JawaiGuideIndex() {
           crumbs={[{ label: "Home", to: "/" }, { label: "Jawai Guide" }]}
         >
           <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/75">
-            {["Trusted by 1,200+ travelers", "Local experts", "No resellers"].map((t) => (
+            {["Free trip planning", "Local experts", "No resellers"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> {t}</li>
             ))}
           </ul>
@@ -372,8 +372,8 @@ export default function JawaiGuideIndex() {
               [Users, "Crowd Level", "Low"],
             ].map(([Icon, label, value]) => (
               <div key={label} className="rounded-3xl bg-white p-4 md:p-5 shadow-lg ring-1 ring-stone-200/70">
-                <Icon size={20} className="text-saffron-600" />
-                <p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-stone-400">{label}</p>
+                <Icon size={20} className="text-saffron-700" />
+                <p className="mt-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">{label}</p>
                 <p className="font-display text-2xl font-semibold text-stone-900">{value}</p>
               </div>
             ))}
@@ -423,7 +423,7 @@ export default function JawaiGuideIndex() {
                     "Families, couples, photographers, and slow-travel seekers",
                     "Travelers who want honest costs, safety clarity, and realistic expectations",
                   ].map((t) => (
-                    <li key={t} className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-saffron-600" /> {t}</li>
+                    <li key={t} className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-saffron-700" /> {t}</li>
                   ))}
                 </ul>
               </div>
@@ -432,7 +432,7 @@ export default function JawaiGuideIndex() {
 
           {/* Quick facts */}
           <section className="ju-reveal mt-12" aria-label="Jawai at a Glance Quick Facts">
-            <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight">Jawai at a Glance <span className="text-stone-400">(Quick Facts)</span></h2>
+            <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight">Jawai at a Glance <span className="text-stone-500">(Quick Facts)</span></h2>
             <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
               {[
                 [MapPin, "Location", "Pali District, Rajasthan"],
@@ -443,9 +443,9 @@ export default function JawaiGuideIndex() {
                 [Leaf, "Unique", "Human–Leopard Coexistence"],
               ].map(([Icon, k, v]) => (
                 <li key={k} className="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-stone-200/70">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sand-100 text-saffron-600"><Icon size={18} /></span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sand-100 text-saffron-700"><Icon size={18} /></span>
                   <span>
-                    <span className="block text-[11px] font-bold uppercase tracking-wider text-stone-400">{k}</span>
+                    <span className="block text-[11px] font-bold uppercase tracking-wider text-stone-500">{k}</span>
                     <span className="block text-sm font-semibold text-stone-800">{v}</span>
                   </span>
                 </li>
@@ -456,7 +456,7 @@ export default function JawaiGuideIndex() {
           {/* Why Jawai */}
           <section id="why-jawai" className="ju-reveal mt-16 scroll-mt-32 grid gap-8 lg:grid-cols-2 lg:items-center">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Why Jawai</span>
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Why Jawai</span>
               <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight">Why Jawai Is Different from Other Safari Destinations</h2>
               <div className="mt-4 space-y-4 text-stone-600 leading-relaxed md:text-lg">
                 <p>
@@ -469,7 +469,7 @@ export default function JawaiGuideIndex() {
             </div>
             <div className="grid gap-4">
               <blockquote className="rounded-[2rem] bg-emerald-50 p-6 md:p-8 ring-1 ring-emerald-100">
-                <Mountain className="text-emerald-600" />
+                <Mountain className="text-emerald-700" />
                 <p className="mt-3 font-display text-xl italic text-emerald-900">
                   “Jawai safaris are calm, non-chase, and deeply ethical. Here, leopards are observed at their own pace—no crowding, no aggressive pursuit, just quiet respect for wildlife.”
                 </p>
@@ -483,7 +483,7 @@ export default function JawaiGuideIndex() {
 
           {/* Planning */}
           <section id="planning" className="ju-reveal mt-16 scroll-mt-32">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Planning</span>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Planning</span>
             <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight">How to Plan a Jawai Safari the Right Way</h2>
             <ol className="mt-6 grid gap-4 md:grid-cols-3">
               {[
@@ -495,7 +495,7 @@ export default function JawaiGuideIndex() {
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-dusk-900 font-bold text-white">{idx + 1}</span>
                   <h3 className="mt-4 font-display text-xl font-semibold">{item.title}</h3>
                   <p className="mt-1.5 text-sm text-stone-600">{item.text}</p>
-                  <Link to={item.url} className="mt-3 inline-block text-sm font-bold text-saffron-600 hover:underline underline-offset-4">{item.linkText} →</Link>
+                  <Link to={item.url} className="mt-3 inline-block text-sm font-bold text-saffron-700 hover:underline underline-offset-4">{item.linkText} →</Link>
                 </li>
               ))}
             </ol>
@@ -506,7 +506,7 @@ export default function JawaiGuideIndex() {
 
           {/* Knowledge hub */}
           <section id="guides" className="ju-reveal mt-16 scroll-mt-32">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Read next</span>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Read next</span>
             <h2 className="mt-2 mb-5 font-display text-3xl md:text-4xl font-semibold tracking-tight">Jawai Travel Knowledge Hub</h2>
             <Chips label="Guide categories" options={catOptions} value={cat} onChange={setCat} />
             <div key={cat} className="ju-stagger mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -518,24 +518,24 @@ export default function JawaiGuideIndex() {
                 >
                   <div className="flex items-center justify-between">
                     <span className={`grid h-11 w-11 place-items-center rounded-2xl ${CAT_TONE[c]}`}><Icon size={20} /></span>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">{CATS.find((x) => x.value === c)?.label}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500">{CATS.find((x) => x.value === c)?.label}</span>
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-semibold text-stone-900 group-hover:text-saffron-600 transition-colors">{title}</h3>
+                  <h3 className="mt-4 font-display text-xl font-semibold text-stone-900 group-hover:text-saffron-700 transition-colors">{title}</h3>
                   <p className="mt-1.5 flex-1 text-sm text-stone-500 leading-relaxed">{description}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600">
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700">
                     {anchor} <ArrowRight size={15} className="shrink-0 group-hover:translate-x-1 transition-transform" />
                   </span>
                 </Link>
               ))}
             </div>
             <p className="mt-6 text-sm text-stone-600">
-              Start with <Link to="/jawai-guide/jawai-safari-price-calculator" className="font-semibold text-saffron-600 underline underline-offset-4">pricing</Link>, then explore <Link to="/jawai-guide/jawai-safari-routes" className="font-semibold text-saffron-600 underline underline-offset-4">routes</Link> and finally compare <Link to="/hotels" className="font-semibold text-saffron-600 underline underline-offset-4">stays</Link> for a complete Jawai safari plan.
+              Start with <Link to="/jawai-guide/jawai-safari-price-calculator" className="font-semibold text-saffron-700 underline underline-offset-4">pricing</Link>, then explore <Link to="/jawai-guide/jawai-safari-routes" className="font-semibold text-saffron-700 underline underline-offset-4">routes</Link> and finally compare <Link to="/hotels" className="font-semibold text-saffron-700 underline underline-offset-4">stays</Link> for a complete Jawai safari plan.
             </p>
           </section>
 
           {/* Comparison */}
           <section id="pricing" className="ju-reveal mt-16 scroll-mt-32">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Compare</span>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Compare</span>
             <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight">Jawai vs Other Popular Safari Destinations</h2>
             <p className="mt-2 text-sm text-stone-500 md:hidden">Swipe the table sideways to see all columns.</p>
             <div className="ju-noscroll mt-5 overflow-x-auto rounded-3xl bg-white ring-1 ring-stone-200/70">
@@ -568,7 +568,7 @@ export default function JawaiGuideIndex() {
 
           {/* FAQ */}
           <section id="faq" className="ju-reveal mt-16 scroll-mt-32">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">FAQ</span>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">FAQ</span>
             <h2 className="mt-2 mb-6 font-display text-3xl md:text-4xl font-semibold tracking-tight">Common Questions About Jawai Travel</h2>
             <div className="grid gap-3">
               {FAQS.map((item, idx) => (

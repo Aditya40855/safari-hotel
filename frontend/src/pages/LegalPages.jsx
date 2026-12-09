@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, FileText, RefreshCcw, Truck, Mail } from 'lucide-react';
+import SEO from '../components/SEO';
 
 const LegalPages = () => {
   const [activeTab, setActiveTab] = useState('terms');
@@ -104,14 +105,20 @@ Last updated: January 2026
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 text-gray-800">
-      <h1 className="text-3xl font-bold mb-8 text-center text-orange-600">Legal & Policies</h1>
+      <SEO
+        title="Terms, Privacy, Refund & Delivery Policies"
+        description="Booking terms, privacy policy, cancellation and refund rules, and booking delivery details for Jawai Unfiltered safaris and stays in Jawai, Rajasthan."
+        canonical="https://www.jawaiunfiltered.com/legal"
+      />
+      <h1 className="text-3xl font-bold mb-8 text-center text-saffron-700">Legal & Policies</h1>
       <div className="flex flex-wrap justify-center gap-4 mb-8">
         {Object.keys(policies).map((key) => (
           <button
             key={key}
             onClick={() => setActiveTab(key)}
+            aria-pressed={activeTab === key}
             className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold transition-all ${
-              activeTab === key ? 'bg-orange-600 text-white shadow-lg' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              activeTab === key ? 'bg-saffron-600 text-white shadow-lg' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
             {policies[key].icon} {policies[key].title}

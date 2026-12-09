@@ -81,7 +81,7 @@ export default function Search() {
               />
               <div className="p-4">
                 <h3 className="font-bold">{h.name}</h3>
-                <p className="text-orange-600 font-bold">₹{h.price}</p>
+                <p className="text-saffron-700 font-bold">₹{h.price}</p>
               </div>
             </Link>
           ))}

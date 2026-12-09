@@ -124,13 +124,13 @@ export default function ReviewSection({ type, itemId }) {
              )}
           </div>
 
-          <button disabled={submitting} className="bg-orange-600 text-white px-4 py-2 rounded font-medium hover:bg-orange-700 disabled:opacity-50">
+          <button disabled={submitting} className="bg-saffron-600 text-white px-4 py-2 rounded font-medium hover:bg-saffron-700 disabled:opacity-50">
             {submitting ? "Posting..." : "Post Review"}
           </button>
         </form>
       ) : (
         <div className="bg-gray-50 p-4 rounded-xl border mb-8 text-center text-gray-500">
-           Please <a href="/login" className="text-orange-600 font-bold hover:underline">Log In</a> to leave a review.
+           Please <a href="/login" className="text-saffron-700 font-bold hover:underline">Log In</a> to leave a review.
         </div>
       )}
 

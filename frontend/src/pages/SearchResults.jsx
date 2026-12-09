@@ -173,7 +173,7 @@ export default function SearchResults() {
                 <div className="mt-4 flex gap-2">
                   <Link
                     to={`/hotels/${h.id}`}
-                    className="flex-1 py-2 text-center rounded bg-orange-600 text-white"
+                    className="flex-1 py-2 text-center rounded bg-saffron-600 text-white"
                   >
                     View
                   </Link>

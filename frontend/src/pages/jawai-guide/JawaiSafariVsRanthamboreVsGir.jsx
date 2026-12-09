@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 export default function JawaiSafariVsRanthamboreVsGir() {
   return (
-    <main className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
+    <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
 
       {/* ================= SEO + SCHEMA ================= */}
       <Helmet>
@@ -489,9 +489,9 @@ export default function JawaiSafariVsRanthamboreVsGir() {
       </section>
 
       {/* ================= LAST UPDATED ================= */}
-      <p className="text-sm text-gray-500 mt-10">
+      <p className="text-sm text-gray-600 mt-10">
         Last updated: February 2026 • Curated by Jawai Unfiltered local team
       </p>
-    </main>
+    </article>
   );
 }

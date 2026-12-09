@@ -4,8 +4,13 @@ import { Helmet } from "react-helmet-async";
 
 export default function JawaiVsOtherSafaris() {
   return (
-    <main className="container mx-auto px-4 py-10 max-w-6xl" role="article">
+    <article className="container mx-auto px-4 py-10 max-w-6xl">
       <Helmet>
+        <title>Jawai vs Other Safaris in India | Jawai Unfiltered</title>
+        <meta
+          name="description"
+          content="How a Jawai leopard safari compares with tiger reserves like Ranthambore and other Indian safaris: wildlife, crowds, flexibility, cost and who each suits best."
+        />
         <link
           rel="canonical"
           href="https://www.jawaiunfiltered.com/jawai-guide/jawai-vs-other-safaris"
@@ -13,7 +18,7 @@ export default function JawaiVsOtherSafaris() {
       </Helmet>
 
       {/* Breadcrumb */}
-      <nav className="text-sm mb-6 text-gray-500">
+      <nav className="text-sm mb-6 text-gray-600">
         <Link to="/" className="hover:underline">Home</Link> ›{" "}
         <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
         <span className="text-gray-800">Jawai vs Other Safaris</span>
@@ -430,6 +435,6 @@ export default function JawaiVsOtherSafaris() {
         </p>
       </footer>
 
-    </main>
+    </article>
   );
 }

@@ -26,7 +26,7 @@ export default function CommonMistakesBookingJawaiSafari() {
     },
     {
       q: "Is it safe to book Jawai Safari online?",
-      a: <>Booking is safe with clear confirmation. Learn how to book genuine tours <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">here</Link>.</>
+      a: <>Booking is safe with clear confirmation. Learn <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">how to book a genuine Jawai safari</Link>.</>
     },
     {
       q: "Can elderly travelers join Jawai Safari?",
@@ -38,16 +38,16 @@ export default function CommonMistakesBookingJawaiSafari() {
     },
     {
       q: "Is Jawai Safari legal and regulated?",
-      a: <>Yes, it follows local guidelines. Avoid unverified offers and book safely <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">here</Link>.</>
+      a: <>Yes, it follows local guidelines. Avoid unverified offers — read <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">how to spot a genuine safari operator</Link>.</>
     },
     {
       q: "What should I ask before confirming a safari?",
-      a: <>Ask about routes, timing, and inclusions. See detailed booking advice <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">here</Link>.</>
+      a: <>Ask about routes, timing, and inclusions. See our <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="underline">detailed Jawai safari booking advice</Link>.</>
     }
   ];
 
   return (
-    <main className="bg-white">
+    <article className="bg-white">
       <Helmet>
         <title>Common Mistakes Tourists Make While Booking Jawai Safari (2025 Guide)</title>
         <meta
@@ -76,7 +76,7 @@ export default function CommonMistakesBookingJawaiSafari() {
       </Helmet>
 
       {/* Breadcrumbs */}
-      <nav className="max-w-5xl mx-auto px-4 pt-6 text-sm text-gray-500">
+      <nav className="max-w-5xl mx-auto px-4 pt-6 text-sm text-gray-600">
         <Link to="/" className="hover:underline">Home</Link> ›{" "}
         <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
         <span className="text-gray-700">Booking Mistakes</span>
@@ -213,11 +213,11 @@ export default function CommonMistakesBookingJawaiSafari() {
 
       {/* Trust Footer */}
       <section className="bg-gray-50 border-t">
-        <div className="max-w-5xl mx-auto px-4 py-6 text-sm text-gray-500">
+        <div className="max-w-5xl mx-auto px-4 py-6 text-sm text-gray-600">
           Written with insights from local Jawai safari coordinators.  
           Last updated: January 2026.
         </div>
       </section>
-    </main>
+    </article>
   );
 }

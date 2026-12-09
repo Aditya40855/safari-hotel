@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 export default function JawaiSafariRoutesExplained() {
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 leading-relaxed text-gray-800">
+    <article className="max-w-6xl mx-auto px-4 py-10 leading-relaxed text-gray-800">
       <Helmet>
         <title>Jawai Wildlife Safari Routes Explained | Morning & Evening Safari Coverage</title>
         <meta
@@ -449,9 +449,9 @@ export default function JawaiSafariRoutesExplained() {
       </section>
 
       {/* LAST UPDATED */}
-      <footer className="text-sm text-gray-500 border-t pt-4">
+      <footer className="text-sm text-gray-600 border-t pt-4">
         Last updated: January 2026 · Based on on-ground safari operations in Jawai
       </footer>
-    </main>
+    </article>
   );
 }

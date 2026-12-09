@@ -7,3 +7,4 @@ build
 !.env.example
 # Uploaded images (runtime data, never commit)
 uploads/
+dist-ssr

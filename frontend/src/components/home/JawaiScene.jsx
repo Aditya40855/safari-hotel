@@ -3,13 +3,76 @@ import React from "react";
 /**
  * JawaiScene
  * Original, hand-built SVG of Jawai at dusk: granite hills, the dam,
- * a hilltop temple, a leopard resting on a rock and a safari gypsy
- * driving in along the shore. Pure SVG + CSS animations (see index.css),
+ * a hilltop temple, a big cat resting on a rock and a convoy of open
+ * safari gypsies driving in along the shore. Pure SVG + CSS animations (see index.css),
  * no images, so it is light and sharp on every screen.
  */
 const LANTERNS = [
   [640, 250, 0], [760, 210, 2.5], [980, 240, 5], [520, 200, 7.5], [1080, 190, 10], [860, 260, 12.5],
 ];
+
+const CAT_BODY =
+  "M0,52 L4,47 C10,46 22,46 30,45 C32,40 32,34 30,30 C28,26 25,24 22,23 C18,23 13,22 10,20 C6,19 3,17 3,14 C3,11 4,9 6,8 C8,5 11,3 14,2 C18,0 24,0 28,2 C34,4 38,8 40,13 C44,17 48,18 54,17 C70,13 88,12 104,13 C120,14 134,16 144,22 C154,28 160,36 160,44 C160,49 157,52 152,52 Z";
+
+/* Open-top safari gypsy (no roof): low windscreen frame, one roll hoop over
+   the back bench, guests sitting up in the open, spare wheel on the tail. */
+const SEATS = [
+  { x: 132, y: 14 }, // driver
+  { x: 100, y: 10 },
+  { x: 72, y: 6 },
+  { x: 42, y: 4 },
+];
+
+function Gypsy({ x, y, s = 1, delay = 0, lead = false, camera = false, guests = [1, 1, 1, 1] }) {
+  const ink = "#100810";
+  return (
+    <g className="ju-jeep" style={{ animationDelay: `${0.4 + delay}s` }}>
+      <g transform={`translate(${x},${y}) scale(${s})`}>
+        {lead && <polygon className="ju-beam" points="172,40 380,10 380,84" fill="url(#ju-beam)" />}
+        <g className="ju-dust-wrap" style={{ animationDelay: `${6.6 + delay}s` }} fill="#c98a62">
+          <circle className="ju-dust" cx="-8" cy="70" r="9" />
+          <circle className="ju-dust" style={{ animationDelay: "0.35s" }} cx="2" cy="75" r="7" />
+          <circle className="ju-dust" style={{ animationDelay: "0.7s" }} cx="-16" cy="66" r="6" />
+        </g>
+        <g className="ju-jeep-body" style={{ animationDelay: `${0.4 + delay}s` }} fill={ink}>
+          {/* roll hoop over the back bench (open sides, no roof) */}
+          <path d="M26,34 L30,-2 L60,-2 L64,34" fill="none" stroke={ink} strokeWidth="3.5" strokeLinejoin="round" />
+          {/* guests sitting up in the open */}
+          {SEATS.map((p, i) =>
+            guests[i] ? (
+              <g key={i}>
+                <circle cx={p.x} cy={p.y} r="6.3" />
+                <path d={`M${p.x - 9},34 C${p.x - 9},${p.y + 8} ${p.x + 9},${p.y + 8} ${p.x + 9},34 Z`} />
+              </g>
+            ) : null
+          )}
+          {/* a guest raising a camera */}
+          {camera && <path d="M66,10 L60,-6 M58,-9 h9 v6 h-9 Z" stroke={ink} strokeWidth="3" strokeLinecap="round" />}
+          {/* steering wheel + low windscreen frame */}
+          <path d="M140,24 l8,6" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+          <path d="M150,36 L156,8 M156,8 L162,8 M162,8 L158,36" fill="none" stroke={ink} strokeWidth="3" strokeLinecap="round" />
+          {/* spare wheel on the tail */}
+          <circle cx="-3" cy="46" r="11.5" />
+          {/* open tub body with bonnet */}
+          <path d="M2,62 L2,34 L150,34 L156,36 L174,38 Q180,39 180,46 L180,60 Q180,64 174,64 L164,64 A18,18 0 0 0 128,64 L58,64 A18,18 0 0 0 22,64 L6,64 Q2,64 2,62 Z" />
+          {/* side panel lines catch the sunset */}
+          <path d="M6,35 H150 L174,39" fill="none" stroke="#f6aa5e" strokeOpacity="0.45" strokeWidth="1.2" />
+          <path d="M70,40 V58 M110,40 V58" stroke="#3b2430" strokeWidth="1.2" />
+          <rect x="172" y="42" width="8" height="5" rx="2" fill="#ffd98a" />
+        </g>
+        {[40, 146].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="66" r="15" fill={ink} />
+            <g className="ju-wheel" style={{ animationDelay: `${0.4 + delay}s` }}>
+              <circle cx={cx} cy="66" r="8" fill="none" stroke="#3b2430" strokeWidth="2" />
+              <path d={`M${cx - 8},66 H${cx + 8} M${cx},58 V74`} stroke="#3b2430" strokeWidth="2" />
+            </g>
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
 
 export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", festive = false }) {
   return (
@@ -18,7 +81,7 @@ export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", f
       viewBox={viewBox}
       preserveAspectRatio="xMaxYMax slice"
       role="img"
-      aria-label="Illustration of a leopard resting on a granite hill above Jawai dam at sunset while a safari jeep arrives"
+      aria-label="Illustration of a big cat resting on a granite hill above Jawai dam at sunset while three open safari gypsies arrive"
     >
       <defs>
         <linearGradient id="ju-sky" x1="0" y1="0" x2="0" y2="1">
@@ -52,6 +115,18 @@ export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", f
           <stop offset="0" stopColor="#ffe7b0" stopOpacity="0.55" />
           <stop offset="1" stopColor="#ffe7b0" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="ju-coat" x1="0" y1="0" x2="1" y2="0.35">
+          <stop offset="0" stopColor="#f4a952" />
+          <stop offset="0.35" stopColor="#cf7330" />
+          <stop offset="1" stopColor="#6a3016" />
+        </linearGradient>
+        <linearGradient id="ju-belly" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.45" stopColor="#1a0c0c" stopOpacity="0" />
+          <stop offset="1" stopColor="#1a0c0c" stopOpacity="0.6" />
+        </linearGradient>
+        <clipPath id="ju-catclip">
+          <path d={CAT_BODY} />
+        </clipPath>
         <radialGradient id="ju-lampglow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#ffd27a" stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffd27a" stopOpacity="0" />
@@ -125,30 +200,69 @@ export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", f
         <path d="M1470,300 C1480,330 1470,370 1490,420" stroke="#5a3344" strokeWidth="1.2" />
       </g>
 
-      {/* leopard resting on the rock, head up, watching the valley */}
+      {/* big cat resting on the rock, head up, watching the valley:
+          golden coat lit by the sunset, bold broken stripes */}
       <g transform="translate(1146,143) scale(1.5)">
         <path
           className="ju-tail"
           d="M155,46 C170,52 176,70 172,86 C171,92 174,96 180,95"
           fill="none"
-          stroke="#120a10"
+          stroke="#8a4320"
           strokeWidth="5"
           strokeLinecap="round"
         />
         <path
-          fill="#120a10"
-          d="M0,52 L4,47 C10,46 22,46 30,45 C32,40 32,34 30,30 C28,26 25,24 22,23 C18,23 13,22 10,20 C6,19 3,17 3,14 C3,11 4,9 6,8 C8,5 11,3 14,2 C18,0 24,0 28,2 C34,4 38,8 40,13 C44,17 48,18 54,17 C70,13 88,12 104,13 C120,14 134,16 144,22 C154,28 160,36 160,44 C160,49 157,52 152,52 Z"
+          className="ju-tail"
+          d="M155,46 C170,52 176,70 172,86 C171,92 174,96 180,95"
+          fill="none"
+          stroke="#140909"
+          strokeWidth="5.4"
+          strokeLinecap="round"
+          strokeDasharray="4 6"
         />
-        <path fill="#120a10" d="M15,3 C14,-2 19,-5 22,0 Z" />
-        <path className="ju-ear" fill="#120a10" d="M24,2 C24,-4 31,-6 33,0 Z" />
+        <path fill="url(#ju-coat)" d={CAT_BODY} />
+        <g clipPath="url(#ju-catclip)">
+          <g fill="none" stroke="#160a09" strokeLinecap="round">
+            {/* broken, tiger-like flank stripes */}
+            <g strokeWidth="2.4">
+              <path d="M66,15 C68,20 65,24 67,28" />
+              <path d="M84,13 C87,19 83,25 86,31" strokeDasharray="6 3" />
+              <path d="M104,13 C107,20 102,27 105,34" />
+              <path d="M124,15 C127,22 122,28 125,35" strokeDasharray="7 3" />
+              <path d="M142,21 C145,27 141,32 143,37" />
+            </g>
+            {/* leopard rosettes in between */}
+            <g strokeWidth="1.6">
+              {[[75, 24], [94, 22], [114, 25], [133, 28], [76, 38], [96, 36], [116, 40], [136, 42], [58, 30], [150, 40]].map(([cx, cy]) => (
+                <path key={`${cx}-${cy}`} d={`M${cx - 3},${cy} a3,2.6 0 1,1 6,0`} />
+              ))}
+            </g>
+            <g strokeWidth="2">
+              <path d="M44,16 C47,21 45,25 48,30" />
+              <path d="M52,17 C55,23 52,28 55,33" />
+              <path d="M28,4 C30,8 29,12 31,15" />
+              <path d="M33,8 C35,12 34,16 36,20" />
+              <path d="M18,3 l2,4 M23,2 l1,4" />
+            </g>
+          </g>
+          {/* shadowed underside */}
+          <rect x="0" y="0" width="170" height="56" fill="url(#ju-belly)" />
+          {/* pale muzzle and chin */}
+          <ellipse cx="7" cy="15" rx="6" ry="4.2" fill="#f6dcae" opacity="0.85" />
+          <ellipse cx="20" cy="22" rx="7" ry="3" fill="#f6dcae" opacity="0.45" />
+        </g>
+        <path fill="#140909" d="M15,3 C14,-2 19,-5 22,0 Z" />
+        <path className="ju-ear" fill="#140909" d="M24,2 C24,-4 31,-6 33,0 Z" />
+        <path d="M2.5,12 l3,-1.5 l0.5,3 Z" fill="#140909" />
         <path
           d="M6,8 C8,5 11,3 14,2 C18,0 24,0 28,2 C34,4 38,8 40,13 C44,17 48,18 54,17 C70,13 88,12 104,13 C120,14 134,16 144,22 C154,28 160,36 160,44"
           fill="none"
-          stroke="#f6aa5e"
-          strokeOpacity="0.6"
-          strokeWidth="1"
+          stroke="#ffd08a"
+          strokeOpacity="0.75"
+          strokeWidth="1.1"
         />
-        <circle cx="12" cy="9" r="1.1" fill="#f6c46a" />
+        <ellipse cx="12.5" cy="8.6" rx="1.6" ry="1.1" fill="#ffd36b" />
+        <circle cx="12.9" cy="8.6" r="0.5" fill="#140909" />
       </g>
 
       {/* shoreline ground */}
@@ -173,42 +287,10 @@ export default function JawaiScene({ className = "", viewBox = "0 0 1600 600", f
         <path d="M1330,446 l-5,-12 M1334,446 l1,-15 M1338,446 l6,-11" />
       </g>
 
-      {/* safari gypsy arriving along the shore */}
-      <g className="ju-jeep">
-        <g transform="translate(800,367)">
-          <polygon className="ju-beam" points="168,38 360,10 360,80" fill="url(#ju-beam)" />
-          <g className="ju-dust-wrap" fill="#c98a62">
-            <circle className="ju-dust" cx="-6" cy="70" r="9" />
-            <circle className="ju-dust" style={{ animationDelay: "0.35s" }} cx="4" cy="74" r="7" />
-            <circle className="ju-dust" style={{ animationDelay: "0.7s" }} cx="-14" cy="66" r="6" />
-          </g>
-          <g className="ju-jeep-body" fill="#100810">
-            {/* roll bar */}
-            <path d="M14,30 L18,2 L96,2 L100,30" fill="none" stroke="#100810" strokeWidth="4" strokeLinejoin="round" />
-            {/* guests */}
-            <circle cx="36" cy="14" r="6.5" />
-            <path d="M27,30 C27,22 45,22 45,30 Z" />
-            <circle cx="60" cy="12" r="6.5" />
-            <path d="M51,30 C51,20 69,20 69,30 Z" />
-            <circle cx="84" cy="15" r="6" />
-            <path d="M76,30 C76,23 92,23 92,30 Z" />
-            {/* spare tyre */}
-            <circle cx="-2" cy="44" r="11" />
-            {/* body */}
-            <path d="M2,60 L2,30 L106,30 L116,10 L121,10 L114,32 L158,34 Q168,35 168,42 L168,58 Q168,62 162,62 L150,62 A18,18 0 0 0 114,62 L56,62 A18,18 0 0 0 20,62 L6,62 Q2,62 2,60 Z" />
-            <rect x="160" y="38" width="8" height="5" rx="2" fill="#ffd98a" />
-          </g>
-          {[38, 132].map((cx) => (
-            <g key={cx}>
-              <circle cx={cx} cy="64" r="15" fill="#100810" />
-              <g className="ju-wheel">
-                <circle cx={cx} cy="64" r="8" fill="none" stroke="#3b2430" strokeWidth="2" />
-                <path d={`M${cx - 8},64 H${cx + 8} M${cx},56 V72`} stroke="#3b2430" strokeWidth="2" />
-              </g>
-            </g>
-          ))}
-        </g>
-      </g>
+      {/* a convoy of three open safari gypsies arriving along the shore */}
+      <Gypsy x={470} y={385} s={0.78} delay={1.1} guests={[1, 1, 0, 1]} />
+      <Gypsy x={668} y={377} s={0.88} delay={0.55} guests={[1, 0, 1, 1]} camera />
+      <Gypsy x={880} y={367} s={1} delay={0} guests={[1, 1, 1, 1]} lead />
     </svg>
   );
 }

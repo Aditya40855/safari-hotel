@@ -17,7 +17,7 @@ const TOPICS = [
 ];
 
 const METHODS = [
-  { icon: MessageCircle, title: "WhatsApp", text: "Fastest reply", href: wa(), cta: "Start chat", tone: "bg-[#25D366] text-white", external: true },
+  { icon: MessageCircle, title: "WhatsApp", text: "Fastest reply", href: wa(), cta: "Start chat", tone: "bg-[#15803d] text-white", external: true },
   { icon: Phone, title: "Call us", text: PHONE_DISPLAY, href: PHONE_TEL, cta: "Call now", tone: "bg-saffron-600 text-white" },
   { icon: Mail, title: "Email", text: EMAIL, href: `mailto:${EMAIL}`, cta: "Write to us", tone: "bg-dusk-900 text-white" },
 ];
@@ -95,7 +95,7 @@ export default function Contact() {
                 <span className="block font-display text-sm sm:text-lg font-semibold text-stone-900">{title}</span>
                 <span className="hidden sm:block truncate text-sm text-stone-500">{text}</span>
               </span>
-              <span className="hidden lg:inline-flex items-center gap-1 text-sm font-bold text-saffron-600">
+              <span className="hidden lg:inline-flex items-center gap-1 text-sm font-bold text-saffron-700">
                 {cta} <ArrowRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
               </span>
             </a>
@@ -121,7 +121,7 @@ export default function Contact() {
                       form.topic === value ? "bg-dusk-900 text-white shadow-md" : "bg-sand-50 text-stone-600 ring-1 ring-sand-200 hover:ring-saffron-400"
                     }`}
                   >
-                    <Icon size={18} className={form.topic === value ? "text-saffron-400" : "text-saffron-600"} /> {value}
+                    <Icon size={18} className={form.topic === value ? "text-saffron-400" : "text-saffron-700"} /> {value}
                   </button>
                 ))}
               </div>
@@ -146,7 +146,7 @@ export default function Contact() {
             </div>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition">
+              <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition">
                 <Send size={18} /> Send on WhatsApp
               </button>
               <a href={mailHref} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-sand-100 px-6 py-4 font-semibold text-stone-700 hover:bg-sand-200 transition">
@@ -181,10 +181,10 @@ export default function Contact() {
                   { to: "/jawai-guide/travel-awareness/book-genuine-jawai-safari", icon: BookOpen, t: "How to book a genuine safari" },
                 ].map(({ to, icon: Icon, t }) => (
                   <li key={to}>
-                    <Link to={to} className="group flex items-center gap-3 py-3 text-stone-700 hover:text-saffron-600">
-                      <Icon size={18} className="text-saffron-600" />
+                    <Link to={to} className="group flex items-center gap-3 py-3 text-stone-700 hover:text-saffron-700">
+                      <Icon size={18} className="text-saffron-700" />
                       <span className="flex-1 font-medium">{t}</span>
-                      <ArrowRight size={16} className="text-stone-300 group-hover:translate-x-0.5 group-hover:text-saffron-600 transition" />
+                      <ArrowRight size={16} className="text-stone-300 group-hover:translate-x-0.5 group-hover:text-saffron-700 transition" />
                     </Link>
                   </li>
                 ))}

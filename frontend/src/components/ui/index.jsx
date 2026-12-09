@@ -51,7 +51,7 @@ export function PageHero({ eyebrow, eyebrowIcon: EyebrowIcon, title, accent, sub
             {EyebrowIcon && <EyebrowIcon size={14} />} {eyebrow}
           </p>
         )}
-        <h1 className="ju-rise mt-4 font-display text-[2.3rem] leading-[1.08] sm:text-5xl lg:text-6xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
+        <h1 className="ju-lift mt-4 font-display text-[2.3rem] leading-[1.08] sm:text-5xl lg:text-6xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
           {title} {accent && <em className="italic font-normal text-saffron-400">{accent}</em>}
         </h1>
         {sub && (
@@ -87,7 +87,7 @@ export function SectionHeading({ eyebrow, title, sub, action, center = false }) 
   return (
     <div className={`mb-7 md:mb-9 flex flex-col gap-4 ${center ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between"}`}>
       <div className="max-w-2xl">
-        {eyebrow && <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">{eyebrow}</span>}
+        {eyebrow && <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">{eyebrow}</span>}
         <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight text-stone-900">{title}</h2>
         {sub && <p className="mt-2 text-stone-500 md:text-lg">{sub}</p>}
       </div>
@@ -120,7 +120,7 @@ export function Chips({ options, value, onChange, label }) {
           >
             {Icon && <Icon size={15} />} {o.label}
             {o.count != null && (
-              <span className={`ml-0.5 rounded-full px-1.5 text-[11px] ${active ? "bg-white/20" : "bg-stone-100 text-stone-500"}`}>{o.count}</span>
+              <span className={`ml-0.5 rounded-full px-1.5 text-[11px] ${active ? "bg-white/20" : "bg-stone-100 text-stone-600"}`}>{o.count}</span>
             )}
           </button>
         );
@@ -182,13 +182,13 @@ export function ListingCard({ item, type, layout = "rail" }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-xl font-semibold leading-snug text-stone-900 line-clamp-2 group-hover:text-saffron-600 transition-colors">
+        <h3 className="font-display text-xl font-semibold leading-snug text-stone-900 line-clamp-2 group-hover:text-saffron-700 transition-colors">
           {item.name || item.title}
         </h3>
         <p className="mt-1.5 text-sm text-stone-500 line-clamp-2 flex-1">{item.description || "Tap to see details, photos and availability."}</p>
         <div className="mt-4 flex items-end justify-between border-t border-stone-100 pt-4">
           <div>
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-stone-400">
+            <span className="block text-[10px] font-bold uppercase tracking-widest text-stone-500">
               From{type === "hotel" ? " / night" : ""}
             </span>
             <Price price={Number(item.price)} discount={item.discount_percent || 0} />
@@ -214,11 +214,11 @@ export function EmptyState({ icon: Icon, title, text, children }) {
   return (
     <div className="ju-pop rounded-3xl border border-dashed border-sand-200 bg-white px-6 py-14 text-center">
       {Icon && (
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sand-100 text-saffron-600">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sand-100 text-saffron-700">
           <Icon size={28} />
         </span>
       )}
-      <h3 className="mt-5 font-display text-2xl font-semibold text-stone-900">{title}</h3>
+      <h2 className="mt-5 font-display text-2xl font-semibold text-stone-900">{title}</h2>
       {text && <p className="mx-auto mt-2 max-w-md text-stone-500">{text}</p>}
       {children && <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>}
     </div>
@@ -281,7 +281,7 @@ export function CTABand({ title = "Ready for the hills?", text = "Tell us your d
               href={wa(message)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
             >
               <MessageCircle size={18} /> WhatsApp us
             </a>

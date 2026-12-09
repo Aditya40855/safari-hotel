@@ -1,12 +1,12 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
-export default function SEO({ title, description, image, url, type = "website", schema }) {
-  const siteTitle = "Safari & Hotels Jawai";
+export default function SEO({ title, description, image, url, canonical, type = "website", schema }) {
+  const siteTitle = "Jawai Unfiltered";
   const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
   const metaDesc = description || "Book authentic leopard safaris and luxury heritage stays in Jawai, Rajasthan. Verified guides and instant booking.";
   const metaImg = image || "https://www.jawaiunfiltered.com/default-share-image.jpg"; // Updated domain image
-  const metaUrl = url || (typeof window !== 'undefined' ? window.location.href : '');
+  const metaUrl = canonical || url || (typeof window !== 'undefined' ? window.location.href : '');
   const locale = "en_IN";
   const hreflang = "en-IN";
 
@@ -34,7 +34,7 @@ export default function SEO({ title, description, image, url, type = "website", 
       <meta name="viewport" content="width=device-width, initial-scale=1" />
 
       {/* Theme Color */}
-      <meta name="theme-color" content="#004d40" />
+      <meta name="theme-color" content="#0f0a17" />
 
       {/* Facebook / Open Graph (For when people share links) */}
       <meta property="og:type" content={type} />

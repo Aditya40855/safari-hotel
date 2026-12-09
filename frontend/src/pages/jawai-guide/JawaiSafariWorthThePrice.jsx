@@ -186,7 +186,7 @@ export default function JawaiSafariWorthThePrice() {
         </script>
       </Helmet>
 
-      <main className="max-w-5xl mx-auto px-4 py-12 space-y-16">
+      <article className="max-w-5xl mx-auto px-4 py-12 space-y-16">
         {/* HERO */}
         <section className="space-y-6">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
@@ -237,7 +237,7 @@ export default function JawaiSafariWorthThePrice() {
               </p>
             </div>
             <div className="flex gap-3">
-              <FaLeaf className="text-xl text-emerald-600 mt-1" />
+              <FaLeaf className="text-xl text-emerald-700 mt-1" />
               <p>
                 Leopards coexist with villages here, making sightings natural and
                 stress-free for animals.
@@ -325,7 +325,7 @@ export default function JawaiSafariWorthThePrice() {
         {/* INTERNAL LINKS */}
         <section className="space-y-2">
           <h3 className="font-semibold">Related Jawai Guides</h3>
-          <ul className="list-disc list-inside text-sm text-blue-700">
+          <ul className="list-disc list-inside space-y-2 text-blue-700">
             <li><Link to="/jawai-guide/jawai-safari-cost-breakdown">Jawai Safari Cost Breakdown</Link></li>
             <li><Link to="/jawai-guide/price-vs-experience">Price vs Experience</Link></li>
             <li><Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari">How to Book Genuine Jawai Safari</Link></li>
@@ -357,10 +357,10 @@ export default function JawaiSafariWorthThePrice() {
         </section>
 
         {/* LAST UPDATED */}
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           Last updated: February 2026 · Based on real Jawai safari operations and pricing patterns
         </p>
-      </main>
+      </article>
     </>
   );
 }

@@ -34,10 +34,10 @@ export default function FeaturedCard({ title, subtitle, price, img, ctaText = "B
         <div className="mt-4 flex items-center justify-between">
           <div>
             <div className="text-sm text-gray-500">From</div>
-            <div className="text-lg font-bold text-orange-600">{price}</div>
+            <div className="text-lg font-bold text-saffron-700">{price}</div>
           </div>
 
-          <button className="px-4 py-2 bg-orange-500 text-white rounded-lg shadow hover:bg-orange-600 transition">
+          <button className="px-4 py-2 bg-saffron-600 text-white rounded-lg shadow hover:bg-saffron-600 transition">
             {ctaText}
           </button>
         </div>

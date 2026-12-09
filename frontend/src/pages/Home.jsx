@@ -98,7 +98,7 @@ function BookingCard() {
         </div>
 
         <div className="flex h-14 flex-1 items-center gap-3 rounded-2xl border border-sand-200 bg-white px-4">
-          <MapPin size={18} className="shrink-0 text-saffron-600" />
+          <MapPin size={18} className="shrink-0 text-saffron-700" />
           <div className="min-w-0 leading-tight">
             <p className="font-semibold text-stone-900">Jawai, Rajasthan</p>
             <p className="truncate text-xs text-stone-500">Leopard hills · Pali district</p>
@@ -107,7 +107,7 @@ function BookingCard() {
 
         <button
           type="submit"
-          className="h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-600 px-8 text-base font-bold text-white shadow-lg shadow-saffron-600/30 hover:bg-saffron-500 active:scale-[0.98] transition"
+          className="h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-8 text-base font-bold text-dusk-950 shadow-lg shadow-saffron-500/30 hover:bg-saffron-400 active:scale-[0.98] transition"
         >
           <Search size={18} /> Search
         </button>
@@ -160,7 +160,7 @@ function MobileBookingBar() {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="flex w-12 items-center justify-center rounded-xl bg-[#25D366] text-white"
+          className="flex w-12 items-center justify-center rounded-xl bg-[#15803d] text-white"
         >
           <MessageCircle size={20} />
         </a>
@@ -329,10 +329,10 @@ export default function Home() {
   ];
 
   return (
-    <main ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
+    <div ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
       <SEO
         title="Book Leopard Safaris & Luxury Stays in Jawai"
-        description="The #1 platform for Jawai Leopard Safaris. Book expert guides and heritage resorts instantly. Verified listings and secure payment."
+        description="Leopard safaris in open gypsies and handpicked heritage stays in Jawai, Rajasthan, planned by a local Jawai team. Free trip planning, no payment to enquire."
         schema={homeSchema}
         extraSchema={[homeSchema, breadcrumbSchema, organizationSchema, faqSchema, itemListSchema]}
         canonical="https://www.jawaiunfiltered.com/"
@@ -356,7 +356,7 @@ export default function Home() {
             <Mountain size={14} /> Jawai · Rajasthan
           </p>
           <h1
-            className="ju-rise mt-5 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white"
+            className="ju-lift mt-5 font-display text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white"
             style={{ animationDelay: "0.12s" }}
           >
             Where leopards rule
@@ -385,7 +385,7 @@ export default function Home() {
             </a>
           </div>
           <ul className="ju-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/70" style={{ animationDelay: "0.48s" }}>
-            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> 1,200+ travellers hosted</li>
+            <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Free trip planning</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Private jeeps</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Jawai-based team</li>
           </ul>
@@ -410,7 +410,7 @@ export default function Home() {
           title="Trending safaris"
           sub="Morning and evening drives through leopard country."
           action={
-            <Link to="/safaris" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600 hover:gap-2.5 transition-all">
+            <Link to="/safaris" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700 hover:gap-2.5 transition-all">
               View all safaris <ArrowRight size={16} />
             </Link>
           }
@@ -478,7 +478,7 @@ export default function Home() {
           title="Premium stays"
           sub="Handpicked camps and heritage stays close to the safari trails."
           action={
-            <Link to="/hotels" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600 hover:gap-2.5 transition-all">
+            <Link to="/hotels" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700 hover:gap-2.5 transition-all">
               View all stays <ArrowRight size={16} />
             </Link>
           }
@@ -502,12 +502,12 @@ export default function Home() {
               rel="noreferrer"
               className="group relative flex flex-col overflow-hidden rounded-3xl bg-white p-4 sm:p-6 ring-1 ring-stone-200/70 hover:ring-saffron-400/60 hover:shadow-xl transition-all duration-500"
             >
-              <span className="grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-600 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
+              <span className="grid h-11 w-11 sm:h-12 sm:w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-700 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
                 <Icon size={22} />
               </span>
               <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-semibold leading-snug">{title}</h3>
               <p className="mt-1.5 flex-1 text-[13px] sm:text-sm text-stone-500">{text}</p>
-              <span className="mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-600">
+              <span className="mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700">
                 Ask us <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
               </span>
             </a>
@@ -519,9 +519,9 @@ export default function Home() {
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-600">Why Jawai</span>
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">Why Jawai</span>
             <h2 className="mt-2 font-display text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-              Leopards, shepherds and <em className="italic font-normal text-saffron-600">ancient granite</em>
+              Leopards, shepherds and <em className="italic font-normal text-saffron-700">ancient granite</em>
             </h2>
             <p className="mt-4 text-stone-600 md:text-lg">
               Jawai is not a fenced park. Leopards live in the caves of granite hills that rise out of farmland, alongside the Rabari herders who have shared this land with them for generations.
@@ -535,7 +535,7 @@ export default function Home() {
               { icon: Sunrise, t: "Best: Oct – Apr", d: "Pleasant weather. Early mornings and late evenings are ideal." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="rounded-3xl bg-sand-100/70 p-4 sm:p-5 ring-1 ring-sand-200">
-                <Icon size={22} className="text-saffron-600" />
+                <Icon size={22} className="text-saffron-700" />
                 <h3 className="mt-3 font-semibold text-stone-900">{t}</h3>
                 <p className="mt-1 text-[13px] sm:text-sm text-stone-600">{d}</p>
               </div>
@@ -548,7 +548,7 @@ export default function Home() {
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <div className="rounded-[2rem] bg-white p-6 md:p-12 ring-1 ring-stone-200/70">
           <h2 className="text-center font-display text-2xl md:text-4xl font-semibold tracking-tight">
-            Why travellers trust <span className="text-saffron-600">Jawai Unfiltered</span>
+            Why travellers trust <span className="text-saffron-700">Jawai Unfiltered</span>
           </h2>
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4">
             {[
@@ -558,7 +558,7 @@ export default function Home() {
               { icon: Camera, t: "Great sighting odds", d: "Jawai is known for frequent leopard sightings with experienced trackers." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-100 text-saffron-600">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-100 text-saffron-700">
                   <Icon size={24} />
                 </span>
                 <h3 className="mt-4 font-semibold">{t}</h3>
@@ -580,7 +580,7 @@ export default function Home() {
                 href={wa("Hello Jawai Unfiltered, I want to check safari availability for Jawai.")}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-7 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
               >
                 <MessageCircle size={18} /> Check availability
               </a>
@@ -609,6 +609,6 @@ export default function Home() {
           Looking for the best leopard safari in Jawai? We offer easy Jawai Bandh safari booking, transparent Jawai safari price per person, and exclusive access to luxury wildlife resorts in Rajasthan. Choose from private jeep safari Jawai experiences or stay at the finest luxury hotels near Jawai Bandh for an unforgettable adventure in the heart of Rajasthan’s wilderness.
         </p>
       </section>
-    </main>
+    </div>
   );
 }

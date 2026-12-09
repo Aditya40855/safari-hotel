@@ -78,7 +78,7 @@ function BookingCard({ b, onCancel, busy }) {
           </dl>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
-            <span className="mr-auto text-xs text-stone-400">Booking #{b.id} · made {fmt(b.created_at)}</span>
+            <span className="mr-auto text-xs text-stone-500">Booking #{b.id} · made {fmt(b.created_at)}</span>
             <a
               href={wa(`Hello Jawai Unfiltered, I have a question about my booking #${b.id} (${b.item_name}).`)}
               target="_blank"

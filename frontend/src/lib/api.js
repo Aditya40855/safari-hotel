@@ -32,6 +32,7 @@ export function setAuthToken(token) {
 }
 
 export function getAuthToken() {
+  if (typeof localStorage === "undefined") return null;
   return localStorage.getItem("token");
 }
 

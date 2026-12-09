@@ -17,14 +17,14 @@ const ContactHub = () => {
       title: "WhatsApp", 
       desc: "Fastest response", 
       icon: <MessageCircle size={24} />, 
-      color: "bg-[#25D366]", 
+      color: "bg-[#15803d]", 
       link: wa("I'm interested in booking a Safari")
     },
     { 
       title: "Quick Call", 
       desc: "Talk to an expert", 
       icon: <Phone size={24} />, 
-      color: "bg-orange-600", 
+      color: "bg-saffron-600", 
       link: PHONE_TEL
     },
     { 
@@ -57,8 +57,10 @@ const ContactHub = () => {
       {/* 3. The Core Floating Action Button (Bathing Theme) */}
       <button
         onClick={() => { setIsOpen(!isOpen); setShowTooltip(false); }}
+        aria-label={isOpen ? 'Close contact options' : 'Contact us: WhatsApp, call or email'}
+        aria-expanded={isOpen}
         className={`pointer-events-auto p-5 rounded-[2.2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] transition-all duration-500 flex items-center justify-center 
-          ${isOpen ? 'bg-gray-900 rotate-90' : 'bg-orange-600 hover:bg-orange-700 hover:shadow-orange-500/40'}
+          ${isOpen ? 'bg-gray-900 rotate-90' : 'bg-saffron-600 hover:bg-saffron-700 hover:shadow-orange-500/40'}
         `}
       >
         {isOpen ? <X size={32} className="text-white" /> : <Headphones size={32} className="text-white animate-pulse" />}

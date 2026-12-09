@@ -4,6 +4,11 @@ import path from 'path'; //
 
 export default defineConfig({
   plugins: [react()],
+  // Pre-render build (scripts/prerender.mjs): bundle this CommonJS package
+  // so Node can import its named exports.
+  ssr: {
+    noExternal: ["react-helmet-async"],
+  },
   resolve: {
     alias: {
       // This tells Vite that "@" means the "src" folder

@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 
 export default function JawaiSafariPriceVsExperience() {
   return (
-    <main className="bg-white min-h-screen font-sans antialiased text-slate-800">
+    <article className="bg-white min-h-screen font-sans antialiased text-slate-800">
       <Helmet>
         <title>Jawai Safari Price vs Experience | Why Unofficial Quotes Matter</title>
         <meta name="description" content="A deep dive into Jawai safari pricing. Understand why unofficial quotes below ₹3,000 impact your experience, safety, and the local leopard conservation model." />
@@ -52,7 +52,7 @@ export default function JawaiSafariPriceVsExperience() {
 
       {/* 1. Breadcrumbs Navigation */}
       <nav className="bg-slate-50 border-b border-slate-100 py-3">
-        <div className="container mx-auto px-4 max-w-5xl text-xs font-medium text-slate-500 flex items-center gap-2">
+        <div className="container mx-auto px-4 max-w-5xl text-xs font-medium text-slate-600 flex items-center gap-2">
           <Link to="/" className="hover:text-blue-600 transition">HOME</Link>
           <span>/</span>
           <Link to="/jawai-guide" className="hover:text-blue-600 transition">JAWAI GUIDE</Link>
@@ -67,7 +67,7 @@ export default function JawaiSafariPriceVsExperience() {
           <h1 className="text-3xl md:text-6xl font-black text-slate-900 leading-tight mb-8">
             Does a Lower Safari Price Mean a Different Experience in Jawai?
           </h1>
-          <p className="text-xs text-slate-400 mt-3">
+          <p className="text-xs text-slate-600 mt-3">
             Last updated: January 2026 · Based on current Jawai safari operating practices
           </p>
           <p className="text-xl text-slate-600 leading-relaxed border-l-4 border-blue-600 pl-6 italic">
@@ -158,17 +158,17 @@ export default function JawaiSafariPriceVsExperience() {
               <tbody className="divide-y divide-slate-100 text-sm">
                 <tr>
                   <td className="p-5 font-bold bg-slate-50 w-1/3">Leopard Territory</td>
-                  <td className="p-5 text-slate-500">Village outskirts & Public roads</td>
+                  <td className="p-5 text-slate-600">Village outskirts & Public roads</td>
                   <td className="p-5 font-bold text-slate-900">Deep Granite Caves & Private Peaks</td>
                 </tr>
                 <tr>
                   <td className="p-5 font-bold bg-slate-50">Photography Angles</td>
-                  <td className="p-5 text-slate-500">Distant / Eye-level restricted</td>
+                  <td className="p-5 text-slate-600">Distant / Eye-level restricted</td>
                   <td className="p-5 font-bold text-slate-900 text-blue-700">Close-range / High-angle clearance</td>
                 </tr>
                 <tr>
                   <td className="p-5 font-bold bg-slate-50">Wildlife Tracking</td>
-                  <td className="p-5 text-slate-500">Visual spotting only</td>
+                  <td className="p-5 text-slate-600">Visual spotting only</td>
                   <td className="p-5 font-bold text-slate-900">Pugmark tracking & Alarm calls</td>
                 </tr>
                 <tr>
@@ -200,39 +200,39 @@ export default function JawaiSafariPriceVsExperience() {
           <h2 className="text-3xl font-bold text-slate-900 mb-10 text-center uppercase tracking-tighter">Detailed FAQ: Price Transparency</h2>
           <div className="grid md:grid-cols-2 gap-x-12 gap-y-8">
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Why do some hotels include safaris in their packages?</h4>
+              <h3 className="font-bold text-slate-900">Q: Why do some hotels include safaris in their packages?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Usually, luxury stays include the cost of their own naturalists and private vehicles. In these cases, the "value" of the safari is often baked into the room rate (₹20k+ per night).</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Is it safe to book a last-minute safari at the gate?</h4>
+              <h3 className="font-bold text-slate-900">Q: Is it safe to book a last-minute safari at the gate?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Jawai doesn't have a single "gate" like Ranthambore. Booking last minute via unauthorized roadside agents is the primary way travelers end up on low-quality, road-only tours.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: How do I verify if my operator is official?</h4>
+              <h3 className="font-bold text-slate-900">Q: How do I verify if my operator is official?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Check for a verified Google Business profile, transparent pricing above ₹3,500, and whether they are associated with recognized Jawai safari camps.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Can I negotiate the safari price?</h4>
+              <h3 className="font-bold text-slate-900">Q: Can I negotiate the safari price?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">In the peak season (Oct–Mar), prices are fixed. During the off-season, you might get a ₹500 discount, but anything dropping to ₹2k is a red flag for quality.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Is ₹4,000 charged per person or per jeep?</h4>
+              <h3 className="font-bold text-slate-900">Q: Is ₹4,000 charged per person or per jeep?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">The official starting price of approximately ₹4,000 applies per jeep, regardless of the number of passengers. This ensures fair compensation for guides and vehicle maintenance.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Why are Jawai safari prices higher than some other destinations?</h4>
+              <h3 className="font-bold text-slate-900">Q: Why are Jawai safari prices higher than some other destinations?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Jawai's pricing reflects its unique community-based conservation model, private land access, expert tracking, and emphasis on ethical tourism, which can differ from government-run parks.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Does paying more increase leopard sighting chances?</h4>
+              <h3 className="font-bold text-slate-900">Q: Does paying more increase leopard sighting chances?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">While higher prices support better guides and access to prime leopard habitats, sightings depend on wildlife behavior and weather. Paying more improves the quality but doesn't guarantee sightings.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: Are roadside safari offers reliable in Jawai?</h4>
+              <h3 className="font-bold text-slate-900">Q: Are roadside safari offers reliable in Jawai?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Roadside offers below official pricing often lack authorization, access, and safety standards. It's advisable to book through verified operators for a trustworthy experience.</p>
             </div>
             <div className="space-y-2">
-              <h4 className="font-bold text-slate-900">Q: How long does a standard Jawai safari last?</h4>
+              <h3 className="font-bold text-slate-900">Q: How long does a standard Jawai safari last?</h3>
               <p className="text-sm text-slate-600 leading-relaxed">Official safaris typically last around 3.5 hours, allowing sufficient time for tracking and observing wildlife without rushing.</p>
             </div>
           </div>
@@ -252,11 +252,11 @@ export default function JawaiSafariPriceVsExperience() {
           </p>
         </section>
 
-        <footer className="text-center text-xs text-slate-400 mt-20">
+        <footer className="text-center text-xs text-slate-600 mt-20">
           <p>© 2026 Jawai Unfiltered. A community-first initiative for sustainable leopard tourism.</p>
         </footer>
       </div>
-    </main>
+    </article>
   );
 }
 
@@ -264,7 +264,7 @@ function ResourceCard({ title, link, desc }) {
   return (
     <Link to={link} className="block p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:border-blue-100 transition-all">
       <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
-      <p className="text-xs text-slate-500 leading-relaxed">{desc}</p>
+      <p className="text-xs text-slate-600 leading-relaxed">{desc}</p>
       <span className="inline-block mt-4 text-[10px] font-black text-blue-600 uppercase tracking-widest">Learn More →</span>
     </Link>
   );

@@ -21,7 +21,13 @@ function ScrollToTop() {
   return null;
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const rootEl = document.getElementById('root');
+// Pre-rendered pages (see scripts/prerender.mjs) already contain the HTML:
+// hydrate them. Other URLs get the empty shell and render normally.
+const prerendered = rootEl.hasChildNodes();
+window.__JU_HYDRATING = prerendered;
+
+const app = (
   <React.StrictMode>
     {/* 2. Wrap everything in AuthProvider to fix the 'undefined' error */}
     <AuthProvider>
@@ -34,3 +40,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </AuthProvider>
   </React.StrictMode>
 );
+
+if (prerendered) ReactDOM.hydrateRoot(rootEl, app);
+else ReactDOM.createRoot(rootEl).render(app);

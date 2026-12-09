@@ -196,7 +196,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
         </script>
       </Helmet>
 
-      <main className="max-w-5xl mx-auto px-4 py-10 text-gray-800 antialiased">
+      <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800 antialiased">
         {/* Hero */}
         <section className="mb-10 border-b pb-8">
           <h1 className="text-3xl md:text-5xl font-black text-gray-900 mb-6 leading-tight">
@@ -213,7 +213,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
 
           {/* New Micro-Section: Who This Guide Is For */}
           <section className="mt-6 max-w-4xl">
-            <h3 className="text-xl font-semibold mb-3">Who This Guide Is For</h3>
+            <h2 className="text-xl font-semibold mb-3">Who This Guide Is For</h2>
             <ul className="list-disc list-inside text-gray-700 space-y-1">
               <li>Travelers seeking a calm, immersive wildlife experience</li>
               <li>Photographers aiming for authentic, undisturbed animal behavior</li>
@@ -351,7 +351,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
 
         {/* Comparison Snapshot */}
         <section className="mb-12">
-          <h2 className="text-xl font-bold mb-4 uppercase tracking-wider text-gray-500">
+          <h2 className="text-xl font-bold mb-4 uppercase tracking-wider text-gray-600">
             Quick Comparison: Personal vs. Systemic
           </h2>
           <div className="overflow-x-auto">
@@ -495,7 +495,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
         </section>
 
         {/* Footer Audit */}
-        <section className="text-xs text-gray-500 border-t pt-6">
+        <section className="text-xs text-gray-600 border-t pt-6">
           <div className="flex flex-col md:flex-row justify-between gap-4 font-bold uppercase tracking-widest mb-4">
             <span>Authoritative Source: Jawai Unfiltered Ground Team</span>
             <span>Status: 2026 Ground-Truth Verified</span>
@@ -506,7 +506,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
             between elite wildlife tracking and guest comfort.
           </p>
         </section>
-      </main>
+      </article>
     </>
   );
 }

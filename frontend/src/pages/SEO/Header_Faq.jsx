@@ -591,7 +591,7 @@ const FAQPage = () => {
         <h2 className="sr-only">Jawai Leopard Safari Frequently Asked Questions</h2>
         <label className="relative mx-auto block max-w-xl">
           <span className="sr-only">Search questions</span>
-          <Search size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
+          <Search size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-500" />
           <input
             type="search"
             value={query}
@@ -600,7 +600,7 @@ const FAQPage = () => {
             className="h-14 w-full rounded-2xl bg-white pl-12 pr-12 text-base text-stone-900 shadow-xl outline-none focus:ring-4 focus:ring-saffron-400/40"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-stone-100 text-stone-500">
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-stone-100 text-stone-600">
               <X size={16} />
             </button>
           )}
@@ -612,17 +612,17 @@ const FAQPage = () => {
         <div className="ju-stagger ju-noscroll -mx-4 -mt-8 relative z-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
           {featuredAnswers.map(({ icon: Icon, q, a, link, linkText }) => (
             <div key={q} className="w-[80%] shrink-0 snap-start rounded-3xl bg-white p-5 shadow-lg ring-1 ring-stone-200/70 md:w-auto">
-              <Icon className="text-saffron-600" size={22} />
+              <Icon className="text-saffron-700" size={22} />
               <h3 className="mt-3 font-semibold text-stone-900">{q}</h3>
               <p className="mt-1 text-sm text-stone-500">{a}</p>
-              <button onClick={() => navigate(link)} className="mt-3 text-sm font-bold text-saffron-600 hover:underline">
+              <button onClick={() => navigate(link)} className="mt-3 text-sm font-bold text-saffron-700 hover:underline">
                 {linkText} →
               </button>
             </div>
           ))}
         </div>
 
-        <p className="mt-6 text-center text-xs text-stone-400">
+        <p className="mt-6 text-center text-xs text-stone-600">
           Reviewed by Jawai Unfiltered local safari experts · Last updated {getLastUpdatedString()}
         </p>
 
@@ -631,7 +631,7 @@ const FAQPage = () => {
           <Chips label="Topics" options={topicOptions} value={topic} onChange={setTopic} />
         </div>
 
-        <p className="mt-2 mb-4 text-sm text-stone-500" aria-live="polite">
+        <p className="mt-2 mb-4 text-sm text-stone-600" aria-live="polite">
           {results.length} question{results.length === 1 ? "" : "s"}
           {query && <> for “{query}”</>}
         </p>
@@ -646,7 +646,7 @@ const FAQPage = () => {
           <div className="grid gap-3" onClick={onAnswerClick}>
             {results.map((item) => (
               <AccordionItem key={item.i} id={`faq-question-${item.i}`} question={item.question} open={open.has(item.i)} onToggle={() => toggle(item.i)}>
-                <span className="[&_a]:font-semibold [&_a]:text-saffron-600 [&_a]:underline-offset-4 hover:[&_a]:underline" dangerouslySetInnerHTML={{ __html: item.answer }} />
+                <span className="[&_a]:font-semibold [&_a]:text-saffron-700 [&_a]:underline-offset-4 hover:[&_a]:underline" dangerouslySetInnerHTML={{ __html: item.answer }} />
               </AccordionItem>
             ))}
           </div>

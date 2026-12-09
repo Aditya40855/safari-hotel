@@ -8,11 +8,11 @@ import Footer from "./components/Footer";
 import RequireAuth from "./components/RequireAuth";
 import Loading from "./components/Loading";
 import ContactHub from './components/ContactHub'; // <--- Ensure this path is correct
-import Home from "./pages/Home";
-import FAQPage from './pages/SEO/Header_Faq';
-import LegalPages from "./pages/LegalPages";
-import Celebrations from "./pages/Celebrations";
-import JawaiPhotography from "./pages/jawai-guide/JawaiPhotography";
+const Home = lazy(() => import("./pages/Home"));
+const FAQPage = lazy(() => import("./pages/SEO/Header_Faq"));
+const LegalPages = lazy(() => import("./pages/LegalPages"));
+const Celebrations = lazy(() => import("./pages/Celebrations"));
+const JawaiPhotography = lazy(() => import("./pages/jawai-guide/JawaiPhotography"));
 
 // 2. SEMI-CRITICAL: Lazy load but prioritized by the browser
 const Hotels = lazy(() => import("./pages/Hotels"));

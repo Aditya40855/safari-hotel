@@ -51,7 +51,7 @@ export default function SearchForm({
 
       <button
         type="submit"
-        className="px-4 py-2 rounded bg-orange-600 text-white font-semibold min-w-[100px]"
+        className="px-4 py-2 rounded bg-saffron-600 text-white font-semibold min-w-[100px]"
       >
         Search
       </button>
