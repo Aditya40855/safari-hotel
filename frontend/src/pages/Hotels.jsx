@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { BedDouble, Tent, Landmark, Utensils, Car, Sparkles } from "lucide-react";
 import { getHotels } from "../lib/api";
+import { initialData } from "../lib/initialData";
 import { PageHero, SectionHeading, CTABand } from "@/components/ui";
 import ListingExplorer from "@/components/ui/ListingExplorer";
 import useReveal from "@/hooks/useReveal";
@@ -24,23 +25,26 @@ const STYLES = [
 
 export default function Hotels() {
   const pageRef = useRef(null);
-  const [hotels, setHotels] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Stays baked into the page at build time (can be an empty list, which shows
+  // "coming soon" straight away). We still refresh from the API after loading.
+  const [prebuilt] = useState(() => initialData("hotels"));
+  const [hotels, setHotels] = useState(prebuilt || []);
+  const [loading, setLoading] = useState(!prebuilt);
   const [error, setError] = useState("");
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const load = useCallback((quiet = false) => {
+    if (!quiet) setLoading(true);
     setError("");
     getHotels()
       .then((h) => setHotels(Array.isArray(h) ? h : []))
       .catch((err) => {
         console.error(err);
-        setError("Could not load stays");
+        if (!quiet) setError("Could not load stays"); // keep showing the prebuilt list
       })
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(Boolean(prebuilt)); }, [load, prebuilt]);
   useReveal(pageRef, [loading]);
 
   const cityName = "Jawai";

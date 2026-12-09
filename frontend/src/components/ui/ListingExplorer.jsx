@@ -41,7 +41,7 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
   const label = type === "safari" ? "safari" : "stay";
 
   // No stays listed yet: skip the filters and say how to book one anyway.
-  if (type === "hotel" && !loading && !error && items.length === 0) return <StaysComingSoon />;
+  if (type === "hotel" && !loading && !error && items.length === 0) return <StaysComingSoon headingLevel="h2" />;
 
   return (
     <>
