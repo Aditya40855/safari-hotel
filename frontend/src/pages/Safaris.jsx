@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { CarFront, Sunrise, Binoculars, Coffee, Mountain, Users, Camera } from "lucide-react";
 import { getSafaris } from "../lib/api";
+import { initialData } from "../lib/initialData";
 import { PageHero, SectionHeading, CTABand } from "@/components/ui";
 import ListingExplorer from "@/components/ui/ListingExplorer";
 import useReveal from "@/hooks/useReveal";
@@ -18,23 +19,26 @@ const STEPS = [
 
 export default function Safaris() {
   const pageRef = useRef(null);
-  const [safaris, setSafaris] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Safaris baked into the page at build time, so cards and photos show
+  // before any API call. We still refresh from the API in the background.
+  const [prebuilt] = useState(() => initialData("safaris"));
+  const [safaris, setSafaris] = useState(prebuilt || []);
+  const [loading, setLoading] = useState(!prebuilt);
   const [error, setError] = useState("");
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const load = useCallback((quiet = false) => {
+    if (!quiet) setLoading(true);
     setError("");
     getSafaris()
       .then((list) => setSafaris(Array.isArray(list) ? list : []))
       .catch((err) => {
         console.error("Failed to load safaris:", err);
-        setError("Could not load safaris");
+        if (!quiet) setError("Could not load safaris"); // keep showing the prebuilt list
       })
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(Boolean(prebuilt)); }, [load, prebuilt]);
   useReveal(pageRef, [loading]);
 
   const canonicalUrl = `${SITE}/safaris`;
