@@ -122,12 +122,12 @@ export default function HotelDetail() {
                 discount={hotel.discount_percent || 0}
               />
               <div className="text-sm text-gray-600">
-                 Rating: <span className="font-bold text-orange-600">{hotel.rating || "New"}</span>
+                 Rating: <span className="font-bold text-saffron-700">{hotel.rating || "New"}</span>
               </div>
             </div>
 
             <button onClick={() => setBookOpen(true)}
-                    className="bg-orange-600 text-white px-6 py-2 rounded hover:bg-orange-700 transition font-bold shadow-md">
+                    className="bg-saffron-600 text-white px-6 py-2 rounded hover:bg-saffron-700 transition font-bold shadow-md">
               Book Now
             </button>
           </div>

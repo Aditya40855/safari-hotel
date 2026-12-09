@@ -8,15 +8,20 @@ export default function DriverAndFamilyFacilitiesInJawai() {
   return (
     <>
       <Helmet>
+        <title>Drivers & Family During a Jawai Safari | Jawai Unfiltered</title>
+        <meta
+          name="description"
+          content="What happens to your driver, elderly parents or children who skip the Jawai safari: seating, shade, water, rest areas and how to plan for everyone's comfort."
+        />
+        <link
+          rel="canonical"
+          href="https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/driver-family-facilities"
+        />
         <script type="application/ld+json">
           {`
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            <link
-          rel="canonical"
-          href="https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/driver-family-facilities"
-        />
             "mainEntity": [
               {
                 "@type": "Question",
@@ -283,7 +288,7 @@ export default function DriverAndFamilyFacilitiesInJawai() {
             <p><strong>Can drivers rest comfortably?</strong><br />Yes, drivers have shaded seating and rest areas.</p>
             <p><strong>Does this affect safari pricing?</strong><br />No, these facilities are provided as part of our coordination.</p>
           </div>
-          <p className="text-sm text-gray-500 mt-6">
+          <p className="text-sm text-gray-600 mt-6">
             Last updated based on on-ground coordination in Jawai.
           </p>
         </div>

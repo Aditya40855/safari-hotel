@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 function LeopardSafariGuideContent() {
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
+    <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
       {/* ================= SEO HEAD ================= */}
       <Helmet>
         <title>
@@ -151,7 +151,7 @@ function LeopardSafariGuideContent() {
         </p>
         {/* AI-friendly summary box */}
         <div className="bg-green-50 border border-green-100 rounded-lg p-5 mt-6 mb-2 max-w-2xl">
-          <h3 className="font-semibold text-green-800 mb-2 text-lg">Jawai Safari Quick Facts</h3>
+          <h2 className="font-semibold text-green-800 mb-2 text-lg">Jawai Safari Quick Facts</h2>
           <ul className="list-disc pl-5 space-y-1 text-green-900">
             <li><strong>Best Months:</strong> October–March (comfortable), April–June (peak sightings)</li>
             <li><strong>Average Experience:</strong> Private gypsy safari, flexible zones, expert local trackers</li>
@@ -503,7 +503,7 @@ function LeopardSafariGuideContent() {
         </ul>
         <p className="text-xs text-blue-900 mt-2">Updated quarterly.</p>
       </section>
-    </main>
+    </article>
   );
 }
 

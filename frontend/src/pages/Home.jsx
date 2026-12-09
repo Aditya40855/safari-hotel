@@ -329,7 +329,7 @@ export default function Home() {
   ];
 
   return (
-    <main ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
+    <div ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
       <SEO
         title="Book Leopard Safaris & Luxury Stays in Jawai"
         description="Leopard safaris in open gypsies and handpicked heritage stays in Jawai, Rajasthan, planned by a local Jawai team. Free trip planning, no payment to enquire."
@@ -609,6 +609,6 @@ export default function Home() {
           Looking for the best leopard safari in Jawai? We offer easy Jawai Bandh safari booking, transparent Jawai safari price per person, and exclusive access to luxury wildlife resorts in Rajasthan. Choose from private jeep safari Jawai experiences or stay at the finest luxury hotels near Jawai Bandh for an unforgettable adventure in the heart of Rajasthan’s wilderness.
         </p>
       </section>
-    </main>
+    </div>
   );
 }

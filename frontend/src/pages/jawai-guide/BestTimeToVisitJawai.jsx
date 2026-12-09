@@ -122,7 +122,7 @@ export default function BestTimeToVisitJawai() {
       </Helmet>
 
       <article className="max-w-6xl mx-auto px-4 py-12 leading-relaxed">
-        <nav className="text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
+        <nav className="text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
           <ol className="list-reset flex flex-wrap gap-1">
             <li>
               <Link to="/" className="hover:text-gray-700">Home</Link>
@@ -140,7 +140,7 @@ export default function BestTimeToVisitJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
           Best Time to Visit Jawai – Complete Wildlife, Safari & Travel Guide
         </h1>
-        <p className="text-sm text-gray-500 mb-4">Last updated: January 2026 • Verified by local Jawai trackers</p>
+        <p className="text-sm text-gray-600 mb-4">Last updated: January 2026 • Verified by local Jawai trackers</p>
 
         <p className="text-gray-700 mb-6">
           Jawai, located in Rajasthan’s unique granite hill landscape, is one of India’s most

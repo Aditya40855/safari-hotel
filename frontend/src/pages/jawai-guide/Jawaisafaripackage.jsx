@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 export default function JawaiSafariPackage() {
   return (
-    <main className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
+    <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
       
       {/* SEO HEAD */}
       <Helmet>
@@ -18,21 +18,23 @@ export default function JawaiSafariPackage() {
           href="https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-package"
         />
       </Helmet>
-      <script type="application/ld+json">
-        {JSON.stringify({
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ImageObject",
-          "contentUrl": "https://www.jawaiunfiltered.com/uploads/opt-1768222053694-793527083.webp",
+          "contentUrl": "https://www.jawaiunfiltered.com/opt-1768222053694-793527083.webp",
           "description": "Leopard safari experience in Jawai Rajasthan with Aravalli landscapes",
           "creator": {
             "@type": "Organization",
             "name": "Jawai Unfiltered"
           }
-        })}
-      </script>
+        }) }}
+      />
 
-      <script type="application/ld+json">
-      {JSON.stringify({
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
@@ -133,11 +135,11 @@ export default function JawaiSafariPackage() {
             }
           }
         ]
-      })}
-      </script>
+      }) }}
+      />
 
       {/* Breadcrumbs */}
-      <nav className="text-sm mb-6 text-gray-500">
+      <nav className="text-sm mb-6 text-gray-600">
         <Link to="/" className="hover:underline">Home</Link> ›{" "}
         <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
         <span className="text-gray-700">Jawai Safari Packages</span>
@@ -172,14 +174,14 @@ export default function JawaiSafariPackage() {
       {/* Image Section */}
       <section className="mb-16">
         <img
-          src="/public/opt-1768222053694-793527083.webp"
+          src="/opt-1768222053694-793527083.webp"
           alt="Leopard Safari in Jawai Rajasthan Aravalli Hills"
           width="1200"
           height="630"
           loading="eager"
           className="rounded-xl w-full object-cover"
         />
-        <p className="text-sm text-gray-500 mt-2">
+        <p className="text-sm text-gray-600 mt-2">
           Leopard safari landscape in Jawai, Rajasthan — Aravalli hills & granite terrain
         </p>
       </section>
@@ -277,7 +279,7 @@ export default function JawaiSafariPackage() {
 
           <Link
             to="/price-calculator"
-            className="inline-block mt-4 bg-orange-600 text-white px-6 py-3 rounded-lg hover:bg-orange-700"
+            className="inline-block mt-4 bg-saffron-600 text-white px-6 py-3 rounded-lg hover:bg-saffron-700"
           >
             Calculate Your Jawai Safari Cost
           </Link>
@@ -435,11 +437,11 @@ export default function JawaiSafariPackage() {
       <section className="mt-16">
         <h2 className="text-xl font-semibold mb-4">Related Jawai Guides</h2>
         <ul className="list-disc ml-6 space-y-2">
-          <li><Link to="/price-calculator" className="text-orange-600">Jawai Safari Cost Calculator</Link></li>
-          <li><Link to="/jawai-guide/leopard-safari-guide" className="text-orange-600">Leopard Safari Guide</Link></li>
-          <li><Link to="/jawai-guide/best-time-to-visit" className="text-orange-600">Best Time to Visit Jawai</Link></li>
-          <li><Link to="/jawai-guide/jawai-vs-other-safaris" className="text-orange-600">Jawai vs Other Safari Destinations</Link></li>
-          <li><Link to="/jawai-guide/jawai-safari-price-calculator" className="text-orange-600">Custom Safari Planning Guide</Link></li>
+          <li><Link to="/price-calculator" className="text-saffron-700">Jawai Safari Cost Calculator</Link></li>
+          <li><Link to="/jawai-guide/leopard-safari-guide" className="text-saffron-700">Leopard Safari Guide</Link></li>
+          <li><Link to="/jawai-guide/best-time-to-visit" className="text-saffron-700">Best Time to Visit Jawai</Link></li>
+          <li><Link to="/jawai-guide/jawai-vs-other-safaris" className="text-saffron-700">Jawai vs Other Safari Destinations</Link></li>
+          <li><Link to="/jawai-guide/jawai-safari-price-calculator" className="text-saffron-700">Custom Safari Planning Guide</Link></li>
         </ul>
       </section>
 
@@ -514,6 +516,6 @@ export default function JawaiSafariPackage() {
           Last updated: January 2026 · Location verified: Jawai, Rajasthan
         </p>
       </section>
-    </main>
+    </article>
   );
 }

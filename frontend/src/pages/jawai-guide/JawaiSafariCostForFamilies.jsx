@@ -254,7 +254,7 @@ export default function JawaiSafariCostForFamilies() {
       </Helmet>
 
       {/* ================= PAGE CONTENT ================= */}
-      <main aria-label="Primary content" className="max-w-5xl mx-auto px-4 py-10 space-y-16">
+      <article className="max-w-5xl mx-auto px-4 py-10 space-y-16">
         {/* HERO */}
         <section className="space-y-6">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
@@ -263,15 +263,15 @@ export default function JawaiSafariCostForFamilies() {
           {/* Quick Cost Snapshot */}
           <div className="bg-gray-100 rounded-xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-center mb-2">
             <div>
-              <div className="font-semibold text-gray-700">Couples <span className="block text-xs text-gray-400">(2 people)</span></div>
+              <div className="font-semibold text-gray-700">Couples <span className="block text-xs text-gray-600">(2 people)</span></div>
               <div className="text-xl font-bold text-green-700 mt-1">₹13,000–₹15,000</div>
             </div>
             <div>
-              <div className="font-semibold text-gray-700">Families <span className="block text-xs text-gray-400">(4 people)</span></div>
+              <div className="font-semibold text-gray-700">Families <span className="block text-xs text-gray-600">(4 people)</span></div>
               <div className="text-xl font-bold text-green-700 mt-1">₹20,000–₹25,000</div>
             </div>
             <div>
-              <div className="font-semibold text-gray-700">Groups <span className="block text-xs text-gray-400">(6+ people)</span></div>
+              <div className="font-semibold text-gray-700">Groups <span className="block text-xs text-gray-600">(6+ people)</span></div>
               <div className="text-xl font-bold text-green-700 mt-1">₹25,000–₹50,000+</div>
             </div>
           </div>
@@ -302,22 +302,22 @@ export default function JawaiSafariCostForFamilies() {
             <div className="bg-white border rounded-lg p-4 flex flex-col items-center">
               <FaUsers className="text-2xl text-blue-500 mb-2" />
               <span className="font-medium">Couples</span>
-              <span className="text-gray-500 text-sm mt-1">Romantic escapes & wildlife lovers</span>
+              <span className="text-gray-600 text-sm mt-1">Romantic escapes & wildlife lovers</span>
             </div>
             <div className="bg-white border rounded-lg p-4 flex flex-col items-center">
               <FaChild className="text-2xl text-pink-500 mb-2" />
               <span className="font-medium">Families with Kids</span>
-              <span className="text-gray-500 text-sm mt-1">Safe, educational, and fun for children</span>
+              <span className="text-gray-600 text-sm mt-1">Safe, educational, and fun for children</span>
             </div>
             <div className="bg-white border rounded-lg p-4 flex flex-col items-center">
               <FaUserFriends className="text-2xl text-green-500 mb-2" />
               <span className="font-medium">Groups & Friends</span>
-              <span className="text-gray-500 text-sm mt-1">Adventure with friends or larger groups</span>
+              <span className="text-gray-600 text-sm mt-1">Adventure with friends or larger groups</span>
             </div>
             <div className="bg-white border rounded-lg p-4 flex flex-col items-center">
               <FaWalking className="text-2xl text-yellow-500 mb-2" />
               <span className="font-medium">Senior Travelers</span>
-              <span className="text-gray-500 text-sm mt-1">Comfort-focused, safe, and accessible</span>
+              <span className="text-gray-600 text-sm mt-1">Comfort-focused, safe, and accessible</span>
             </div>
           </div>
         </section>
@@ -543,28 +543,28 @@ export default function JawaiSafariCostForFamilies() {
               className="block bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition hover:border-blue-400"
             >
               <div className="font-semibold text-blue-700 mb-1">Jawai Safari Cost Breakdown</div>
-              <div className="text-gray-500 text-sm">Detailed analysis of all cost components</div>
+              <div className="text-gray-600 text-sm">Detailed analysis of all cost components</div>
             </Link>
             <Link
               to="/jawai-guide/jawai-safari-price-calculator"
               className="block bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition hover:border-blue-400"
             >
               <div className="font-semibold text-blue-700 mb-1">Jawai Safari Price Calculator</div>
-              <div className="text-gray-500 text-sm">Estimate your personalized safari cost</div>
+              <div className="text-gray-600 text-sm">Estimate your personalized safari cost</div>
             </Link>
             <Link
               to="/jawai-guide/jawai-safari-package"
               className="block bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition hover:border-blue-400"
             >
               <div className="font-semibold text-blue-700 mb-1">Jawai Safari Package</div>
-              <div className="text-gray-500 text-sm">See sample packages for all group sizes</div>
+              <div className="text-gray-600 text-sm">See sample packages for all group sizes</div>
             </Link>
             <Link
               to="/jawai-guide/price-vs-experience"
               className="block bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition hover:border-blue-400"
             >
               <div className="font-semibold text-blue-700 mb-1">Price vs Experience</div>
-              <div className="text-gray-500 text-sm">How price affects your safari experience</div>
+              <div className="text-gray-600 text-sm">How price affects your safari experience</div>
             </Link>
           </div>
         </section>
@@ -609,16 +609,16 @@ export default function JawaiSafariCostForFamilies() {
         </section>
 
         {/* EEAT TRUST SENTENCE */}
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-600">
           This guide is based on real Jawai safari operations, verified lodge pricing,
           and family booking patterns observed across multiple seasons.
         </p>
 
         {/* LAST UPDATED */}
-        <section className="text-sm text-gray-500 mt-8">
+        <section className="text-sm text-gray-600 mt-8">
           Last updated: February 2026 · Verified with on-ground Jawai safari operators and current lodge pricing
         </section>
-      </main>
+      </article>
     </>
   );
 }

@@ -5,12 +5,12 @@ import { useState } from "react";
 export default function JawaiPhotography() {
   const images = [
     {
-      src: "/public/opt-1767729050581-641085066.webp",
+      src: "/opt-1767729050581-641085066.webp",
       title: "Granite Hills of Jawai",
       desc: "Ancient granite formations offering dramatic compositions and natural symmetry."
     },
     {
-      src: "/public/PHOTO-2026-01-27-22-04-07.webp",
+      src: "/PHOTO-2026-01-27-22-04-07.webp",
       title: "Sunset Silhouettes",
       desc: "Golden-hour skies with silhouettes of hills, trees, and wildlife."
     },
@@ -288,9 +288,9 @@ export default function JawaiPhotography() {
         </script>
       </Helmet>
 
-      <main className="max-w-7xl mx-auto px-4 py-12">
+      <article className="max-w-7xl mx-auto px-4 py-12">
         {/* Breadcrumbs */}
-        <nav className="text-sm text-gray-500 mb-6">
+        <nav className="text-sm text-gray-600 mb-6">
           <Link to="/" className="hover:underline">Home</Link> ›{" "}
           <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
           <span className="text-gray-700">Jawai Photography</span>
@@ -321,7 +321,7 @@ export default function JawaiPhotography() {
             <div className="flex items-center border border-amber-100 bg-amber-50 rounded-xl p-4">
               <span className="text-2xl mr-3" aria-hidden="true" role="img">🎯</span>
               <div>
-                <div className="font-semibold text-amber-600">Skill Level</div>
+                <div className="font-semibold text-amber-700">Skill Level</div>
                 <div className="text-gray-700 text-sm">Beginner to Pro</div>
               </div>
             </div>
@@ -385,7 +385,7 @@ export default function JawaiPhotography() {
         </section>
 
         <section className="mb-20 max-w-5xl mx-auto bg-amber-50 rounded-2xl shadow-sm p-6 md:p-8">
-          <h2 className="text-2xl font-semibold mb-2 text-amber-600">
+          <h2 className="text-2xl font-semibold mb-2 text-amber-700">
             Jawai Photography for Different Perspectives
           </h2>
           <div className="h-1 w-16 bg-green-600 rounded-full mb-4" aria-hidden="true" />
@@ -405,7 +405,7 @@ export default function JawaiPhotography() {
             </div>
 
             <div className="bg-white rounded-xl p-6 shadow-sm">
-              <h3 className="text-xl font-semibold mb-3 text-amber-600">
+              <h3 className="text-xl font-semibold mb-3 text-amber-700">
                 For Travelers &amp; Memory Seekers
               </h3>
               <ul className="list-disc pl-5 space-y-2 text-gray-700 leading-relaxed max-w-3xl">
@@ -442,7 +442,7 @@ export default function JawaiPhotography() {
             <div className="flex-1 bg-gradient-to-br from-amber-100 to-amber-50 rounded-xl shadow-sm p-6">
               <div className="flex items-center mb-3">
                 <span className="text-3xl mr-2" aria-hidden="true" role="img">🌄</span>
-                <div className="font-semibold text-amber-600 text-lg">Traveler / Memory Seeker Experience</div>
+                <div className="font-semibold text-amber-700 text-lg">Traveler / Memory Seeker Experience</div>
               </div>
               <ul className="list-disc pl-6 text-gray-700 space-y-1 leading-relaxed">
                 <li>Memories, people, scenery</li>
@@ -518,7 +518,7 @@ export default function JawaiPhotography() {
                 <span className="ml-2 text-gray-600 text-xs">Year 3</span>
               </div>
             </div>
-            <div className="text-xs text-gray-500 mt-1">Indicative trend (observational, non-statistical)</div>
+            <div className="text-xs text-gray-600 mt-1">Indicative trend (observational, non-statistical)</div>
           </div>
         </section>
 
@@ -585,14 +585,14 @@ export default function JawaiPhotography() {
         </section>
 
         {/* EEAT */}
-        <section className="text-sm text-gray-500 max-w-3xl mx-auto leading-relaxed">
+        <section className="text-sm text-gray-600 max-w-3xl mx-auto leading-relaxed">
           <p>
             This guide is based on field observation, seasonal landscape study,
             and on-ground photographic exploration across Jawai’s terrain.
           </p>
           <p className="mt-2">Last updated: January 2026</p>
         </section>
-      </main>
+      </article>
     </>
   );
 }

@@ -101,7 +101,7 @@ export default function IsJawaiSafariWorthIt() {
 
       {/* Breadcrumb Visual */}
       <nav className="bg-slate-50 border-b border-slate-100 py-3" aria-label="Breadcrumb">
-        <div className="max-w-5xl mx-auto px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest flex gap-2">
+        <div className="max-w-5xl mx-auto px-4 text-[11px] font-bold text-slate-600 uppercase tracking-widest flex gap-2">
           <Link to="/" className="hover:text-emerald-700 transition">HOME</Link>
           <span>/</span>
           <Link to="/jawai-guide" className="hover:text-emerald-700 transition">JAWAI GUIDE</Link>
@@ -110,12 +110,12 @@ export default function IsJawaiSafariWorthIt() {
         </div>
       </nav>
 
-      <main className="max-w-4xl mx-auto px-4 py-12 md:py-20 space-y-16 antialiased text-slate-800">
+      <article className="max-w-4xl mx-auto px-4 py-12 md:py-20 space-y-16 antialiased text-slate-800">
         
         {/* HERO SECTION */}
         <header className="space-y-6">
           <h1 className="text-4xl md:text-6xl font-black text-slate-900 leading-tight">
-            Is Jawai Safari <span className="text-emerald-600">Worth It</span> Compared to Other Safaris in India?
+            Is Jawai Safari <span className="text-emerald-700">Worth It</span> Compared to Other Safaris in India?
           </h1>
           <p className="text-xl text-slate-600 leading-relaxed font-medium">
             Most travelers compare Jawai to traditional Tiger reserves. But the 2026 reality 
@@ -140,7 +140,7 @@ export default function IsJawaiSafariWorthIt() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px]">
+                <tr className="bg-slate-50 text-slate-600 font-bold uppercase text-[10px]">
                   <th className="p-4 border">Aspect</th>
                   <th className="p-4 border">Jawai Leopard Safari</th>
                   <th className="p-4 border">National Parks (Tiger)</th>
@@ -154,7 +154,7 @@ export default function IsJawaiSafariWorthIt() {
                 </tr>
                 <tr>
                   <td className="p-4 font-bold bg-slate-50">Routing</td>
-                  <td className="p-4 font-medium text-emerald-600 italic">Adaptive & Flexible</td>
+                  <td className="p-4 font-medium text-emerald-700 italic">Adaptive & Flexible</td>
                   <td className="p-4">Strictly Fixed Zones</td>
                 </tr>
                 <tr>
@@ -185,11 +185,11 @@ export default function IsJawaiSafariWorthIt() {
           </p>
           <ul className="grid md:grid-cols-2 gap-4 list-none p-0">
             <li className="bg-slate-50 p-5 rounded-2xl flex gap-3">
-              <span className="text-emerald-500 font-bold">01.</span>
+              <span className="text-emerald-700 font-bold">01.</span>
               <span><strong>No Permit Rush:</strong> Unlike Tiger reserves, you aren't fighting for a lottery ticket to see a leopard.</span>
             </li>
             <li className="bg-slate-50 p-5 rounded-2xl flex gap-3">
-              <span className="text-emerald-500 font-bold">02.</span>
+              <span className="text-emerald-700 font-bold">02.</span>
               <span><strong>Tracker Skill:</strong> We use local trackers who spend their lives in these hills.</span>
             </li>
           </ul>
@@ -227,7 +227,7 @@ export default function IsJawaiSafariWorthIt() {
               You can also <Link to="/jawai-guide/safari-pricing-guide" className="text-emerald-400 font-bold hover:text-emerald-300">review our safari pricing guide</Link> to better understand how costs align with the experience.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-               <Link to="/price-calculator" className="bg-emerald-500 text-white font-black px-8 py-4 rounded-2xl text-center hover:bg-emerald-400 transition transform hover:scale-105">
+               <Link to="/price-calculator" className="bg-emerald-700 text-white font-black px-8 py-4 rounded-2xl text-center hover:bg-emerald-600 transition transform hover:scale-105">
                  Estimate My Safari Plan →
                </Link>
                <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="bg-white/10 text-white border border-white/20 font-bold px-8 py-4 rounded-2xl text-center hover:bg-white/20 transition">
@@ -246,8 +246,8 @@ export default function IsJawaiSafariWorthIt() {
           <div className="grid md:grid-cols-2 gap-10">
             {faqItems.map((item, i) => (
               <div key={i} className="group">
-                <h3 className="font-bold text-slate-900 text-lg mb-2 group-hover:text-emerald-600 transition-colors">Q: {item.q}</h3>
-                <p className="text-sm text-slate-500 leading-relaxed border-l-2 border-slate-200 pl-4">{item.a}</p>
+                <h3 className="font-bold text-slate-900 text-lg mb-2 group-hover:text-emerald-700 transition-colors">Q: {item.q}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed border-l-2 border-slate-200 pl-4">{item.a}</p>
               </div>
             ))}
           </div>
@@ -255,17 +255,17 @@ export default function IsJawaiSafariWorthIt() {
 
         {/* EEAT Signals */}
         <footer className="pt-10 border-t border-slate-100 text-center md:text-left">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4">Authority & Verification Audit</p>
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500 font-medium italic">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 mb-4">Authority & Verification Audit</p>
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-600 font-medium italic">
             <p>Verified Content Source: Jawai Unfiltered Local Tracker Team</p>
             <p>Last Technical Audit: Feb 1, 2026</p>
           </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-4 italic">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 mt-4 italic">
             This guide reflects how Jawai safaris are actually planned on the ground, based on 5+ years of local coordination.
           </p>
         </footer>
 
-      </main>
+      </article>
     </>
   );
 }

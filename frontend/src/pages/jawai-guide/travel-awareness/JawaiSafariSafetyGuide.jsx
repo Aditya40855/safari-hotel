@@ -198,9 +198,9 @@ const JawaiSafariSafetyGuide = () => {
         </script>
       </Helmet>
 
-      <main className="max-w-5xl mx-auto px-4 py-10 space-y-10" itemScope itemType="https://schema.org/Article">
+      <article className="max-w-5xl mx-auto px-4 py-10 space-y-10" itemScope itemType="https://schema.org/Article">
         {/* Breadcrumbs Navigation */}
-        <nav className="text-sm text-gray-500" aria-label="Breadcrumb">
+        <nav className="text-sm text-gray-600" aria-label="Breadcrumb">
           <Link to="/" className="hover:underline">Home</Link> / <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> / Travel Safety
         </nav>
 
@@ -343,25 +343,25 @@ const JawaiSafariSafetyGuide = () => {
   <h2 className="text-xl font-semibold mb-4">Related Jawai Guides</h2>
   <ul className="list-disc list-inside text-gray-700 space-y-2">
     <li>
-      <Link to="/jawai-guide/jawai-safari-price-calculator" className="text-emerald-700 hover:underline">
+      <Link to="/jawai-guide/jawai-safari-price-calculator" className="text-emerald-700 underline underline-offset-2">
         Jawai Safari Price Calculator
       </Link>
       – estimate realistic safari costs before booking.
     </li>
     <li>
-      <Link to="/jawai-guide/price-vs-experience" className="text-emerald-700 hover:underline">
+      <Link to="/jawai-guide/price-vs-experience" className="text-emerald-700 underline underline-offset-2">
         Jawai Safari Price vs Experience
       </Link>
       – understand why lower prices affect coverage and safety.
     </li>
     <li>
-      <Link to="/jawai-guide/jawai-safari-package" className="text-emerald-700 hover:underline">
+      <Link to="/jawai-guide/jawai-safari-package" className="text-emerald-700 underline underline-offset-2">
         Jawai Safari Packages Explained
       </Link>
       – what’s included, excluded, and worth choosing.
     </li>
     <li>
-      <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="text-emerald-700 hover:underline">
+      <Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari" className="text-emerald-700 underline underline-offset-2">
         How to Book a Genuine Jawai Safari
       </Link>
       – avoid unauthorized operators and rushed safaris.
@@ -429,14 +429,14 @@ const JawaiSafariSafetyGuide = () => {
         </section>
 
         {/* EEAT and Content Maintenance */}
-        <section className="text-xs text-gray-400 border-t pt-6 text-center">
+        <section className="text-xs text-gray-600 border-t pt-6 text-center">
           <p className="uppercase tracking-widest font-bold mb-2">Expertise • Authoritativeness • Trustworthiness</p>
           <p>
             Information verified with local Jawai trackers, safari coordinators, and safety marshals. 
             Updated for the 2026 safari season.
           </p>
         </section>
-      </main>
+      </article>
     </>
   );
 };

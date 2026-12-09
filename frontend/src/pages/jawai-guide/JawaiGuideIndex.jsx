@@ -469,7 +469,7 @@ export default function JawaiGuideIndex() {
             </div>
             <div className="grid gap-4">
               <blockquote className="rounded-[2rem] bg-emerald-50 p-6 md:p-8 ring-1 ring-emerald-100">
-                <Mountain className="text-emerald-600" />
+                <Mountain className="text-emerald-700" />
                 <p className="mt-3 font-display text-xl italic text-emerald-900">
                   “Jawai safaris are calm, non-chase, and deeply ethical. Here, leopards are observed at their own pace—no crowding, no aggressive pursuit, just quiet respect for wildlife.”
                 </p>

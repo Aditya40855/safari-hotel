@@ -18,7 +18,7 @@ export default function Footer() {
             className="text-2xl font-black text-white tracking-tight flex items-center gap-1 mb-4"
             itemProp="url"
           >
-            <span itemProp="name">Jawai</span><span className="text-orange-600">Unfiltered</span>
+            <span itemProp="name">Jawai</span><span className="text-saffron-700">Unfiltered</span>
           </Link>
           <p className="text-sm leading-relaxed text-gray-400 mb-6 max-w-sm" itemProp="description">
             Leopard safaris and heritage stays in Jawai, Rajasthan, planned by a local team.
@@ -30,24 +30,24 @@ export default function Footer() {
           <h2 className="text-white font-bold text-lg mb-4">Explore</h2>
           <ul className="space-y-3 text-sm">
             <li>
-              <Link to="/" className="hover:text-orange-500 transition-colors">Home</Link>
+              <Link to="/" className="hover:text-saffron-700 transition-colors">Home</Link>
             </li>
             <li>
-              <Link to="/safaris" className="hover:text-orange-500 transition-colors">Jeep Safaris</Link>
+              <Link to="/safaris" className="hover:text-saffron-700 transition-colors">Jeep Safaris</Link>
             </li>
             <li>
               <Link
                 to="/jawai-guide"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Jawai Guide
               </Link>
             </li>
             <li>
-              <Link to="/hotels" className="hover:text-orange-500 transition-colors">Luxury Stays</Link>
+              <Link to="/hotels" className="hover:text-saffron-700 transition-colors">Luxury Stays</Link>
             </li>
             <li>
-              <Link to="/bookings" className="hover:text-orange-500 transition-colors">My Bookings</Link>
+              <Link to="/bookings" className="hover:text-saffron-700 transition-colors">My Bookings</Link>
             </li>
           </ul>
         </nav>
@@ -59,7 +59,7 @@ export default function Footer() {
             <li>
               <Link
                 to="/jawai-guide"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Jawai Travel Guide
               </Link>
@@ -67,7 +67,7 @@ export default function Footer() {
             <li>
               <Link
                 to="/jawai-guide/leopard-safari-guide"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Leopard Safari Guide
               </Link>
@@ -75,7 +75,7 @@ export default function Footer() {
             <li>
               <Link
                 to="/jawai-guide/best-time-to-visit"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Best Time to Visit Jawai
               </Link>
@@ -83,7 +83,7 @@ export default function Footer() {
             <li>
               <Link
                 to="/jawai-guide/jawai-safari-budget"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Jawai Safari Cost &amp; Budget
               </Link>
@@ -91,7 +91,7 @@ export default function Footer() {
             <li>
               <Link
                 to="/jawai-guide/jawai-vs-other-safaris"
-                className="hover:text-orange-500 transition-colors"
+                className="hover:text-saffron-700 transition-colors"
               >
                 Jawai vs Other Safaris
               </Link>
@@ -103,10 +103,10 @@ export default function Footer() {
         <nav className="hidden md:block" aria-label="Support and legal navigation">
           <h2 className="text-white font-bold text-lg mb-4">Support</h2>
           <ul className="space-y-3 text-sm">
-            <li><Link to="/contact" className="hover:text-orange-500 transition-colors">Contact Us</Link></li>
-            <li><Link to="/legal" className="hover:text-orange-500 transition-colors">Privacy Policy</Link></li>
-            <li><Link to="/legal" className="hover:text-orange-500 transition-colors">Terms & Conditions</Link></li>
-            <li><Link to="/legal" className="hover:text-orange-500 transition-colors">Cancellation Policy</Link></li>
+            <li><Link to="/contact" className="hover:text-saffron-700 transition-colors">Contact Us</Link></li>
+            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link></li>
+            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Terms & Conditions</Link></li>
+            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Cancellation Policy</Link></li>
           </ul>
         </nav>
 
@@ -120,18 +120,18 @@ export default function Footer() {
           <h2 className="text-white font-bold text-lg mb-4 md:mb-6">Contact</h2>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-3">
-              <span className="text-orange-500 mt-1" aria-hidden="true">📍</span>
+              <span className="text-saffron-700 mt-1" aria-hidden="true">📍</span>
               <span itemProp="streetAddress">
                 04 band line, paota,<br/>
                 <span itemProp="addressLocality">Jodhpur</span>, <span itemProp="addressRegion">Rajasthan</span> - <span itemProp="postalCode">342006</span>
               </span>
             </li>
             <li className="flex items-center gap-3">
-              <span className="text-orange-500" aria-hidden="true">📞</span>
+              <span className="text-saffron-700" aria-hidden="true">📞</span>
               <a href="tel:+917742540855" className="hover:text-white font-medium" itemProp="telephone">+91 77425 40855</a>
             </li>
             <li className="flex items-center gap-3">
-              <span className="text-orange-500" aria-hidden="true">✉️</span>
+              <span className="text-saffron-700" aria-hidden="true">✉️</span>
               <a href="mailto:info@JawaiUnfiltered.com" className="hover:text-white" itemProp="email">info@JawaiUnfiltered.com</a>
             </li>
           </ul>
@@ -143,10 +143,10 @@ export default function Footer() {
         className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-4 text-xs text-gray-400 mt-6 border-t border-gray-800 pt-4"
         aria-label="Legal and registration information"
       >
-        <Link to="/legal" className="hover:text-orange-500 transition-colors">Terms of Service</Link>
-        <Link to="/legal" className="hover:text-orange-500 transition-colors">Privacy Policy</Link>
-        <Link to="/legal" className="hover:text-orange-500 transition-colors">Refund & Cancellation</Link>
-        <Link to="/legal" className="hover:text-orange-500 transition-colors">Shipping Policy</Link>
+        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Terms of Service</Link>
+        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link>
+        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Refund & Cancellation</Link>
+        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Shipping Policy</Link>
         <span className="text-gray-600" aria-hidden="true">|</span>
         <span className="text-gray-400 font-medium">Registration: UDYAM-RJ-22-0193418</span>
       </nav>

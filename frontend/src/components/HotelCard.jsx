@@ -24,7 +24,7 @@ export default function HotelCard({ hotel }) {
         <h3 className="font-semibold text-lg">{hotel.name}</h3>
         <p className="text-sm text-gray-600">{hotel.address}</p>
         <div className="mt-2 flex items-center justify-between">
-          <div className="text-orange-600 font-semibold">₹{hotel.price_from}</div>
+          <div className="text-saffron-700 font-semibold">₹{hotel.price_from}</div>
           <div className="text-sm text-gray-500">{hotel.rating} ★</div>
         </div>
         <Link to={'/hotels/' + hotel.id} className="mt-3 inline-block text-sm text-blue-600">View details →</Link>

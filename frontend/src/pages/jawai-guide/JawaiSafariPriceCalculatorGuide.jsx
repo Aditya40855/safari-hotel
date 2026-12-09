@@ -141,8 +141,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
         </script>
       </Helmet>
 
-      <main
-        role="main"
+      <article
         aria-label="Jawai Safari Price Calculator Pillar Guide"
         className="max-w-5xl mx-auto px-4 py-12 text-gray-900"
       >
@@ -216,11 +215,11 @@ export default function JawaiSafariPriceCalculatorGuide() {
           </p>
           <p className="text-gray-700 leading-relaxed mb-4">
             Jawai safaris are experience-based rather than ticket-based. This means your costs reflect curated wildlife encounters, personalized guides, and unique cultural interactions rather than just access fees. For deeper insights, explore our{" "}
-            <a href="/jawai-guide/jawai-booking-guide" className="text-orange-600 underline">
+            <a href="/jawai-guide/jawai-booking-guide" className="text-saffron-700 underline">
               Jawai Leopard Safari Guide
             </a>{" "}
             and learn about the{" "}
-            <a href="/jawai-guide/best-time-to-visit" className="text-orange-600 underline">
+            <a href="/jawai-guide/best-time-to-visit" className="text-saffron-700 underline">
               Best Time to Visit Jawai
             </a>
             .
@@ -571,7 +570,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
           <h2 className="text-2xl font-semibold mb-4">
             Related Jawai Safari Guides
           </h2>
-          <ul className="list-disc pl-6 space-y-2 text-orange-600 font-semibold">
+          <ul className="list-disc pl-6 space-y-2 text-saffron-700 font-semibold">
             <li>
               <a href="/jawai-guide/leopard-safari-guide" className="underline hover:text-orange-700">
                 Jawai Leopard Safari Guide
@@ -624,12 +623,12 @@ export default function JawaiSafariPriceCalculatorGuide() {
           </p>
           <a
             href="/price-calculator"
-            className="inline-block bg-orange-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-orange-700 transition"
+            className="inline-block bg-saffron-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-saffron-700 transition"
           >
             Calculate Jawai Safari Cost
           </a>
         </section>
-      </main>
+      </article>
     </>
   );
 }

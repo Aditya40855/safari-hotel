@@ -4,7 +4,7 @@ import { Helmet } from "react-helmet-async";
 
 export default function TravelSafetyInJawai() {
   return (
-    <main className="max-w-5xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
+    <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
       <Helmet>
         <title>Travel Safety in Jawai Safari | First-Time Visitor Guide</title>
         <meta
@@ -17,7 +17,7 @@ export default function TravelSafetyInJawai() {
         />
       </Helmet>
       {/* Breadcrumbs */}
-      <nav className="text-sm text-gray-500 mb-6">
+      <nav className="text-sm text-gray-600 mb-6">
         <Link to="/" className="hover:underline">Home</Link> ›{" "}
         <Link to="/jawai-guide" className="hover:underline">Jawai Guide</Link> ›{" "}
         <span className="text-gray-700">Travel Safety in Jawai</span>
@@ -95,7 +95,7 @@ export default function TravelSafetyInJawai() {
         </ul>
         <p className="mt-4 text-gray-700 text-sm max-w-2xl">
           <strong>Tip:</strong> For a deeper understanding of why guide experience matters more than just price, see our{" "}
-          <Link to="/jawai-guide/price-vs-experience" className="text-orange-600 hover:underline">Price vs Experience in Jawai Safari</Link> guide.
+          <Link to="/jawai-guide/price-vs-experience" className="text-saffron-700 underline underline-offset-2">Price vs Experience in Jawai Safari</Link> guide.
         </p>
       </section>
 
@@ -104,7 +104,7 @@ export default function TravelSafetyInJawai() {
         <h2 className="text-2xl font-semibold mb-4">On‑Ground Reality: How Jawai Safaris Actually Work</h2>
         <p>
           Jawai safaris rely heavily on real‑time decisions. Leopard movement, terrain access, weather, and village activity all influence routes. Experienced local coordination helps adapt plans respectfully and safely without disturbing wildlife or communities. For a closer look at how routes are chosen, check our{" "}
-          <Link to="/jawai-guide/jawai-safari-routes" className="text-orange-600 hover:underline">Jawai Safari Routes Guide</Link>.
+          <Link to="/jawai-guide/jawai-safari-routes" className="text-saffron-700 underline underline-offset-2">Jawai Safari Routes Guide</Link>.
         </p>
       </section>
 
@@ -112,10 +112,10 @@ export default function TravelSafetyInJawai() {
       <section className="mb-12 mt-8">
         <h2 className="text-2xl font-semibold mb-4">Helpful Guides to Read Next</h2>
         <ul className="list-disc ml-6 space-y-2">
-          <li><Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-orange-600 hover:underline">Jawai Safari Cost Breakdown</Link></li>
-          <li><Link to="/jawai-guide/jawai-safari-package" className="text-orange-600 hover:underline">Jawai Safari Packages Explained</Link></li>
-          <li><Link to="/jawai-guide/jawai-safari-price-calculator" className="text-orange-600 hover:underline">Safari Price Calculator</Link></li>
-          <li><Link to="/jawai-guide/leopard-safari-guide" className="text-orange-600 hover:underline">Leopard Safari Guide</Link></li>
+          <li><Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-saffron-700 underline underline-offset-2">Jawai Safari Cost Breakdown</Link></li>
+          <li><Link to="/jawai-guide/jawai-safari-package" className="text-saffron-700 underline underline-offset-2">Jawai Safari Packages Explained</Link></li>
+          <li><Link to="/jawai-guide/jawai-safari-price-calculator" className="text-saffron-700 underline underline-offset-2">Safari Price Calculator</Link></li>
+          <li><Link to="/jawai-guide/leopard-safari-guide" className="text-saffron-700 underline underline-offset-2">Leopard Safari Guide</Link></li>
         </ul>
       </section>
 
@@ -128,12 +128,13 @@ export default function TravelSafetyInJawai() {
         <p className="text-gray-700 text-sm mt-4">
           Information compiled with input from local Jawai drivers and on‑ground coordination teams.
         </p>
-        <p className="text-sm text-gray-400 mt-3">Last updated: January 2026</p>
+        <p className="text-sm text-gray-600 mt-3">Last updated: January 2026</p>
       </section>
 
       {/* JSON-LD Breadcrumb Schema */}
-      <script type="application/ld+json">
-        {JSON.stringify({
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           "itemListElement": [
@@ -156,12 +157,13 @@ export default function TravelSafetyInJawai() {
               "item": "https://www.jawaiunfiltered.com/jawai-guide/travel-safety"
             }
           ]
-        })}
-      </script>
+        }) }}
+      />
 
       {/* JSON-LD FAQ Schema */}
-      <script type="application/ld+json">
-        {JSON.stringify({
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
           "mainEntity": [
@@ -214,8 +216,8 @@ export default function TravelSafetyInJawai() {
               }
             }
           ]
-        })}
-      </script>
-    </main>
+        }) }}
+      />
+    </article>
   );
 }
