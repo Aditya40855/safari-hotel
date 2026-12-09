@@ -211,14 +211,15 @@ export function CardSkeleton({ layout = "rail" }) {
 /* ---------------------------------------------------------------
    Stays: none listed on the site yet, but we still book them
 ---------------------------------------------------------------- */
-export function StaysComingSoon({ className = "" }) {
+export function StaysComingSoon({ className = "", headingLevel = "h3" }) {
+  const Heading = headingLevel;
   return (
     <div className={`w-full rounded-3xl bg-white p-6 text-center ring-1 ring-stone-200/70 sm:p-10 ${className}`}>
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-100 text-saffron-700">
         <BedDouble size={26} aria-hidden="true" />
       </span>
       <p className="mt-4 text-xs font-bold uppercase tracking-widest text-saffron-700">Coming soon</p>
-      <h3 className="mt-1 font-display text-2xl font-semibold text-stone-900">Stays are coming soon — you can book now</h3>
+      <Heading className="mt-1 font-display text-2xl font-semibold text-stone-900">Stays are coming soon — you can book now</Heading>
       <p className="mx-auto mt-2 max-w-md text-stone-600">
         We're adding Jawai's camps, heritage havelis and homestays here. Until then, tell us your dates and budget
         and we'll book the right stay for you.

@@ -61,16 +61,21 @@ async function liveRows(kind) {
     const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = await res.json();
-    return Array.isArray(rows) ? rows : [];
+    if (!Array.isArray(rows)) throw new Error("not a list");
+    return rows;
   } catch (e) {
+    // null (not []) so a failed fetch never bakes "no stays" into a page
     console.warn(`could not load ${kind} from the API (${e.message}); continuing without them`);
-    return [];
+    return null;
   }
 }
 const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels") };
 
 // Data baked into specific pages, so their cards (and photos) are in the HTML.
-const PAGE_DATA = { "/safaris": live.safaris.length ? { safaris: live.safaris } : null };
+const PAGE_DATA = {
+  "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
+  "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
+};
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
@@ -123,8 +128,8 @@ function priority(url) {
 
 const urls = [
   ...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)),
-  ...live.safaris.map((r) => `/safaris/${r.slug || r.id}`),
-  ...live.hotels.map((r) => `/hotels/${r.slug || r.id}`),
+  ...(live.safaris || []).map((r) => `/safaris/${r.slug || r.id}`),
+  ...(live.hotels || []).map((r) => `/hotels/${r.slug || r.id}`),
 ];
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
