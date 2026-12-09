@@ -150,7 +150,7 @@ function bookingCard(b, { showPhone = true, kicker = '' } = {}) {
         ['Check-in', esc(formatDate(b.start_date))],
         ['Check-out', esc(formatDate(b.end_date || b.start_date)), nights > 0 ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : ''],
         ['Guests', esc(guests)],
-        price ? ['Price', esc(price), 'per night'] : null,
+        price ? ['Total', esc(price), nights > 0 ? esc(`${money(Math.round(Number(b.amount) / nights))} × ${nights} ${nights === 1 ? 'night' : 'nights'}`) : ''] : null,
         showPhone && b.contact ? ['Phone', esc(b.contact)] : null,
       ]).filter(Boolean);
   return `
@@ -304,7 +304,7 @@ const generateBookingEmail = (b) => {
 };
 
 // Sent when the admin presses "Confirm" in the admin panel.
-const generateFinalConfirmationEmail = (b) => {
+const generateFinalConfirmationEmail = (b, { updated = false } = {}) => {
   const isSafari = b.booking_type === 'safari';
   const first = esc(String(b.name || 'there').split(' ')[0]);
   const longDay = (v) => formatDate(v, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -339,8 +339,8 @@ const generateFinalConfirmationEmail = (b) => {
 
   return layout({
     preheader: `Confirmed for ${formatDate(b.start_date, { weekday: 'short', day: 'numeric', month: 'short' })}${isSafari && b.pickup_time ? `, pickup at ${b.pickup_time}` : ''}. See you in Jawai!`,
-    chipHtml: chip('&#10003;&nbsp; Booking confirmed', C.green, C.greenSoft),
-    title: isSafari ? 'Your safari is confirmed' : 'Your stay is confirmed',
+    chipHtml: chip(updated ? '&#9201;&nbsp; Pickup time updated' : '&#10003;&nbsp; Booking confirmed', C.green, C.greenSoft),
+    title: updated ? 'Your pickup time is set' : isSafari ? 'Your safari is confirmed' : 'Your stay is confirmed',
     body: `
       ${p(`Hi ${first},`, 'font-weight:700;')}
       ${p(isSafari
@@ -354,6 +354,72 @@ const generateFinalConfirmationEmail = (b) => {
       ${gap(24)}
       ${sectionTitle(isSafari ? 'Before your safari' : 'Before you arrive')}
       ${list(tips, true)}
+      ${gap(22)}
+      ${help}`,
+  });
+};
+
+// Sent when the admin rejects a request (was pending) or cancels a confirmed booking.
+const generateCancellationEmail = (b, { rejected = false, reason = '' } = {}) => {
+  const isSafari = b.booking_type === 'safari';
+  const first = esc(String(b.name || 'there').split(' ')[0]);
+  const kind = isSafari ? 'safari' : 'stay';
+  const on = isSafari ? `on ${formatDate(b.start_date, { weekday: 'long', day: 'numeric', month: 'long' })}` : `from ${formatDate(b.start_date)}`;
+  const reasonBox = reason ? `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.soft};border-left:3px solid ${C.gold};border-radius:8px;">
+      <tr><td style="padding:12px 14px;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};">${esc(reason)}</td></tr>
+    </table>${gap(18)}` : '';
+  return layout({
+    preheader: rejected
+      ? `We couldn't confirm your ${kind} request ${on}. Reply and we'll help you pick another time.`
+      : `Your ${kind} ${on} has been cancelled.`,
+    chipHtml: chip(rejected ? 'Not available' : 'Booking cancelled', '#9f1239', '#fdecee'),
+    title: rejected ? `We couldn't confirm this ${kind}` : `Your ${kind} has been cancelled`,
+    body: `
+      ${p(`Hi ${first},`, 'font-weight:700;')}
+      ${p(rejected
+        ? `We're sorry &mdash; we couldn't confirm your ${kind} request <strong>${esc(on)}</strong>.`
+        : `Your ${kind} booking <strong>${esc(on)}</strong> has been cancelled.`)}
+      ${reasonBox}
+      ${bookingCard(b, { showPhone: false })}
+      ${gap(20)}
+      ${p(rejected
+        ? `Other dates or a different ${isSafari ? 'slot' : 'stay'} often work. Message us and we'll find you the best option.`
+        : 'If this is unexpected, or you would like to book another date, just reply or message us.')}
+      ${help}`,
+  });
+};
+
+// Sent the day before a confirmed safari.
+const generateReminderEmail = (b) => {
+  const first = esc(String(b.name || 'there').split(' ')[0]);
+  const longDay = formatDate(b.start_date, { weekday: 'long', day: 'numeric', month: 'long' });
+  const highlight = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.accentSoft};border-radius:14px;">
+      <tr><td align="center" style="padding:18px 14px;">
+        <div style="font-family:${SANS};font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:${C.accent};">${b.pickup_time ? 'Tomorrow · pickup at' : 'Tomorrow'}</div>
+        <div style="font-family:${SERIF};font-size:28px;line-height:34px;font-weight:700;color:${C.ink};margin-top:4px;">${esc(b.pickup_time || slotTitle(b.time_slot) || longDay)}</div>
+        <div style="font-family:${SANS};font-size:14px;line-height:20px;color:${C.muted};margin-top:2px;">${esc(`${longDay}${b.pickup_time && b.time_slot ? ` · ${slotTitle(b.time_slot)}` : ''}`)}</div>
+      </td></tr>
+    </table>`;
+  return layout({
+    preheader: `Your Jawai safari is tomorrow${b.pickup_time ? ` — pickup at ${b.pickup_time}` : ''}.`,
+    chipHtml: chip('&#128006;&nbsp; Safari tomorrow', C.accent, C.accentSoft),
+    title: 'See you tomorrow in leopard country',
+    body: `
+      ${p(`Hi ${first},`, 'font-weight:700;')}
+      ${p(`Just a friendly reminder &mdash; your leopard safari is <strong>tomorrow</strong>. Here is everything you need.`)}
+      ${highlight}
+      ${gap(22)}
+      ${bookingCard(b, { showPhone: false })}
+      ${gap(24)}
+      ${sectionTitle('Quick checklist')}
+      ${list([
+        b.pickup_time ? `Be ready 10 minutes before <strong>${esc(b.pickup_time)}</strong>.` : "We'll share your exact pickup time and point on call or WhatsApp.",
+        'Earthy-coloured clothes, binoculars and a camera with zoom.',
+        b.time_slot === 'Morning' ? 'A warm layer &mdash; early mornings in the open jeep are chilly.' : 'A light jacket for after sunset.',
+        'Photo ID and some water.',
+      ], true)}
       ${gap(22)}
       ${help}`,
   });
@@ -414,5 +480,7 @@ module.exports = {
   generateWelcomeEmail,
   generateFinalConfirmationEmail,
   generateAdminBookingAlert,
+  generateCancellationEmail,
+  generateReminderEmail,
   ADMIN_EMAIL,
 };

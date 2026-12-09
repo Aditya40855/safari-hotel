@@ -82,6 +82,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   user_type    VARCHAR(20),                     -- 'member' | 'guest'
   time_slot    TEXT,
   amount       INT,                             -- computed server-side
+  pickup_time  VARCHAR(40) NULL,                -- e.g. '6:15 AM', set when confirming
+  cancel_reason VARCHAR(300) NULL,              -- shown to the guest when rejected/cancelled
+  reminder_sent_at DATETIME NULL,               -- day-before reminder sent
   created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_bookings_user (user_id),
   KEY idx_bookings_item (booking_type, item_id)
