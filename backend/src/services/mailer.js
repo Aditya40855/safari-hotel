@@ -4,9 +4,15 @@ const { Resend } = require('resend');
 // log a warning instead of crashing, so bookings still save.
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
-const FROM = 'Jawai Unfiltered <info@jawaiunfiltered.com>';
-const REPLY_TO = 'info@jawaiunfiltered.com';
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'info@jawaiunfiltered.com';
+// Sender, reply-to and admin inbox all come from EMAIL_USER in backend.env.
+const SENDER = (process.env.EMAIL_USER || 'info@jawaiunfiltered.com').trim();
+const FROM = `Jawai Unfiltered <${SENDER}>`;
+const REPLY_TO = SENDER;
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || SENDER).trim();
+// Optional: a hidden copy (BCC) of every email goes here, e.g. the owner's Gmail.
+// Comma-separated for more than one address.
+const COPY_TO = String(process.env.EMAIL_COPY_TO || '')
+  .split(',').map((e) => e.trim()).filter(Boolean);
 const SITE = 'https://www.jawaiunfiltered.com';
 const PHONE_DISPLAY = '+91 77425 40855';
 const WHATSAPP = 'https://wa.me/917742540855';
@@ -185,6 +191,7 @@ async function sendNotification(to, subject, html) {
       from: FROM,
       to: [to],
       replyTo: REPLY_TO,
+      ...(COPY_TO.length ? { bcc: COPY_TO.filter((e) => e.toLowerCase() !== String(to).toLowerCase()) } : {}),
       subject,
       html,
     });
