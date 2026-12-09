@@ -11,19 +11,19 @@ export default function BestTimeToVisitJawai() {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://jawaiunfiltered.com"
+        "item": "https://www.jawaiunfiltered.com"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Jawai Travel Guide",
-        "item": "https://jawaiunfiltered.com/jawai-guide"
+        "item": "https://www.jawaiunfiltered.com/jawai-guide"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": "Best Time to Visit Jawai",
-        "item": "https://jawaiunfiltered.com/jawai-guide/best-time-to-visit"
+        "item": "https://www.jawaiunfiltered.com/jawai-guide/best-time-to-visit"
       }
     ]
   };
@@ -111,7 +111,7 @@ export default function BestTimeToVisitJawai() {
         />
         <link
           rel="canonical"
-          href="https://jawaiunfiltered.com/jawai-guide/best-time-to-visit"
+          href="https://www.jawaiunfiltered.com/jawai-guide/best-time-to-visit"
         />
         <script type="application/ld+json">
           {JSON.stringify(breadcrumbSchema)}

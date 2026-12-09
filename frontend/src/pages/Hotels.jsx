@@ -124,18 +124,20 @@ export default function Hotels() {
         </ul>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl px-4 md:px-6 pt-8">
+      <div className="mx-auto max-w-7xl px-4 md:px-6 pt-5 sm:pt-8">
         <ListingExplorer type="hotel" items={hotels} loading={loading} error={error} onRetry={load} budgets={BUDGETS} />
       </div>
 
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <SectionHeading eyebrow="Find your style" title="Three ways to stay in Jawai" />
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-3 md:gap-4">
           {STYLES.map(({ icon: Icon, t, d }) => (
-            <div key={t} className="group rounded-3xl bg-white p-6 ring-1 ring-stone-200/70 hover:shadow-xl hover:ring-saffron-400/60 transition-all">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sand-100 text-saffron-700 group-hover:bg-saffron-600 group-hover:text-white transition-colors"><Icon size={22} /></span>
-              <h3 className="mt-5 font-display text-xl font-semibold">{t}</h3>
-              <p className="mt-1.5 text-sm text-stone-500">{d}</p>
+            <div key={t} className="group flex items-start gap-4 rounded-2xl bg-white p-4 ring-1 ring-stone-200/70 hover:shadow-xl hover:ring-saffron-400/60 transition-all md:block md:rounded-3xl md:p-6">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-sand-100 text-saffron-700 group-hover:bg-saffron-600 group-hover:text-white transition-colors md:h-12 md:w-12"><Icon size={22} aria-hidden="true" /></span>
+              <div>
+                <h3 className="font-display text-lg font-semibold md:mt-5 md:text-xl">{t}</h3>
+                <p className="mt-1 text-sm text-stone-500 md:mt-1.5">{d}</p>
+              </div>
             </div>
           ))}
         </div>

@@ -58,6 +58,7 @@ const AdminBookings = lazy(() => import("./pages/admin/AdminBooking"));
 const AdminAddHotel = lazy(() => import("./pages/admin/AdminAddHotel"));
 const AdminAddSafari = lazy(() => import("./pages/admin/AdminAddSafari"));
 const AdminInventory = lazy(() => import("./pages/admin/AdminInventory"));
+const GuideLayout = lazy(() => import("./components/RelatedGuides"));
 const AdminBookingRequests = lazy(() => import("./pages/admin/AdminBookingRequests") )
 
 export default function App() {
@@ -76,7 +77,9 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/faq" element={<FAQPage />} />
             <Route path="/jawai-guide" element={<JawaiGuideIndex />} />
-            <Route
+            {/* Guide articles: the article plus "Keep reading" links (GuideLayout) */}
+<Route element={<GuideLayout />}>
+<Route
   path="/jawai-guide/leopard-safari-guide"
   element={<LeopardSafariGuide />}
 />
@@ -164,6 +167,7 @@ export default function App() {
   path="/jawai-guide/travel-awareness/leopard-vs-tiger-safari-safety"
   element={<IsLeopardSafariSaferThanTigerSafari />}
 />
+</Route>
 
             
             {/* Lazy-loaded routes */}

@@ -86,25 +86,25 @@ const BREADCRUMB_SCHEMA = {
       "@type": "ListItem",
       "position": 1,
       "name": "Home",
-      "item": "https://jawaiunfiltered.com/",
+      "item": "https://www.jawaiunfiltered.com/",
     },
     {
       "@type": "ListItem",
       "position": 2,
       "name": "Jawai Guide",
-      "item": "https://jawaiunfiltered.com/jawai-guide",
+      "item": "https://www.jawaiunfiltered.com/jawai-guide",
     },
     {
       "@type": "ListItem",
       "position": 3,
       "name": "Travel Awareness",
-      "item": "https://jawaiunfiltered.com/jawai-guide/travel-awareness",
+      "item": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness",
     },
     {
       "@type": "ListItem",
       "position": 4,
       "name": "Genuine Booking",
-      "item": "https://jawaiunfiltered.com/jawai-guide/travel-awareness/book-genuine-jawai-safari",
+      "item": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/book-genuine-jawai-safari",
     },
   ],
 };
@@ -120,7 +120,7 @@ const HowToBookGenuineJawaiSafari = () => {
         />
         <link
           rel="canonical"
-          href="https://jawaiunfiltered.com/jawai-guide/travel-awareness/book-genuine-jawai-safari"
+          href="https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/book-genuine-jawai-safari"
         />
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
         <script type="application/ld+json">{JSON.stringify(BREADCRUMB_SCHEMA)}</script>

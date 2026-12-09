@@ -79,3 +79,47 @@ for (const url of ROUTES) {
   ok++;
 }
 console.log(`prerendered ${ok} pages`);
+
+// ---------------------------------------------------------------------------
+// sitemap.xml: every pre-rendered page plus each live safari / stay, built
+// fresh on every deploy so it never goes stale. Pages whose canonical points
+// elsewhere (duplicates) are left out, because Google ignores them anyway.
+// ---------------------------------------------------------------------------
+const SITE = "https://www.jawaiunfiltered.com";
+const API = process.env.SITEMAP_API || "https://api.jawaiunfiltered.com/api";
+const NOT_IN_SITEMAP = new Set(["/jawai-guide/jawai-booking-guide"]); // canonical -> /jawai-guide
+const today = new Date().toISOString().slice(0, 10);
+
+function priority(url) {
+  if (url === "/") return "1.0";
+  if (["/safaris", "/hotels", "/price-calculator", "/jawai-guide"].includes(url)) return "0.9";
+  if (url.startsWith("/safaris/") || url.startsWith("/hotels/") || url.startsWith("/jawai-guide/")) return "0.8";
+  if (url === "/legal") return "0.3";
+  return "0.7";
+}
+
+async function liveListings(kind) {
+  try {
+    const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return (Array.isArray(rows) ? rows : []).map((r) => `/${kind}/${r.slug || r.id}`);
+  } catch (e) {
+    console.warn(`sitemap: could not load ${kind} (${e.message}); listed pages only`);
+    return [];
+  }
+}
+
+const urls = [
+  ...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)),
+  ...(await liveListings("safaris")),
+  ...(await liveListings("hotels")),
+];
+const xml =
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  urls
+    .map((u) => `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority(u)}</priority>\n  </url>`)
+    .join("\n") +
+  `\n</urlset>\n`;
+fs.writeFileSync(path.join(dist, "sitemap.xml"), xml);
+console.log(`sitemap.xml: ${urls.length} URLs`);

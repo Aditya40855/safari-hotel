@@ -171,7 +171,7 @@ export default function Safaris() {
         </ul>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl px-4 md:px-6 pt-8">
+      <div className="mx-auto max-w-7xl px-4 md:px-6 pt-5 sm:pt-8">
         <ListingExplorer type="safari" items={safaris} loading={loading} error={error} onRetry={load} />
       </div>
 

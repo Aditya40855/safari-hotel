@@ -55,7 +55,7 @@ export default function HotelDetail() {
       "addressRegion": "Rajasthan",
       "addressCountry": "IN"
     },
-    "url": `https://jawaiunfiltered.com/hotels/${hotel.slug}`,
+    "url": `https://www.jawaiunfiltered.com/hotels/${hotel.slug}`,
     "amenityFeature": [
       {
         "@type": "LocationFeatureSpecification",
@@ -84,7 +84,7 @@ export default function HotelDetail() {
 <SEO 
   title={`${hotel.name} - Leopard Safari Stay & Luxury Heritage Hotel in Jawai Bandh, Rajasthan`}
   description={`Book your stay at ${hotel.name}, a luxury hotel and heritage stay in Jawai Bandh, Rajasthan. Experience the best leopard safari stay with comfort and elegance.`}
-  url={`https://jawaiunfiltered.com/hotels/${hotel.slug}`} // Use the dynamic hotel slug
+  url={`https://www.jawaiunfiltered.com/hotels/${hotel.slug}`} // Use the dynamic hotel slug
   image={mainImg}
   schema={hotelSchema}
 />

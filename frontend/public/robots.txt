@@ -1,36 +1,18 @@
 User-agent: *
 Allow: /
 
-# Public pages
-Allow: /hotels/
-Allow: /safaris/
-Allow: /celebrate
-Allow: /legal
-
-# Security: block private areas
-Disallow: /admin/
+# Private areas (need a login, nothing to index)
+Disallow: /admin
 Disallow: /login
 Disallow: /signup
 Disallow: /bookings
-Disallow: /account
 
-# Technical routes
-Disallow: /api/
-Disallow: /static/
-Disallow: /node_modules/
-
-# Prevent duplicate URLs (query params)
+# Same page with filter or sort parameters: index the plain URL only
 Disallow: /*?sort=
 Disallow: /*?filter=
 Disallow: /*?search=
-Disallow: /*?_limit=
 
-# Allow AI discovery
-User-agent: GPTBot
-Allow: /celebrate
-Allow: /safaris
-Allow: /FAQ/
+# Short summary of the site for AI assistants
+# https://www.jawaiunfiltered.com/llms.txt
 
-
-# Sitemap
 Sitemap: https://www.jawaiunfiltered.com/sitemap.xml

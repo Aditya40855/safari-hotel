@@ -190,7 +190,7 @@ export default function JawaiSafariCostForFamilies() {
         />
         <link
           rel="canonical"
-          href="https://javainfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
+          href="https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
         />
         {/* Breadcrumb Schema */}
         <script type="application/ld+json">
@@ -202,20 +202,20 @@ export default function JawaiSafariCostForFamilies() {
                 "@type": "ListItem",
                 position: 1,
                 name: "Home",
-                item: "https://javainfiltered.com/"
+                item: "https://www.jawaiunfiltered.com/"
               },
               {
                 "@type": "ListItem",
                 position: 2,
                 name: "Jawai Guide",
-                item: "https://javainfiltered.com/jawai-guide"
+                item: "https://www.jawaiunfiltered.com/jawai-guide"
               },
               {
                 "@type": "ListItem",
                 position: 3,
                 name: "Jawai Safari Cost for Families",
                 item:
-                  "https://javainfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
+                  "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
               }
             ]
           })}
@@ -241,12 +241,12 @@ export default function JawaiSafariCostForFamilies() {
               "name": "Jawai Unfiltered",
               "logo": {
                 "@type": "ImageObject",
-                "url": "https://javainfiltered.com/android-chrome-512x512.png"
+                "url": "https://www.jawaiunfiltered.com/android-chrome-512x512.png"
               }
             },
             "mainEntityOfPage": {
               "@type": "WebPage",
-              "@id": "https://javainfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
+              "@id": "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
             },
             "dateModified": "2026-02-01"
           })}
