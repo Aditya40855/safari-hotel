@@ -101,8 +101,8 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
         <>
           {/* Phones: one row you swipe through. Tablet and up: a grid. */}
           <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-            {results.map((x) => (
-              <ListingCard key={x.id} item={x} type={type} />
+            {results.map((x, i) => (
+              <ListingCard key={x.id} item={x} type={type} priority={i === 0} />
             ))}
           </div>
           {results.length > 1 && (

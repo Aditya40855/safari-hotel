@@ -145,7 +145,7 @@ export function parseImages(images) {
   return [];
 }
 
-export function ListingCard({ item, type, layout = "rail" }) {
+export function ListingCard({ item, type, layout = "rail", priority = false, eager = priority }) {
   const images = parseImages(item.images);
   const meta =
     type === "safari"
@@ -166,7 +166,8 @@ export function ListingCard({ item, type, layout = "rail" }) {
           alt={`${item.name || item.title} — ${type === "safari" ? "safari" : "stay"} in Jawai, Rajasthan`}
           fallback={PLACEHOLDER}
           className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-110"
-          loading="lazy"
+          priority={priority}
+          eager={eager}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/0" />
         <span className="absolute left-3 top-3 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-800">

@@ -53,11 +53,35 @@ const inlineCss = cssLink
   ? `<style>${fs.readFileSync(path.join(dist, cssLink[1]), "utf8").replace(/font-display:swap/g, "font-display:optional")}</style>`
   : null;
 
+// Live safaris / stays from the API: used for the sitemap, and baked into
+// /safaris so its cards and photos are in the HTML before any JS runs.
+const API = process.env.SITEMAP_API || "https://api.jawaiunfiltered.com/api";
+async function liveRows(kind) {
+  try {
+    const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch (e) {
+    console.warn(`could not load ${kind} from the API (${e.message}); continuing without them`);
+    return [];
+  }
+}
+const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels") };
+
+// Data baked into specific pages, so their cards (and photos) are in the HTML.
+const PAGE_DATA = { "/safaris": live.safaris.length ? { safaris: live.safaris } : null };
+
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
 for (const url of ROUTES) {
+  globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
   const { html, helmet } = await render(url);
+  globalThis.__JU_DATA__ = undefined;
+  const dataScript = PAGE_DATA[url]
+    ? `<script>window.__JU_DATA__=${JSON.stringify(PAGE_DATA[url]).replace(/</g, "\\u003c")}</script>`
+    : "";
   const head = helmet
     ? [helmet.title, helmet.meta, helmet.link, helmet.script].map((h) => h.toString()).join("\n    ")
     : "";
@@ -72,7 +96,7 @@ for (const url of ROUTES) {
       `setTimeout(go,1500)})()</script>`
   );
   if (helmet?.title?.toString().includes("<title")) page = page.replace(/<title>[\s\S]*?<\/title>/, "");
-  page = page.replace("</head>", `    ${head}\n  </head>`);
+  page = page.replace("</head>", `    ${head}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
   const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, page);
@@ -86,7 +110,6 @@ console.log(`prerendered ${ok} pages`);
 // elsewhere (duplicates) are left out, because Google ignores them anyway.
 // ---------------------------------------------------------------------------
 const SITE = "https://www.jawaiunfiltered.com";
-const API = process.env.SITEMAP_API || "https://api.jawaiunfiltered.com/api";
 const NOT_IN_SITEMAP = new Set(["/jawai-guide/jawai-booking-guide"]); // canonical -> /jawai-guide
 const today = new Date().toISOString().slice(0, 10);
 
@@ -98,22 +121,10 @@ function priority(url) {
   return "0.7";
 }
 
-async function liveListings(kind) {
-  try {
-    const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
-    return (Array.isArray(rows) ? rows : []).map((r) => `/${kind}/${r.slug || r.id}`);
-  } catch (e) {
-    console.warn(`sitemap: could not load ${kind} (${e.message}); listed pages only`);
-    return [];
-  }
-}
-
 const urls = [
   ...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)),
-  ...(await liveListings("safaris")),
-  ...(await liveListings("hotels")),
+  ...live.safaris.map((r) => `/safaris/${r.slug || r.id}`),
+  ...live.hotels.map((r) => `/hotels/${r.slug || r.id}`),
 ];
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
