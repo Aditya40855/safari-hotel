@@ -17,7 +17,9 @@ const {
   sendNotification, 
   generateBookingEmail, 
   generateWelcomeEmail,
-  generateFinalConfirmationEmail
+  generateFinalConfirmationEmail,
+  generateAdminBookingAlert,
+  ADMIN_EMAIL
 } = require('./services/mailer');
 
 const db = require("./db"); 
@@ -751,6 +753,23 @@ app.get("/api/bookings", authenticateToken, async (req, res) => {
   } catch (err) { res.status(500).json({ error: "db error" }); }
 });
 
+// Emails go out after the response is sent, so a slow or failing mail
+// service never delays or breaks a booking.
+function sendBookingEmailsInBackground(fn) {
+  setImmediate(() => { fn().catch((e) => console.error("❌ Booking email error:", e.message)); });
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Accepts "98765 43210", "+91 98765-43210", "09876543210" -> "9876543210".
+function normalizeIndianMobile(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+}
+
 app.post("/api/bookings", async (req, res) => {
   try {
     let userId = null, userEmail = null, userName = null;
@@ -767,42 +786,32 @@ app.post("/api/bookings", async (req, res) => {
             }
         } catch (e) {}
     }
-    // Remove amount from destructuring; do not accept from frontend
+    // Amount is never taken from the frontend; it is calculated below.
     const { booking_type, item_id, start_date, end_date, guests, contact, name, email, time_slot } = req.body;
-    const finalEmail = email || userEmail;
-    const finalName = name || userName;
+    const finalEmail = String(email || userEmail || "").trim();
+    const finalName = String(name || userName || "").trim().slice(0, 120);
     if (!booking_type || !item_id || !start_date || !finalEmail) return res.status(400).json({ error: "Missing required fields" });
+    if (booking_type !== "hotel" && booking_type !== "safari") return res.status(400).json({ error: "Invalid booking type" });
+    if (!EMAIL_RE.test(finalEmail) || finalEmail.length > 254) return res.status(400).json({ error: "Please enter a valid email address" });
+    if (!finalName) return res.status(400).json({ error: "Please enter your full name" });
+    const phone = normalizeIndianMobile(contact);
+    if (!phone) return res.status(400).json({ error: "Please enter a valid 10-digit mobile number" });
+    if (!DATE_RE.test(String(start_date)) || (end_date && !DATE_RE.test(String(end_date)))) {
+      return res.status(400).json({ error: "Please choose valid dates" });
+    }
+    if (end_date && String(end_date) < String(start_date)) return res.status(400).json({ error: "Check-out must be after check-in" });
+    const guestCount = Number(guests || 1);
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 50) return res.status(400).json({ error: "Please enter a valid number of guests" });
+    const slot = booking_type === "safari" ? (["Morning", "Evening"].includes(time_slot) ? time_slot : null) : null;
 
     // 🔐 Calculate final payable amount on server
-    let finalAmount = null;
-
-    if (booking_type === "hotel") {
-      const r = await db.query(
-        "SELECT price, discount_percent FROM hotels WHERE id = ?",
-        [item_id]
-      );
-      if (!r.rows.length) {
-        return res.status(400).json({ error: "Invalid hotel selected" });
-      }
-      const { price, discount_percent = 0 } = r.rows[0];
-      finalAmount = Math.round(
-        price - (price * discount_percent) / 100
-      );
+    const table = booking_type === "hotel" ? "hotels" : "safaris";
+    const item = await db.query(`SELECT name, price, discount_percent FROM ${table} WHERE id = ?`, [item_id]);
+    if (!item.rows.length) {
+      return res.status(400).json({ error: `Invalid ${booking_type} selected` });
     }
-
-    if (booking_type === "safari") {
-      const r = await db.query(
-        "SELECT price, discount_percent FROM safaris WHERE id = ?",
-        [item_id]
-      );
-      if (!r.rows.length) {
-        return res.status(400).json({ error: "Invalid safari selected" });
-      }
-      const { price, discount_percent = 0 } = r.rows[0];
-      finalAmount = Math.round(
-        price - (price * discount_percent) / 100
-      );
-    }
+    const { name: itemName, price, discount_percent = 0 } = item.rows[0];
+    const finalAmount = Math.round(price - (price * (discount_percent || 0)) / 100);
 
     const userType = userId ? 'member' : 'guest';
     const q = `
@@ -814,45 +823,59 @@ app.post("/api/bookings", async (req, res) => {
       booking_type,
       item_id,
       start_date,
-      end_date,
-      guests || 1,
-      contact,
+      end_date || null,
+      guestCount,
+      phone,
       finalName,
       finalEmail,
       userId,
-      time_slot || null,
+      slot,
       finalAmount,
       userType
     ];
     const r = await db.query(q, values);
     const bookingId = r.rows.insertId;
 
-    if (finalEmail) {
-        try {
-            const subject = `Booking Request Received: ${booking_type.toUpperCase()}`;
-            const emailHtml = generateBookingEmail(finalName, booking_type, start_date, contact, guests || 1);
-            await sendNotification(finalEmail, subject, emailHtml);
-            const adminAlert = `<h3>New Booking</h3><p><b>Name:</b> ${finalName}</p><p><b>Type:</b> ${booking_type}</p>`;
-            await sendNotification("info@jawaiunfiltered.com", "ADMIN ALERT: NEW BOOKING", adminAlert);
-        } catch (mailError) {}
-    }
-    res.status(201).json({ id: bookingId, ...req.body });
-  } catch (err) { res.status(500).json({ error: err.message }); }
+    const booking = {
+      id: bookingId, booking_type, item_name: itemName, start_date, end_date: end_date || null,
+      time_slot: slot, guests: guestCount, contact: phone, name: finalName, email: finalEmail,
+      amount: finalAmount, user_type: userType,
+    };
+    sendBookingEmailsInBackground(async () => {
+      const kind = booking_type === "safari" ? "Safari" : "Stay";
+      await sendNotification(finalEmail, `Booking request received – ${itemName || kind} (#${bookingId})`, generateBookingEmail(booking));
+      await sendNotification(ADMIN_EMAIL, `New ${kind.toLowerCase()} booking #${bookingId} – ${finalName}`, generateAdminBookingAlert(booking));
+    });
+
+    res.status(201).json({ id: bookingId, ...req.body, contact: phone, email: finalEmail, status: "pending", amount: finalAmount });
+  } catch (err) { console.error("❌ Booking create error:", err.message); res.status(500).json({ error: "Could not save your booking. Please try again." }); }
 });
+
+const BOOKING_STATUSES = ["pending", "confirmed", "cancelled"];
 
 app.patch("/api/bookings/:id/status", requireAdmin, async (req, res) => {
   try {
-    const { status } = req.body; 
-    const r = await db.query("UPDATE bookings SET status = ? WHERE id = ?", [status, req.params.id]);
-    const check = await db.query("SELECT * FROM bookings WHERE id = ?", [req.params.id]);
-    if (!check.rows.length) return res.status(404).json({ error: "Booking not found" });
-    const booking = check.rows[0];
-    if (status === 'confirmed' && booking.email) {
-      try {
-        const formattedDate = new Date(booking.start_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-        const emailHtml = generateFinalConfirmationEmail(booking.name, booking.booking_type, formattedDate, booking.guests, booking.price || 'Amount Pending');
-        await sendNotification(booking.email, `CONFIRMED: Your ${booking.booking_type.toUpperCase()}`, emailHtml);
-      } catch (mailError) {}
+    const { status } = req.body;
+    if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
+    // Optional exact pickup time the admin types when confirming, e.g. "6:00 AM". Email only.
+    const pickupTime = String(req.body.pickup_time || "").trim().slice(0, 40);
+
+    const before = await db.query("SELECT * FROM bookings WHERE id = ?", [req.params.id]);
+    if (!before.rows.length) return res.status(404).json({ error: "Booking not found" });
+    const wasStatus = before.rows[0].status;
+
+    await db.query("UPDATE bookings SET status = ? WHERE id = ?", [status, req.params.id]);
+    const booking = { ...before.rows[0], status };
+
+    // Email only when it actually becomes confirmed, so a double click never sends twice.
+    if (status === 'confirmed' && wasStatus !== 'confirmed' && booking.email) {
+      sendBookingEmailsInBackground(async () => {
+        const table = booking.booking_type === "hotel" ? "hotels" : "safaris";
+        const item = await db.query(`SELECT name FROM ${table} WHERE id = ?`, [booking.item_id]);
+        const details = { ...booking, item_name: item.rows[0]?.name, pickup_time: pickupTime };
+        const kind = booking.booking_type === "safari" ? "safari" : "stay";
+        await sendNotification(booking.email, `Confirmed: your ${kind} on ${booking.start_date ? new Date(booking.start_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''} (#${booking.id})`, generateFinalConfirmationEmail(details));
+      });
     }
     res.json(booking);
   } catch (err) { res.status(500).json({ error: "Internal Server Error" }); }

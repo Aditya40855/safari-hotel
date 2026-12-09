@@ -354,10 +354,10 @@ export async function adminCreateSafari(payload) {
   }));
 }
 
-export async function updateBookingStatus(id, status) {
+export async function updateBookingStatus(id, status, pickupTime = "") {
   return fetchJson(`/bookings/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(pickupTime ? { status, pickup_time: pickupTime } : { status }),
   });
 }
 
