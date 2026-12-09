@@ -32,7 +32,8 @@ app.use(cors({
   ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], 
   allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
+  credentials: true,
+  maxAge: 86400 // browsers remember the CORS check for a day instead of repeating it
 }));
 app.use(compression()); 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -78,7 +79,26 @@ const storage = multer.diskStorage({
     cb(null, file.fieldname + '-' + Date.now() + '-' + Math.round(Math.random() * 1E9) + ext);
   }
 });
-const upload = multer({ storage: storage });
+// Photos only, up to 20 MB (phone photos are often 5-12 MB before we shrink them).
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, cb) => {
+    if (/^image\//.test(file.mimetype)) return cb(null, true);
+    const err = new Error("Only image files can be uploaded");
+    err.status = 400;
+    cb(err);
+  },
+});
+// Turn upload errors (too big, not an image) into a clear 400 instead of a 500.
+function uploadPhoto(req, res, next) {
+  upload.single("photo")(req, res, (err) => {
+    if (!err) return next();
+    const tooBig = err.code === "LIMIT_FILE_SIZE";
+    res.status(tooBig || err.status === 400 || err instanceof multer.MulterError ? 400 : 500)
+      .json({ error: tooBig ? "Photo is too large (max 20 MB)" : err.message || "Upload failed" });
+  });
+}
 
 function slugify(text = "") {
   return text.toString().toLowerCase().trim()
@@ -238,17 +258,21 @@ function requireAdmin(req, res, next) {
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 // Logged-in users only (admins add listings, members attach review photos).
-app.post("/api/upload", authenticateToken, upload.single("photo"), async (req, res) => {
+// Every uploaded photo is shrunk and converted to WebP before it is stored:
+// at most 900 px wide (the site never shows photos larger than ~600 px), quality
+// 70, turned upright using the phone's rotation info. A 5 MB phone photo
+// becomes roughly 40-120 KB, so pages load fast without anyone resizing by hand.
+app.post("/api/upload", authenticateToken, uploadPhoto, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+  const originalPath = req.file.path;
   try {
-    const originalPath = req.file.path;
     const webpFilename = `opt-${Date.now()}-${Math.round(Math.random() * 1E9)}.webp`;
     const outputPath = path.join(UPLOAD_DIR, webpFilename);
-    await sharp(originalPath)
-      .resize(1200, null, { withoutEnlargement: true }) 
-      .webp({ quality: 80 }) 
+    await sharp(originalPath, { failOn: "none" })
+      .rotate()
+      .resize({ width: 900, withoutEnlargement: true })
+      .webp({ quality: 70, effort: 5, smartSubsample: true })
       .toFile(outputPath);
-    if (fs.existsSync(originalPath)) fs.unlinkSync(originalPath);
     // Relative path: the frontend prefixes ASSET_BASE (localhost:4000 in dev,
     // https://assets.jawaiunfiltered.com in production).
     res.json({
@@ -256,7 +280,10 @@ app.post("/api/upload", authenticateToken, upload.single("photo"), async (req, r
     });
   } catch (err) {
     console.error("❌ Image optimization failed:", err);
-    res.status(500).json({ error: "Failed to process image" });
+    res.status(400).json({ error: "Could not read that image. Please try a JPG, PNG or WebP photo." });
+  } finally {
+    // the original upload is never kept, whether or not conversion worked
+    fs.promises.unlink(originalPath).catch(() => {});
   }
 });
 
@@ -303,7 +330,10 @@ app.post("/api/auth/login", async (req, res) => {
 // --- DATA ---
 app.get("/api/cities", async (req, res) => {
   try {
+    const cached = myCache.get("cities_all");
+    if (cached) return res.json(cached);
     const r = await db.query("SELECT name, slug FROM cities ORDER BY name");
+    myCache.set("cities_all", r.rows, 600); // cities almost never change
     res.json(r.rows);
   } catch (err) {
     res.status(500).json({ error: "Failed to load cities" });
@@ -349,12 +379,18 @@ app.get("/api/hotels/:identifier", async (req, res) => {
     : "SELECT id, name, slug, city_slug, description, price, discount_percent, rating, images, created_at FROM hotels WHERE id = ?";
 
   try {
+    // "hotels_" prefix: cleared together with the hotel lists on any change
+    const cacheKey = `hotels_one_${identifier}`;
+    const cached = myCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const r = await db.query(q, [identifier]);
     if (!r.rows.length) {
       return res.status(404).json({ error: "Hotel not found" });
     }
 
     const hotel = normalizeImages(r.rows[0]);
+    myCache.set(cacheKey, hotel);
     res.json(hotel);
   } catch (err) {
     console.error(err);
@@ -400,12 +436,18 @@ app.get("/api/safaris/:identifier", async (req, res) => {
     : "SELECT id, name, slug, city_slug, duration, description, price, discount_percent, images, created_at FROM safaris WHERE id = ?";
 
   try {
+    // "safaris_" prefix: cleared together with the safari lists on any change
+    const cacheKey = `safaris_one_${identifier}`;
+    const cached = myCache.get(cacheKey);
+    if (cached) return res.json(cached);
+
     const r = await db.query(q, [identifier]);
     if (!r.rows.length) {
       return res.status(404).json({ error: "Safari not found" });
     }
 
     const safari = normalizeImages(r.rows[0]);
+    myCache.set(cacheKey, safari);
     res.json(safari);
   } catch (err) {
     console.error(err);
@@ -830,6 +872,9 @@ app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
 app.get("/api/reviews", async (req, res) => {
   try {
     const { type, itemId } = req.query;
+    const cacheKey = `reviews_${type}_${itemId}`;
+    const cached = myCache.get(cacheKey);
+    if (cached) return res.json(cached);
 
     const q = `
       SELECT r.*, u.name as user_name
@@ -843,6 +888,7 @@ app.get("/api/reviews", async (req, res) => {
 
     const rows = r.rows.map(normalizeImages);
 
+    myCache.set(cacheKey, rows);
     res.json(rows);
   } catch (err) {
     console.error("❌ Fetch reviews failed:", err);
@@ -872,6 +918,8 @@ app.post("/api/reviews", authenticateToken, async (req, res) => {
       comment,
       imgs
     ]);
+
+    myCache.del(`reviews_${item_type}_${item_id}`); // show the new review straight away
 
     // ✅ Return normalized response
     res.status(201).json({

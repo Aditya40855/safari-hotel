@@ -1,3 +1,4 @@
+import { ASSET_BASE } from "../lib/api";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSafariById } from "../lib/api";
@@ -45,10 +46,6 @@ export default function SafariDetail() {
       : safari.price;
 
   // --- IMAGE RESOLUTION (SAFE & CONSISTENT) ---
-  const ASSET_BASE =
-    window.location.hostname === "localhost"
-      ? "http://localhost:4000"
-      : "";
 
   let mainImg =
     Array.isArray(safari?.images) && safari.images.length > 0

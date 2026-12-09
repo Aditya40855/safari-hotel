@@ -12,8 +12,10 @@ const pool = mysql.createPool({
   password: process.env.DB_PASSWORD,   // cPanel DB password
   database: process.env.DB_NAME,   // cPanel DB name
   waitForConnections: true,
-  connectionLimit: 5,              // SAFE for shared hosting
+  connectionLimit: 10,             // own VPS now (was 5 for shared hosting)
   queueLimit: 0,
+  enableKeepAlive: true,           // reuse idle connections instead of reconnecting
+  keepAliveInitialDelay: 10000,
   charset: "utf8mb4"
 });
 

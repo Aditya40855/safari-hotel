@@ -9,10 +9,13 @@ export const API_BASE =
 // ===============================
 // ASSET BASE (IMAGES)
 // ===============================
+// Production photos come from the main site address (nginx serves /uploads/
+// there too), so they reuse the page's open HTTP/2 connection instead of
+// opening a second one to assets.jawaiunfiltered.com (which still works).
 export const ASSET_BASE =
   import.meta.env.DEV
     ? "http://localhost:4000"
-    : "https://assets.jawaiunfiltered.com";
+    : "https://www.jawaiunfiltered.com";
 
 // Optional alias (safe to keep)
 export const BASE = API_BASE;
@@ -91,8 +94,10 @@ function showBackendWarning(message) {
 async function fetchJson(path, opts = {}) {
   const url = `${BASE}${path}`;
 
+  // Content-Type only when there is a body: on a plain GET it would force the
+  // browser to send an extra CORS "preflight" request first (a full round trip).
   const headers = Object.assign(
-    { "Content-Type": "application/json" },
+    opts.body ? { "Content-Type": "application/json" } : {},
     opts.headers || {}
   );
 
@@ -142,31 +147,61 @@ async function getList(path, opts = {}) {
   }
 }
 
+// ------------------------------------------------------------------
+// Public data (safaris, stays, cities, reviews): fetched without the login
+// token (none of these need it, and the header forces a preflight), kept in
+// memory for a minute so moving between pages doesn't wait again, and the
+// same request is never sent twice at the same time.
+// ------------------------------------------------------------------
+const PUBLIC_TTL_MS = 60 * 1000;
+const _publicCache = new Map(); // path -> { at, promise }
+
+function publicGet(path, { list = false } = {}) {
+  const hit = _publicCache.get(path);
+  if (hit && Date.now() - hit.at < PUBLIC_TTL_MS) return hit.promise;
+  const promise = fetchJson(path, { method: "GET", skipAuth: true }).catch((err) => {
+    _publicCache.delete(path); // never remember a failure
+    if (list && err?.status === 404) return [];
+    throw err;
+  });
+  _publicCache.set(path, { at: Date.now(), promise });
+  return promise;
+}
+
+/** Forget remembered public data (after an admin or review change). */
+export function clearPublicCache() {
+  _publicCache.clear();
+}
+// Clear before and after a change, so nothing reads the old list meanwhile.
+function changes(promise) {
+  return promise.finally(clearPublicCache);
+}
+
 // ==========================================
 // 5. PUBLIC API
 // ==========================================
 
 // Cities
 export async function getCities(opts = {}) {
-  return getList("/cities", opts);
+  return publicGet("/cities", { list: true });
 }
 
 // Safaris
 export async function getAllSafaris(opts = {}) {
-  return getList("/safaris", opts);
+  return publicGet("/safaris", { list: true });
 }
 
 export async function getSafaris(opts = {}) {
-  return getList("/safaris", opts);
+  return publicGet("/safaris", { list: true });
 }
 
 export async function getSafarisByCity(slug, opts = {}) {
   if (!slug) return getSafaris(opts);
-  return getList(`/safaris?city=${encodeURIComponent(slug)}`, opts);
+  return publicGet(`/safaris?city=${encodeURIComponent(slug)}`, { list: true });
 }
 
 export async function getSafariById(id, opts = {}) {
-  return fetchJson(`/safaris/${encodeURIComponent(id)}`, { method: "GET", ...opts });
+  return publicGet(`/safaris/${encodeURIComponent(id)}`);
 }
 // ==========================================
 // 5.x PRICE CALCULATOR
@@ -192,11 +227,11 @@ export async function createBookingRequest(payload, opts = {}) {
 // Hotels
 // Hotels (FINAL – keep this)
 export async function getHotels(opts = {}) {
-  return getList("/hotels", opts);
+  return publicGet("/hotels", { list: true });
 }
 
 export async function getHotelById(id, opts = {}) {
-  return fetchJson(`/hotels/${encodeURIComponent(id)}`, { method: "GET", ...opts });
+  return publicGet(`/hotels/${encodeURIComponent(id)}`);
 }
 
 // Bookings
@@ -217,7 +252,7 @@ export async function deleteBooking(id) {
 }
 export async function getHotelsByCity(slug, opts = {}) {
   if (!slug) return getHotels(opts); // ✅ SAME AS SAFARIS
-  return getList(`/hotels?city=${encodeURIComponent(slug)}`, opts);
+  return publicGet(`/hotels?city=${encodeURIComponent(slug)}`, { list: true });
 }
 // UPDATE HOTEL DISCOUNT
 export async function updateHotelDiscount(id, discount_percent) {
@@ -304,17 +339,19 @@ export async function adminUpdateBookingRequestStatus(id, status) {
 }
 
 export async function adminCreateHotel(payload) {
-  return fetchJson("/admin/hotels", {
+  clearPublicCache();
+  return changes(fetchJson("/admin/hotels", {
     method: "POST",
     body: JSON.stringify(payload),
-  });
+  }));
 }
 
 export async function adminCreateSafari(payload) {
-  return fetchJson("/admin/safaris", {
+  clearPublicCache();
+  return changes(fetchJson("/admin/safaris", {
     method: "POST",
     body: JSON.stringify(payload),
-  });
+  }));
 }
 
 export async function updateBookingStatus(id, status) {
@@ -325,11 +362,13 @@ export async function updateBookingStatus(id, status) {
 }
 
 export async function deleteHotel(id) {
-  return fetchJson(`/admin/hotels/${encodeURIComponent(id)}`, { method: "DELETE" });
+  clearPublicCache();
+  return changes(fetchJson(`/admin/hotels/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
 export async function deleteSafari(id) {
-  return fetchJson(`/admin/safaris/${encodeURIComponent(id)}`, { method: "DELETE" });
+  clearPublicCache();
+  return changes(fetchJson(`/admin/safaris/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
 // ==========================================
@@ -337,14 +376,15 @@ export async function deleteSafari(id) {
 // ==========================================
 
 export async function getReviews(type, itemId) {
-  return fetchJson(`/reviews?type=${type}&itemId=${itemId}`);
+  return publicGet(`/reviews?type=${encodeURIComponent(type)}&itemId=${encodeURIComponent(itemId)}`);
 }
 
 export async function createReview(data) {
-  return fetchJson("/reviews", {
+  clearPublicCache();
+  return changes(fetchJson("/reviews", {
     method: "POST",
     body: JSON.stringify(data),
-  });
+  }));
 }
 
 // ==========================================

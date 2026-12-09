@@ -75,6 +75,8 @@ const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotel
 const PAGE_DATA = {
   "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
   "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
+  // Homepage shows the first 4 of each
+  "/": live.safaris && live.hotels ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4) } : null,
 };
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
