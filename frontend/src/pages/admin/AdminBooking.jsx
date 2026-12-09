@@ -22,11 +22,24 @@ export default function AdminBookings() {
       setLoading(false);
     }
   }
-  async function handleStatus(id, newStatus) {
-    if (!window.confirm(`Mark booking #${id} as ${newStatus}?`)) return;
-  
+  async function handleStatus(id, newStatus, booking) {
+    let pickupTime = "";
+    if (newStatus === "confirmed" && booking?.booking_type === "safari") {
+      // Optional: the exact pickup time goes into the confirmation email.
+      const answer = window.prompt(
+        `Confirm booking #${id} (${booking.time_slot || "safari"}) and email the guest.\n\nPickup time (optional, e.g. 6:00 AM). Leave blank to skip:`,
+        ""
+      );
+      if (answer === null) return;
+      pickupTime = answer.trim();
+    } else if (!window.confirm(
+      newStatus === "confirmed"
+        ? `Confirm booking #${id}? The guest will get a confirmation email.`
+        : `Mark booking #${id} as ${newStatus}?`
+    )) return;
+
     try {
-      await updateBookingStatus(id, newStatus);
+      await updateBookingStatus(id, newStatus, pickupTime);
       setBookings(prev =>
         prev.map(b =>
           b.id === id
@@ -140,7 +153,7 @@ export default function AdminBookings() {
                       {b.status === 'pending' && (
                         <>
                           <button 
-                            onClick={() => handleStatus(b.id, 'confirmed')}
+                            onClick={() => handleStatus(b.id, 'confirmed', b)}
                             className="text-green-600 hover:text-green-800 font-medium hover:bg-green-50 px-2 py-1 rounded"
                           >
                             Confirm

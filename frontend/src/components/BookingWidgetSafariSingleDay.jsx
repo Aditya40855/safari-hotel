@@ -13,6 +13,7 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
   const [guestEmail, setGuestEmail] = useState(""); 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState(null);
 
   useEffect(() => {
     try {
@@ -44,8 +45,14 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
       setLoading(false); return;
     }
 
+    const phoneDigits = String(contact).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+      setError("Please enter a valid 10-digit mobile number");
+      setLoading(false); return;
+    }
+
     try {
-      await createBooking({
+      const created = await createBooking({
         booking_type: "safari",
         item_id: itemId,
         start_date: date,
@@ -57,7 +64,7 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
         email: finalEmail 
       });
 
-      alert("Booking Request Sent! Check your email for confirmation.");
+      setDone({ id: created?.id, email: finalEmail, what: "safari" });
       if (onBooked) onBooked();
       
       setDate("");
@@ -69,6 +76,20 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
     } finally {
       setLoading(false);
     }
+  }
+
+  if (done) {
+    return (
+      <div role="status" className="bg-white p-5 rounded-lg shadow border border-green-200 space-y-3 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-2xl text-green-700" aria-hidden="true">✓</div>
+        <h3 className="text-lg font-bold text-gray-900">Booking request received</h3>
+        <p className="text-sm text-gray-600">
+          We've sent the details to <strong className="break-all">{done.email}</strong>. We'll confirm your {done.what} as soon as possible and email you again once it's confirmed.
+        </p>
+        <p className="text-xs text-gray-500">Booking ID #{done.id}. Can't see the email? Check your spam folder.</p>
+        <button type="button" onClick={() => setDone(null)} className="text-sm font-semibold text-saffron-700 hover:underline">Make another booking</button>
+      </div>
+    );
   }
 
   if (!isReady) return <div className="p-4 text-center text-gray-400">Loading...</div>;
@@ -109,7 +130,7 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-        <input type="tel" value={contact} onChange={(e) => setContact(e.target.value)} className="w-full border p-2 rounded text-sm" placeholder="10-digit Mobile Number" required />
+        <input type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={contact} onChange={(e) => setContact(e.target.value)} className="w-full border p-2 rounded text-sm" placeholder="10-digit Mobile Number" required />
       </div>
 
       <div className="flex justify-between items-center mb-4 pt-2 border-t">
