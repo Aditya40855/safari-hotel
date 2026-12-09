@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.mjs",
-    "preview": "vite preview --port 5173"
+    "preview": "node scripts/serve.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.1",
