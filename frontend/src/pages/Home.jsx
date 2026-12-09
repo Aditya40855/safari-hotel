@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "@fontsource-variable/fraunces";
 import { getSafaris, getHotels } from "../lib/api";
 import SEO from "../components/SEO";
-import { ListingCard, CardSkeleton, SectionHeading } from "@/components/ui";
+import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
 import {
   ArrowRight,
@@ -123,6 +123,8 @@ function ListingRow({ loading, items, type, emptyText }) {
         [1, 2, 3, 4].map((i) => <CardSkeleton key={i} />)
       ) : items.length ? (
         items.map((it) => <ListingCard key={it.id} item={it} type={type} />)
+      ) : type === "hotel" ? (
+        <StaysComingSoon className="md:col-span-2 lg:col-span-4" />
       ) : (
         <p className="text-stone-500">{emptyText}</p>
       )}

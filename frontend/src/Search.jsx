@@ -40,11 +40,11 @@ export default function Search() {
       <Helmet>
         <title>Search Hotels in Jawai | Jawai Unfiltered Stays</title>
         <meta name="description" content="Search hotels in Jawai with filters for city and price to find your perfect stay." />
-        <link rel="canonical" href="https://jawaiunfiltered.com/search" />
+        <link rel="canonical" href="https://www.jawaiunfiltered.com/search" />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@type": "SearchAction",
-          "target": "https://jawaiunfiltered.com/search?city={city}&maxPrice={price}",
+          "target": "https://www.jawaiunfiltered.com/search?city={city}&maxPrice={price}",
           "query-input": [
             "required name=city",
             "required name=price"

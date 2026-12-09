@@ -12,10 +12,10 @@ export default function Price({ price, discount = 0 }) {
     <div className="flex flex-col">
       {hasDiscount && (
         <div className="flex items-center gap-2">
-          <span className="text-sm line-through text-gray-400 font-semibold">
+          <span className="text-sm line-through text-gray-500 font-semibold">
             ₹{price.toLocaleString()}
           </span>
-          <span className="text-xs font-bold text-green-600">
+          <span className="text-xs font-bold text-green-700">
             {discount}% OFF
           </span>
         </div>

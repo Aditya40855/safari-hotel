@@ -127,19 +127,19 @@ export default function JawaiSafariWorthThePrice() {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://javainfiltered.com/"
+        "item": "https://www.jawaiunfiltered.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Jawai Guide",
-        "item": "https://javainfiltered.com/jawai-guide"
+        "item": "https://www.jawaiunfiltered.com/jawai-guide"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": "Is Jawai Safari Worth the Price",
-        "item": "https://javainfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
+        "item": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
       }
     ]
   };
@@ -157,7 +157,7 @@ export default function JawaiSafariWorthThePrice() {
       "name": "Jawai Unfiltered"
     },
     "dateModified": "2026-02-01",
-    "mainEntityOfPage": "https://javainfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
+    "mainEntityOfPage": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
   };
 
   return (
@@ -173,7 +173,7 @@ export default function JawaiSafariWorthThePrice() {
         />
         <link
           rel="canonical"
-          href="https://javainfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
+          href="https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
         />
         <script type="application/ld+json">
           {JSON.stringify(faqSchema)}

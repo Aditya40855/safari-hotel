@@ -24,8 +24,8 @@ export default function SearchResults() {
     : "Search verified hotels across Jawai with transparent pricing and trusted listings.";
 
   const canonicalUrl = city
-    ? `https://jawaiunfiltered.com/search?city=${encodeURIComponent(city)}`
-    : "https://jawaiunfiltered.com/search";
+    ? `https://www.jawaiunfiltered.com/search?city=${encodeURIComponent(city)}`
+    : "https://www.jawaiunfiltered.com/search";
 
   useEffect(() => {
     let mounted = true;
@@ -99,13 +99,13 @@ export default function SearchResults() {
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Home",
-                "item": "https://jawaiunfiltered.com/"
+                "item": "https://www.jawaiunfiltered.com/"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
                 "name": "Search",
-                "item": "https://jawaiunfiltered.com/search"
+                "item": "https://www.jawaiunfiltered.com/search"
               },
               ...(city
                 ? [
@@ -124,10 +124,10 @@ export default function SearchResults() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
-            "url": "https://jawaiunfiltered.com/",
+            "url": "https://www.jawaiunfiltered.com/",
             "potentialAction": {
               "@type": "SearchAction",
-              "target": "https://jawaiunfiltered.com/search?city={search_term_string}",
+              "target": "https://www.jawaiunfiltered.com/search?city={search_term_string}",
               "query-input": "required name=search_term_string"
             }
           })}

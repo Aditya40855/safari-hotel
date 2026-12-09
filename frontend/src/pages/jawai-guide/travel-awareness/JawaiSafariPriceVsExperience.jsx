@@ -8,7 +8,7 @@ export default function JawaiSafariPriceVsExperience() {
       <Helmet>
         <title>Jawai Safari Price vs Experience | Why Unofficial Quotes Matter</title>
         <meta name="description" content="A deep dive into Jawai safari pricing. Understand why unofficial quotes below ₹3,000 impact your experience, safety, and the local leopard conservation model." />
-        <link rel="canonical" href="https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/jawai-safari-price-vs-experience" />
+        <link rel="canonical" href="https://www.jawaiunfiltered.com/jawai-guide/price-vs-experience" />
         
         {/* Breadcrumb Schema */}
         <script type="application/ld+json">
@@ -18,7 +18,7 @@ export default function JawaiSafariPriceVsExperience() {
             "itemListElement": [
               { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.jawaiunfiltered.com/" },
               { "@type": "ListItem", "position": 2, "name": "Jawai Guide", "item": "https://www.jawaiunfiltered.com/jawai-guide" },
-              { "@type": "ListItem", "position": 3, "name": "Price vs Experience", "item": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/jawai-safari-price-vs-experience" }
+              { "@type": "ListItem", "position": 3, "name": "Price vs Experience", "item": "https://www.jawaiunfiltered.com/jawai-guide/price-vs-experience" }
             ]
           })}
         </script>

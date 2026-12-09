@@ -60,11 +60,13 @@ export default function SafariDetail() {
   }
 
   // --- SEO HELPER CONSTANTS ---
-  const seoTitle = `${safari.name || safari.title} Safari in Jawai | Jawai Unfiltered`;
+  const safariName = safari.name || safari.title || "Safari";
+  const seoTitle = `${safariName}${/safari/i.test(safariName) ? "" : " Safari"} in Jawai | Jawai Unfiltered`;
   const safeDescription = safari.description ? safari.description.replace(/(<([^>]+)>)/gi, "").trim() : "";
   const seoDescription = safeDescription.length > 155 ? safeDescription.slice(0, 152) + "..." : (safeDescription || "Experience the best safari tours in Jawai with Jawai Unfiltered.");
-  const canonicalUrl = window.location.origin + window.location.pathname;
-  const imageUrl = mainImg.startsWith("http") ? mainImg : window.location.origin + mainImg;
+  // Always the www address and the safari's name (not /safaris/2), so Google sees one URL per safari.
+  const canonicalUrl = `https://www.jawaiunfiltered.com/safaris/${safari.slug || safari.id}`;
+  const imageUrl = mainImg.startsWith("http") ? mainImg : "https://www.jawaiunfiltered.com" + mainImg;
 
   const jsonLdTouristAttraction = {
     "@context": "https://schema.org",
@@ -98,13 +100,13 @@ export default function SafariDetail() {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": window.location.origin + "/"
+        "item": "https://www.jawaiunfiltered.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Safaris",
-        "item": window.location.origin + "/safaris"
+        "item": "https://www.jawaiunfiltered.com/safaris"
       },
       {
         "@type": "ListItem",

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import "@fontsource-variable/fraunces";
-import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone, Calculator } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone, Calculator, BedDouble } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 import Price from "@/components/Price";
 import JawaiScene from "@/components/home/JawaiScene";
@@ -29,9 +29,9 @@ export function PageHero({ eyebrow, eyebrowIcon: EyebrowIcon, title, accent, sub
         ))}
       </div>
 
-      <div className={`relative z-10 mx-auto max-w-5xl px-5 pt-10 md:pt-14 text-center ${scene ? "pb-[150px] sm:pb-[17%]" : "pb-14 md:pb-20"}`}>
+      <div className={`relative z-10 mx-auto max-w-5xl px-5 pt-7 sm:pt-10 md:pt-14 text-center ${scene ? "pb-[118px] sm:pb-[17%]" : "pb-10 sm:pb-14 md:pb-20"}`}>
         {crumbs && (
-          <nav aria-label="Breadcrumb" className="ju-rise mb-5 flex justify-center text-xs text-white/60">
+          <nav aria-label="Breadcrumb" className="ju-rise mb-4 sm:mb-5 flex justify-center text-xs text-white/60">
             <ol className="flex flex-wrap items-center gap-1.5">
               {crumbs.map((c, i) => (
                 <li key={c.label} className="flex items-center gap-1.5">
@@ -51,16 +51,16 @@ export function PageHero({ eyebrow, eyebrowIcon: EyebrowIcon, title, accent, sub
             {EyebrowIcon && <EyebrowIcon size={14} />} {eyebrow}
           </p>
         )}
-        <h1 className="ju-lift mt-4 font-display text-[2.3rem] leading-[1.08] sm:text-5xl lg:text-6xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
+        <h1 className="ju-lift mt-3 sm:mt-4 font-display text-[2.05rem] leading-[1.08] sm:text-5xl lg:text-6xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
           {title} {accent && <em className="italic font-normal text-saffron-400">{accent}</em>}
         </h1>
         {sub && (
-          <p className="ju-rise mx-auto mt-4 max-w-2xl text-base sm:text-lg text-white/75" style={{ animationDelay: "0.2s" }}>
+          <p className="ju-rise mx-auto mt-3 sm:mt-4 max-w-2xl text-[15px] leading-relaxed sm:text-lg text-white/75" style={{ animationDelay: "0.2s" }}>
             {sub}
           </p>
         )}
         {children && (
-          <div className="ju-rise mt-7" style={{ animationDelay: "0.3s" }}>
+          <div className="ju-rise mt-5 sm:mt-7" style={{ animationDelay: "0.3s" }}>
             {children}
           </div>
         )}
@@ -68,11 +68,11 @@ export function PageHero({ eyebrow, eyebrowIcon: EyebrowIcon, title, accent, sub
 
       {scene && (
         <>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[260px] sm:h-[320px] lg:h-[380px] bg-gradient-to-b from-transparent via-[#c55a45]/50 to-[#f6aa5e]" />
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-[210px] sm:h-[320px] lg:h-[380px] bg-gradient-to-b from-transparent via-[#c55a45]/50 to-[#f6aa5e]" />
           <JawaiScene
             festive={festive}
             viewBox="0 130 1600 340"
-            className="absolute inset-x-0 bottom-0 h-[150px] sm:h-auto sm:aspect-[1600/340] w-full"
+            className="absolute inset-x-0 bottom-0 h-[120px] sm:h-auto sm:aspect-[1600/340] w-full"
           />
         </>
       )}
@@ -153,14 +153,14 @@ export function ListingCard({ item, type, layout = "rail" }) {
         ? `${item.duration}${/^\d+$/.test(String(item.duration)) ? " hrs" : ""}`
         : "Jeep safari"
       : "Jawai, Rajasthan";
-  const sizing = layout === "rail" ? "snap-start shrink-0 w-[78%] sm:w-[46%] md:w-auto" : "w-full";
+  const sizing = layout === "rail" ? "snap-start shrink-0 w-[74%] max-w-[300px] sm:w-[46%] sm:max-w-none md:w-auto" : "w-full";
 
   return (
     <Link
       to={`/${type}s/${item.slug || item.id}`}
       className={`group ${sizing} flex flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/70 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-dusk-800">
+      <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-dusk-800">
         <SafeImage
           src={images[0]}
           alt={`${item.name || item.title} — ${type === "safari" ? "safari" : "stay"} in Jawai, Rajasthan`}
@@ -181,19 +181,19 @@ export function ListingCard({ item, type, layout = "rail" }) {
           {type === "safari" ? <Clock size={13} /> : <MapPin size={13} />} {meta}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-xl font-semibold leading-snug text-stone-900 line-clamp-2 group-hover:text-saffron-700 transition-colors">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <h3 className="font-display text-lg sm:text-xl font-semibold leading-snug text-stone-900 line-clamp-2 group-hover:text-saffron-700 transition-colors">
           {item.name || item.title}
         </h3>
-        <p className="mt-1.5 text-sm text-stone-500 line-clamp-2 flex-1">{item.description || "Tap to see details, photos and availability."}</p>
-        <div className="mt-4 flex items-end justify-between border-t border-stone-100 pt-4">
+        <p className="mt-1 text-sm text-stone-500 line-clamp-2 flex-1">{item.description || "Tap to see details, photos and availability."}</p>
+        <div className="mt-3 flex items-end justify-between border-t border-stone-100 pt-3 sm:mt-4 sm:pt-4">
           <div>
             <span className="block text-[10px] font-bold uppercase tracking-widest text-stone-500">
               From{type === "hotel" ? " / night" : ""}
             </span>
             <Price price={Number(item.price)} discount={item.discount_percent || 0} />
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-4 py-2.5 text-sm font-bold text-stone-800 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sand-100 px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm font-bold text-stone-800 group-hover:bg-saffron-600 group-hover:text-white transition-colors">
             {type === "safari" ? "Book" : "View"} <ArrowUpRight size={16} />
           </span>
         </div>
@@ -203,8 +203,40 @@ export function ListingCard({ item, type, layout = "rail" }) {
 }
 
 export function CardSkeleton({ layout = "rail" }) {
-  const sizing = layout === "rail" ? "snap-start shrink-0 w-[78%] sm:w-[46%] md:w-auto" : "w-full";
-  return <div className={`${sizing} h-[380px] rounded-3xl bg-stone-200/70 animate-pulse`} />;
+  const sizing = layout === "rail" ? "snap-start shrink-0 w-[74%] max-w-[300px] sm:w-[46%] sm:max-w-none md:w-auto" : "w-full";
+  return <div className={`${sizing} h-[300px] sm:h-[380px] rounded-3xl bg-stone-200/70 animate-pulse`} />;
+}
+
+/* ---------------------------------------------------------------
+   Stays: none listed on the site yet, but we still book them
+---------------------------------------------------------------- */
+export function StaysComingSoon({ className = "" }) {
+  return (
+    <div className={`w-full rounded-3xl bg-white p-6 text-center ring-1 ring-stone-200/70 sm:p-10 ${className}`}>
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-100 text-saffron-700">
+        <BedDouble size={26} aria-hidden="true" />
+      </span>
+      <p className="mt-4 text-xs font-bold uppercase tracking-widest text-saffron-700">Coming soon</p>
+      <h3 className="mt-1 font-display text-2xl font-semibold text-stone-900">Stays are coming soon — you can book now</h3>
+      <p className="mx-auto mt-2 max-w-md text-stone-600">
+        We're adding Jawai's camps, heritage havelis and homestays here. Until then, tell us your dates and budget
+        and we'll book the right stay for you.
+      </p>
+      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <a
+          href={wa("Hello Jawai Unfiltered, I want to book a stay in Jawai.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#15803d] px-6 py-3 font-bold text-white"
+        >
+          <MessageCircle size={18} aria-hidden="true" /> Book a stay on WhatsApp
+        </a>
+        <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-full bg-sand-100 px-6 py-3 font-bold text-stone-800">
+          <Phone size={18} aria-hidden="true" /> Call us
+        </a>
+      </div>
+    </div>
+  );
 }
 
 /* ---------------------------------------------------------------

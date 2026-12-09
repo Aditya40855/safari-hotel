@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowDownUp, MapPin, SearchX, RefreshCw } from "lucide-react";
-import { Chips, ListingCard, CardSkeleton, EmptyState } from "@/components/ui";
+import { Chips, ListingCard, CardSkeleton, EmptyState, StaysComingSoon } from "@/components/ui";
 
 const SORTS = [
   { value: "", label: "Recommended" },
@@ -40,8 +40,12 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
 
   const label = type === "safari" ? "safari" : "stay";
 
+  // No stays listed yet: skip the filters and say how to book one anyway.
+  if (type === "hotel" && !loading && !error && items.length === 0) return <StaysComingSoon />;
+
   return (
     <>
+      <h2 className="sr-only">{type === "safari" ? "All safaris in Jawai" : "All stays in Jawai"}</h2>
       <div className="sticky top-16 z-30 -mx-4 mb-6 border-b border-sand-200/80 bg-sand-50/90 px-4 py-3 backdrop-blur-md md:mx-0 md:rounded-2xl md:border md:px-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex items-center justify-between gap-2 lg:order-last lg:ml-auto">
@@ -80,8 +84,8 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
       )}
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => <CardSkeleton key={i} layout="grid" />)}
+        <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => <CardSkeleton key={i} />)}
         </div>
       ) : error ? (
         <EmptyState icon={RefreshCw} title="We couldn't load this right now" text="Please check your connection and try again.">
@@ -94,11 +98,19 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
           </button>
         </EmptyState>
       ) : (
-        <div className="ju-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((x) => (
-            <ListingCard key={x.id} item={x} type={type} layout="grid" />
-          ))}
-        </div>
+        <>
+          {/* Phones: one row you swipe through. Tablet and up: a grid. */}
+          <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+            {results.map((x) => (
+              <ListingCard key={x.id} item={x} type={type} />
+            ))}
+          </div>
+          {results.length > 1 && (
+            <p className="mt-1 text-center text-xs font-semibold text-stone-500 sm:hidden" aria-hidden="true">
+              Swipe to see all {results.length} {label}s →
+            </p>
+          )}
+        </>
       )}
     </>
   );
