@@ -759,6 +759,14 @@ function sendBookingEmailsInBackground(fn) {
   setImmediate(() => { fn().catch((e) => console.error("❌ Booking email error:", e.message)); });
 }
 
+// "Sun 20 Dec" for subject lines; reads the calendar day so timezones can't shift it.
+function shortDate(v) {
+  const d = v instanceof Date ? [v.getFullYear(), v.getMonth(), v.getDate()]
+    : (String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/) || []).slice(1).map((x, i) => Number(x) - (i === 1 ? 1 : 0));
+  if (d.length !== 3 || d.some(isNaN)) return "";
+  return new Date(Date.UTC(d[0], d[1], d[2])).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).replace(/,/g, "");
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -843,8 +851,8 @@ app.post("/api/bookings", async (req, res) => {
     };
     sendBookingEmailsInBackground(async () => {
       const kind = booking_type === "safari" ? "Safari" : "Stay";
-      await sendNotification(finalEmail, `Booking request received – ${itemName || kind} (#${bookingId})`, generateBookingEmail(booking));
-      await sendNotification(ADMIN_EMAIL, `New ${kind.toLowerCase()} booking #${bookingId} – ${finalName}`, generateAdminBookingAlert(booking));
+      await sendNotification(finalEmail, `We've got your ${kind.toLowerCase()} request – ${itemName || kind}, ${shortDate(start_date)} (#${bookingId})`, generateBookingEmail(booking));
+      await sendNotification(ADMIN_EMAIL, `New ${kind.toLowerCase()} booking #${bookingId} – ${finalName}, ${shortDate(start_date)}${slot ? ` ${slot}` : ''}`, generateAdminBookingAlert(booking));
     });
 
     res.status(201).json({ id: bookingId, ...req.body, contact: phone, email: finalEmail, status: "pending", amount: finalAmount });
@@ -874,7 +882,7 @@ app.patch("/api/bookings/:id/status", requireAdmin, async (req, res) => {
         const item = await db.query(`SELECT name FROM ${table} WHERE id = ?`, [booking.item_id]);
         const details = { ...booking, item_name: item.rows[0]?.name, pickup_time: pickupTime };
         const kind = booking.booking_type === "safari" ? "safari" : "stay";
-        await sendNotification(booking.email, `Confirmed: your ${kind} on ${booking.start_date ? new Date(booking.start_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''} (#${booking.id})`, generateFinalConfirmationEmail(details));
+        await sendNotification(booking.email, `Confirmed ✓ Your ${kind} on ${shortDate(booking.start_date)}${pickupTime ? `, pickup ${pickupTime}` : ''} (#${booking.id})`, generateFinalConfirmationEmail(details));
       });
     }
     res.json(booking);
