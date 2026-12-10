@@ -143,3 +143,10 @@ INSERT IGNORE INTO cities (name, slug) VALUES
   ('Jawai', 'jawai'),
   ('Jodhpur', 'jodhpur'),
   ('Jaisalmer', 'jaisalmer');
+
+-- Which scheduled Telegram messages were already sent (backend/src/jobs/daily.js).
+CREATE TABLE IF NOT EXISTS scheduled_runs (
+  job      VARCHAR(60) PRIMARY KEY,
+  last_key VARCHAR(40) NOT NULL DEFAULT '',
+  ran_at   DATETIME NULL
+);

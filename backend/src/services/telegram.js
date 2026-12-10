@@ -1,20 +1,29 @@
-// Telegram alerts for the owner: a short message for every new booking,
-// price-calculator request, guest cancellation and signup.
+// Telegram messages for the owner, through separate bots so things don't mix:
+//   bookings  new bookings, trip plans, cancellations, signups
+//   daily     7 AM brief, 9 PM plan, follow-up nudges, weekly report
+//   server    email failures (the server watchdog script uses the same bot)
+//   security  admin logins, wrong passwords, spam summary
 //
 // Settings (only in /etc/jawai/backend.env on the server, never in git):
-//   TELEGRAM_BOT_TOKEN  the token BotFather gives you
-//   TELEGRAM_CHAT_ID    your chat id (several: comma separated)
-// If either is missing, alerts are simply skipped.
+//   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID                   bookings bot
+//   TELEGRAM_DAILY_BOT_TOKEN / TELEGRAM_DAILY_CHAT_ID       optional, else the bookings bot
+//   TELEGRAM_SERVER_BOT_TOKEN / TELEGRAM_SERVER_CHAT_ID     server bot
+//   TELEGRAM_SECURITY_BOT_TOKEN / TELEGRAM_SECURITY_CHAT_ID security bot
+// A missing *_CHAT_ID falls back to TELEGRAM_CHAT_ID (same person, same id
+// for every bot). A channel without a token is simply skipped.
 
 const SITE = 'https://www.jawaiunfiltered.com';
 
-function settings() {
-  const token = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  const chats = String(process.env.TELEGRAM_CHAT_ID || '')
-    .split(',').map((s) => s.trim()).filter(Boolean);
+const env = (k) => String(process.env[k] || '').trim();
+const ids = (v) => v.split(',').map((s) => s.trim()).filter(Boolean);
+function settings(channel = 'bookings') {
+  const prefix = { daily: 'TELEGRAM_DAILY_', server: 'TELEGRAM_SERVER_', security: 'TELEGRAM_SECURITY_' }[channel] || 'TELEGRAM_';
+  let token = env(`${prefix}BOT_TOKEN`);
+  if (!token && channel === 'daily') token = env('TELEGRAM_BOT_TOKEN');
+  const chats = ids(env(`${prefix}CHAT_ID`) || env('TELEGRAM_CHAT_ID'));
   return { token, chats };
 }
-const telegramEnabled = () => { const s = settings(); return Boolean(s.token && s.chats.length); };
+const telegramEnabled = (channel = 'bookings') => { const s = settings(channel); return Boolean(s.token && s.chats.length); };
 
 // Telegram HTML mode needs these three escaped.
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -37,12 +46,12 @@ function phoneLines(raw) {
 }
 
 // Joins message lines; '' makes a blank line between sections, null / false skip a line.
-const lines = (...parts) => parts.flat()
+const lines = (...parts) => parts.flat(Infinity)
   .filter((x) => x !== null && x !== undefined && x !== false)
   .join('\n').replace(/\n{3,}/g, '\n\n').trim();
 
-async function sendTelegram(text) {
-  const { token, chats } = settings();
+async function sendTelegram(text, channel = 'bookings') {
+  const { token, chats } = settings(channel);
   if (!token || !chats.length) return false;
   let ok = true;
   for (const chat_id of chats) {
@@ -56,11 +65,11 @@ async function sendTelegram(text) {
       if (!res.ok) {
         ok = false;
         const body = await res.json().catch(() => ({}));
-        console.error(`❌ Telegram alert failed (${res.status}): ${body.description || 'unknown error'}`);
+        console.error(`❌ Telegram ${channel} alert failed (${res.status}): ${body.description || 'unknown error'}`);
       }
     } catch (e) {
       ok = false;
-      console.error('❌ Telegram alert failed:', e.message);
+      console.error(`❌ Telegram ${channel} alert failed:`, e.message);
     }
   }
   return ok;
@@ -141,12 +150,18 @@ function signupText(u) {
 }
 
 // Fire and forget: never delays or breaks the request that triggered it.
-function alertInBackground(text) {
-  if (!telegramEnabled()) return;
-  setImmediate(() => { sendTelegram(text).catch(() => {}); });
+function alertInBackground(text, channel = 'bookings') {
+  if (!telegramEnabled(channel)) return;
+  setImmediate(() => { sendTelegram(text, channel).catch(() => {}); });
 }
 
 module.exports = {
+  SITE,
+  esc,
+  money,
+  dayLabel,
+  phoneLines,
+  lines,
   sendTelegram,
   telegramEnabled,
   alertInBackground,
