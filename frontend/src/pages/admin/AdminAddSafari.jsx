@@ -1,5 +1,6 @@
 // src/pages/admin/AdminAddSafari.jsx
 import React, { useEffect, useState } from "react";
+import AdminNav from "./AdminNav";
 import { useNavigate } from "react-router-dom";
 import { getCities, adminCreateSafari } from "../../lib/api";
 import ImageUploader from "../../components/ImageUploader"; // Import the uploader
@@ -103,7 +104,8 @@ export default function AdminAddSafari() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <div className="max-w-3xl mx-auto px-3 pt-4 pb-10 sm:px-6">
+      <AdminNav />
       <h1 className="text-2xl font-bold mb-6">Add New Safari</h1>
       
       <form onSubmit={handleSubmit} className="space-y-5 bg-white p-6 rounded-lg shadow border">

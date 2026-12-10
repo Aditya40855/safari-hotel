@@ -331,6 +331,10 @@ export async function adminGetBookingRequestById(id, opts = {}) {
   });
 }
 
+export async function adminDeleteBookingRequest(id) {
+  return fetchJson(`/admin/booking-requests/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
 export async function adminUpdateBookingRequestStatus(id, status) {
   return fetchJson(`/admin/booking-requests/${encodeURIComponent(id)}/status`, {
     method: "PATCH",

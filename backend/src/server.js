@@ -700,6 +700,18 @@ app.patch('/api/admin/booking-requests/:id/status', requireAdmin, async (req, re
   }
 });
 
+// DELETE /api/admin/booking-requests/:id  (admin removes a test or junk trip plan)
+app.delete('/api/admin/booking-requests/:id', requireAdmin, async (req, res) => {
+  try {
+    const [result] = await db.pool.execute(`DELETE FROM booking_requests WHERE id = ?`, [req.params.id]);
+    if (!result.affectedRows) return res.status(404).json({ error: "Booking request not found" });
+    res.json({ success: true, id: Number(req.params.id) });
+  } catch (err) {
+    console.error("❌ Delete booking request failed:", err);
+    res.status(500).json({ error: "Failed to delete request" });
+  }
+});
+
 function clearHotelCache() {
   myCache.keys().forEach((k) => {
     if (k.startsWith("hotels_")) myCache.del(k);

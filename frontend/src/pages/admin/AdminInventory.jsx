@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import AdminNav from "./AdminNav";
 // Fix: Merged imports and used the correct path (../../ matches your folder structure)
 import { deleteSafari, getSafaris,deleteHotel, getAuthToken, API_BASE, updateHotelDiscount, updateSafariDiscount } from "../../lib/api";
 
@@ -84,22 +85,13 @@ export default function AdminInventory() {
   if (loading) return <div className="p-10 text-center text-gray-500">Loading inventory...</div>;
 
   return (
-    <div className="max-w-6xl mx-auto p-6 min-h-screen bg-gray-50 font-sans">
-      
-      {/* HEADER */}
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Inventory Manager</h1>
-          <p className="text-gray-500 text-sm mt-1">Manage all your listings in one place</p>
-        </div>
-        <Link to="/admin/bookings" className="bg-white border border-gray-300 px-4 py-2 rounded-lg shadow-sm hover:bg-gray-50 text-gray-700 font-medium transition">
-          ← Back to Dashboard
-        </Link>
-      </div>
+    <div className="mx-auto max-w-6xl px-3 pb-16 pt-4 font-sans sm:px-6 sm:pt-6">
+      <AdminNav />
+      <h1 className="mb-3 text-xl font-bold text-gray-900 sm:text-2xl">Inventory</h1>
 
       {/* --- HOTELS SECTION --- */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-10 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-5 overflow-hidden">
+        <div className="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
           <h2 className="text-lg font-bold text-gray-800">Hotels <span className="text-gray-400 text-sm font-normal">({hotels.length})</span></h2>
           <Link to="/admin/hotels/new" className="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-black transition flex items-center gap-2">
             <span>+</span> Add Hotel
@@ -110,10 +102,10 @@ export default function AdminInventory() {
           <table className="w-full text-left">
             <thead className="bg-gray-100 text-gray-500 text-xs uppercase font-semibold tracking-wider">
               <tr>
-                <th className="p-4">Name</th>
-                <th className="p-4">Price</th>
-                <th className="p-4">Discount (%)</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="px-3 py-2.5">Name</th>
+                <th className="px-3 py-2.5">Price</th>
+                <th className="px-3 py-2.5">Discount (%)</th>
+                <th className="px-3 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -123,12 +115,12 @@ export default function AdminInventory() {
                 hotels.map(h => {
                   return (
                     <tr key={h.id} className="hover:bg-gray-50 transition duration-150">
-                      <td className="p-4">
+                      <td className="px-3 py-2.5">
                         <div className="font-bold text-gray-900">{h.name}</div>
                         <div className="text-xs text-gray-500 capitalize">{h.city_slug || "Jawai"}</div>
                       </td>
-                      <td className="p-4 font-medium text-gray-700">₹{Number(h.price || 0).toLocaleString()}</td>
-                      <td className="p-4">
+                      <td className="px-3 py-2.5 font-medium text-gray-700">₹{Number(h.price || 0).toLocaleString()}</td>
+                      <td className="px-3 py-2.5">
                         <input
                           type="number"
                           min="0"
@@ -138,7 +130,7 @@ export default function AdminInventory() {
                           className="w-20 border border-gray-300 rounded px-2 py-1 text-sm"
                         />
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="px-3 py-2.5 text-right">
                         <button 
                           onClick={() => handleDeleteHotel(h.id)} 
                           className="text-red-600 bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"
@@ -157,7 +149,7 @@ export default function AdminInventory() {
 
       {/* --- SAFARIS SECTION --- */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+        <div className="px-3 py-2.5 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
           <h2 className="text-lg font-bold text-gray-800">Safaris <span className="text-gray-400 text-sm font-normal">({safaris.length})</span></h2>
           <Link to="/admin/safaris/new" className="bg-orange-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-700 transition flex items-center gap-2">
             <span>+</span> Add Safari
@@ -168,10 +160,10 @@ export default function AdminInventory() {
           <table className="w-full text-left">
             <thead className="bg-gray-100 text-gray-500 text-xs uppercase font-semibold tracking-wider">
               <tr>
-                <th className="p-4">Name</th>
-                <th className="p-4">Price</th>
-                <th className="p-4">Discount (%)</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="px-3 py-2.5">Name</th>
+                <th className="px-3 py-2.5">Price</th>
+                <th className="px-3 py-2.5">Discount (%)</th>
+                <th className="px-3 py-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -181,12 +173,12 @@ export default function AdminInventory() {
                 safaris.map(s => {
                    return (
                     <tr key={s.id} className="hover:bg-gray-50 transition duration-150">
-                      <td className="p-4">
+                      <td className="px-3 py-2.5">
                         <div className="font-bold text-gray-900">{s.name || s.title}</div>
                         <div className="text-xs text-gray-500">{s.duration || "N/A"}</div>
                       </td>
-                      <td className="p-4 font-medium text-gray-700">₹{Number(s.price || 0).toLocaleString()}</td>
-                      <td className="p-4">
+                      <td className="px-3 py-2.5 font-medium text-gray-700">₹{Number(s.price || 0).toLocaleString()}</td>
+                      <td className="px-3 py-2.5">
                         <input
                           type="number"
                           min="0"
@@ -196,7 +188,7 @@ export default function AdminInventory() {
                           className="w-20 border border-gray-300 rounded px-2 py-1 text-sm"
                         />
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="px-3 py-2.5 text-right">
                         <button 
                           onClick={() => handleDeleteSafari(s.id)} 
                           className="text-red-600 bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"

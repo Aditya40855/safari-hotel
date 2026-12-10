@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import AdminNav from "./AdminNav";
 import { useNavigate } from "react-router-dom";
 import { getCities, adminCreateHotel } from "../../lib/api";
 import ImageUploader from "../../components/ImageUploader";
@@ -105,7 +106,8 @@ export default function AdminAddHotel() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <div className="max-w-3xl mx-auto px-3 pt-4 pb-10 sm:px-6">
+      <AdminNav />
       <h1 className="text-2xl font-semibold mb-4">Add Hotel</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">

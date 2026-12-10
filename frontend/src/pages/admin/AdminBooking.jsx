@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { listBookings, updateBookingStatus, setBookingPickup } from "../../lib/api";
-import UserBadge from "../../components/UserBadge";
+import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking } from "../../lib/api";
+import AdminNav from "./AdminNav";
 
 // Dates arrive as "2026-12-20". Compare them as text against today's local date.
 const localDay = (offset = 0) => {
@@ -12,10 +11,13 @@ const localDay = (offset = 0) => {
 const dayOnly = (v) => String(v || "").slice(0, 10);
 const asDate = (v) => new Date(`${dayOnly(v)}T00:00:00`);
 const fmtDay = (v) =>
-  v ? asDate(v).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "—";
+  v ? asDate(v).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "—";
+const fmtDayLong = (v) =>
+  v ? asDate(v).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short", year: "numeric" }) : "—";
 const daysFromToday = (v) => Math.round((asDate(v) - asDate(localDay(0))) / 86400000);
 const nightsOf = (b) => (b.end_date ? Math.round((asDate(b.end_date) - asDate(b.start_date)) / 86400000) : 0);
 const money = (n) => (n ? `₹${Number(n).toLocaleString("en-IN")}` : "—");
+const phoneOf = (b) => String(b.contact || "").replace(/\D/g, "").slice(-10);
 
 function relative(v) {
   const d = daysFromToday(v);
@@ -60,12 +62,11 @@ const slotOrder = (b) => (b.time_slot === "Morning" ? 0 : b.time_slot === "Eveni
 const byTripDate = (a, b) => dayOnly(a.start_date).localeCompare(dayOnly(b.start_date)) || slotOrder(a) - slotOrder(b);
 const byNewest = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 const SORT = { pending: byTripDate, today: byTripDate, tomorrow: byTripDate, upcoming: byTripDate, past: (a, b) => -byTripDate(a, b), cancelled: byNewest, all: byNewest };
+// Lists sorted by trip date get a small header per day.
+const GROUPED = new Set(["pending", "today", "tomorrow", "upcoming", "past"]);
 
-const STATUS_STYLE = {
-  confirmed: "bg-green-50 text-green-700 border-green-200",
-  cancelled: "bg-red-50 text-red-700 border-red-200",
-  pending: "bg-amber-50 text-amber-800 border-amber-200",
-};
+const DOT = { pending: "bg-amber-400", confirmed: "bg-green-500", cancelled: "bg-gray-300" };
+const STATUS_TEXT = { pending: "text-amber-700", confirmed: "text-green-700", cancelled: "text-gray-400" };
 
 export default function AdminBookings() {
   const [bookings, setBookings] = useState([]);
@@ -75,6 +76,10 @@ export default function AdminBookings() {
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState("");
+  const [openId, setOpenId] = useState(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState(() => new Set());
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -119,6 +124,18 @@ export default function AdminBookings() {
       })
       .sort(SORT[f]);
   }, [bookings, filter, query]);
+
+  // [{ day, items }] for date-sorted lists, one group otherwise.
+  const groups = useMemo(() => {
+    if (!GROUPED.has(filter)) return [{ day: null, items: shown }];
+    const out = [];
+    for (const b of shown) {
+      const day = dayOnly(b.start_date);
+      if (!out.length || out[out.length - 1].day !== day) out.push({ day, items: [] });
+      out[out.length - 1].items.push(b);
+    }
+    return out;
+  }, [shown, filter]);
 
   function flash(text) {
     setNotice(text);
@@ -171,63 +188,78 @@ export default function AdminBookings() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-5xl px-3 pb-28 pt-5 sm:px-6 sm:pt-8">
-      {/* Header */}
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Bookings</h1>
-          <p className="text-sm text-gray-500">Confirm requests, set pickup times and contact guests.</p>
-        </div>
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link to="/admin/inventory" className="rounded-lg bg-gray-800 px-3 py-2 font-medium text-white">Inventory</Link>
-          <Link to="/admin/booking-requests" className="rounded-lg bg-emerald-700 px-3 py-2 font-medium text-white">Safari requests</Link>
-          <Link to="/admin/hotels/new" className="rounded-lg bg-blue-600 px-3 py-2 font-medium text-white">+ Hotel</Link>
-          <Link to="/admin/safaris/new" className="rounded-lg bg-orange-600 px-3 py-2 font-medium text-white">+ Safari</Link>
-        </div>
-      </div>
+  // Delete removes the booking for good and sends no email: for tests and junk.
+  async function removeMany(ids) {
+    if (!ids.length) return;
+    const one = ids.length === 1 ? bookings.find((b) => b.id === ids[0]) : null;
+    const what = one ? `booking #${one.id} (${one.name || "no name"}, ${fmtDay(one.start_date)})` : `${ids.length} bookings`;
+    if (!window.confirm(`Delete ${what} permanently?\n\nThe guest is NOT emailed. Use this for test or junk bookings.\nTo turn down a real guest, use Reject / Cancel instead.`)) return;
+    setDeleting(true);
+    const gone = [];
+    let failed = 0;
+    for (const id of ids) {
+      try {
+        await deleteBooking(id);
+        gone.push(id);
+      } catch {
+        failed += 1;
+      }
+    }
+    setBookings((prev) => prev.filter((b) => !gone.includes(b.id)));
+    setPicked(new Set());
+    setOpenId(null);
+    if (gone.length && !failed) setSelecting(false);
+    setDeleting(false);
+    flash(failed ? `Deleted ${gone.length}, ${failed} failed – try again` : `Deleted ${gone.length} booking${gone.length === 1 ? "" : "s"}`);
+  }
 
-      {/* Quick numbers */}
-      <div className="mb-4 grid grid-cols-4 gap-2">
-        {[
-          ["pending", "Pending", "text-amber-700"],
-          ["today", "Today", "text-gray-900"],
-          ["tomorrow", "Tomorrow", "text-gray-900"],
-          ["upcoming", "Upcoming", "text-gray-900"],
-        ].map(([key, label, color]) => (
+  function togglePick(id) {
+    setPicked((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  const allShownPicked = shown.length > 0 && shown.every((b) => picked.has(b.id));
+
+  return (
+    <div className="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6">
+      <AdminNav />
+
+      {/* Title row */}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          Bookings {counts.pending > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-bold text-amber-800">{counts.pending} pending</span>}
+        </h1>
+        <div className="flex gap-2">
           <button
-            key={key}
             type="button"
-            onClick={() => setFilter(key)}
-            className={`rounded-xl border bg-white p-2.5 text-left shadow-sm transition sm:p-3 ${filter === key ? "border-orange-400 ring-2 ring-orange-100" : "border-gray-200"}`}
+            onClick={() => { setSelecting((s) => !s); setPicked(new Set()); }}
+            className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${selecting ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700"}`}
           >
-            <div className={`text-xl font-bold sm:text-2xl ${color}`}>{counts[key] ?? 0}</div>
-            <div className="text-[11px] font-medium text-gray-500 sm:text-xs">{label}</div>
+            {selecting ? "Done" : "Select"}
           </button>
-        ))}
+          <button type="button" onClick={loadData} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700" aria-label="Refresh">↻</button>
+        </div>
       </div>
 
       {/* Search + filters */}
-      <div className="sticky top-0 z-10 -mx-3 mb-3 space-y-2 bg-sand-50/95 px-3 py-2 backdrop-blur sm:mx-0 sm:rounded-xl sm:px-0">
-        <div className="flex gap-2">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, phone, email or #ID"
-            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
-          />
-          <button type="button" onClick={loadData} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700" aria-label="Refresh">
-            ↻
-          </button>
-        </div>
-        <div className="ju-noscroll -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="sticky top-0 z-10 -mx-3 mb-3 space-y-2 bg-sand-50/95 px-3 py-2 backdrop-blur sm:mx-0 sm:px-0">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search name, phone, email or #ID"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+        />
+        <div className="ju-noscroll -mx-3 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
           {FILTERS.map((f) => (
             <button
               key={f.key}
               type="button"
-              onClick={() => setFilter(f.key)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${filter === f.key ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700"}`}
+              onClick={() => { setFilter(f.key); setOpenId(null); }}
+              className={`shrink-0 rounded-full border px-3 py-1 text-[13px] font-medium ${filter === f.key ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-700"}`}
             >
               {f.label} <span className={filter === f.key ? "text-gray-300" : "text-gray-400"}>{counts[f.key] ?? 0}</span>
             </button>
@@ -236,6 +268,18 @@ export default function AdminBookings() {
       </div>
 
       {notice && <div role="status" className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-800">{notice}</div>}
+
+      {selecting && shown.length > 0 && (
+        <label className="mb-2 flex items-center gap-2 px-1 text-sm text-gray-600">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-orange-600"
+            checked={allShownPicked}
+            onChange={() => setPicked(allShownPicked ? new Set() : new Set(shown.map((b) => b.id)))}
+          />
+          Select all {shown.length} shown
+        </label>
+      )}
 
       {loading ? (
         <div className="p-10 text-center text-gray-500">Loading bookings…</div>
@@ -248,88 +292,151 @@ export default function AdminBookings() {
           {query ? "No bookings match your search." : "Nothing here right now."}
         </div>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          {shown.map((b) => (
-            <BookingCard key={b.id} b={b} busy={busyId === b.id} onConfirm={confirm} onCancel={cancel} onPickup={pickup} />
+        <div className="space-y-3">
+          {groups.map((g) => (
+            <section key={g.day || "all"}>
+              {g.day && (
+                <h2 className="mb-1 flex items-baseline gap-2 px-1 text-xs font-bold uppercase tracking-wide text-gray-500">
+                  {fmtDayLong(g.day)}
+                  <span className="font-semibold normal-case tracking-normal text-orange-700">{relative(g.day)}</span>
+                  <span className="ml-auto font-medium normal-case tracking-normal text-gray-400">{g.items.length}</span>
+                </h2>
+              )}
+              <ul className="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 bg-white">
+                {g.items.map((b) => (
+                  <BookingRow
+                    key={b.id}
+                    b={b}
+                    showDate={!g.day}
+                    open={openId === b.id}
+                    onToggle={() => setOpenId(openId === b.id ? null : b.id)}
+                    selecting={selecting}
+                    picked={picked.has(b.id)}
+                    onPick={() => togglePick(b.id)}
+                    busy={busyId === b.id || deleting}
+                    onConfirm={confirm}
+                    onCancel={cancel}
+                    onPickup={pickup}
+                    onDelete={() => removeMany([b.id])}
+                  />
+                ))}
+              </ul>
+            </section>
           ))}
+        </div>
+      )}
+
+      {/* Bulk delete bar */}
+      {selecting && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <span className="text-sm text-gray-600">{picked.size} selected</span>
+            <button
+              type="button"
+              disabled={!picked.size || deleting}
+              onClick={() => removeMany([...picked])}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
+            >
+              {deleting ? "Deleting…" : `Delete ${picked.size || ""}`.trim()}
+            </button>
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-function BookingCard({ b, busy, onConfirm, onCancel, onPickup }) {
+function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, busy, onConfirm, onCancel, onPickup, onDelete }) {
   const isSafari = b.booking_type === "safari";
-  const phone = String(b.contact || "").replace(/\D/g, "").slice(-10);
+  const phone = phoneOf(b);
   const nights = nightsOf(b);
-  const rel = relative(b.start_date);
-  const soon = rel === "Today" || rel === "Tomorrow";
+  const when = isSafari ? b.time_slot || "Safari" : `${nights} night${nights === 1 ? "" : "s"}`;
+  const guests = `${b.guests || 1} ${Number(b.guests) === 1 ? "guest" : "guests"}`;
 
   return (
-    <article className={`rounded-xl border bg-white p-4 shadow-sm ${b.status === "pending" ? "border-amber-200" : "border-gray-200"} ${busy ? "opacity-60" : ""}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${STATUS_STYLE[b.status] || STATUS_STYLE.pending}`}>{b.status}</span>
-          <span className="font-mono text-xs text-gray-400">#{b.id}</span>
-          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold capitalize text-gray-600">{isSafari ? "safari" : "stay"}</span>
-        </div>
-        <div className="text-right font-bold text-gray-900">{money(b.amount)}</div>
-      </div>
-
-      <h3 className="mt-2 font-semibold leading-snug text-gray-900">{b.item_name || (isSafari ? "Safari" : "Stay")}</h3>
-
-      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700">
-        <span className="font-medium">{fmtDay(b.start_date)}</span>
-        {rel && <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${soon ? "bg-orange-100 text-orange-800" : "bg-gray-100 text-gray-600"}`}>{rel}</span>}
-        {isSafari && b.time_slot && <span className="text-indigo-700">· {b.time_slot}</span>}
-        {isSafari && b.pickup_time && <span className="font-semibold text-green-700">· Pickup {b.pickup_time}</span>}
-        {!isSafari && b.end_date && <span className="text-gray-500">→ {fmtDay(b.end_date)} ({nights} {nights === 1 ? "night" : "nights"})</span>}
-      </div>
-
-      <div className="mt-3 flex items-center gap-2 text-sm">
-        <span className="font-semibold text-gray-900">{b.name || "Unknown"}</span>
-        <UserBadge type={b.user_type} />
-        <span className="text-gray-500">· {b.guests || 1} {Number(b.guests) === 1 ? "guest" : "guests"}</span>
-      </div>
-
-      <div className="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-        {phone && <a href={`tel:+91${phone}`} className="rounded-lg border border-gray-300 px-2.5 py-1.5 text-gray-800">📞 {b.contact}</a>}
-        {phone && (
-          <a
-            href={`https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${b.name || ""}, this is Jawai Unfiltered about your booking #${b.id}.`)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg border border-green-300 bg-green-50 px-2.5 py-1.5 text-green-800"
-          >
-            WhatsApp
-          </a>
+    <li className={`${busy ? "opacity-60" : ""} ${open ? "bg-orange-50/40" : ""}`}>
+      {/* Compact line: everything needed to scan the list */}
+      <div className="flex items-center gap-2.5 px-3 py-2.5">
+        {selecting && (
+          <input type="checkbox" checked={picked} onChange={onPick} className="h-4 w-4 shrink-0 accent-orange-600" aria-label={`Select booking #${b.id}`} />
         )}
-        {b.email && <a href={`mailto:${b.email}`} className="max-w-full truncate rounded-lg border border-gray-300 px-2.5 py-1.5 text-gray-700">✉ {b.email}</a>}
+        <button type="button" onClick={selecting ? onPick : onToggle} className="flex min-w-0 flex-1 items-center gap-2.5 text-left" aria-expanded={open}>
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[b.status] || DOT.pending}`} title={b.status} />
+          <span className="w-[4.5rem] shrink-0 text-xs leading-tight sm:w-28">
+            {showDate && <span className="block font-semibold text-gray-800">{fmtDay(b.start_date)}</span>}
+            <span className={`block font-semibold ${isSafari ? (b.time_slot === "Evening" ? "text-indigo-700" : "text-orange-700") : "text-sky-700"}`}>{when}</span>
+            {isSafari && b.pickup_time && <span className="block text-[11px] text-green-700">⏰ {b.pickup_time}</span>}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className={`block truncate text-sm font-semibold ${b.status === "cancelled" ? "text-gray-400 line-through" : "text-gray-900"}`}>{b.name || "Unknown"}</span>
+            <span className="block truncate text-xs text-gray-500">
+              {b.item_name || (isSafari ? "Safari" : "Stay")} · {guests} · #{b.id}
+            </span>
+          </span>
+          <span className="hidden w-32 shrink-0 truncate text-xs text-gray-500 lg:block">{b.contact}</span>
+          <span className="shrink-0 text-right">
+            <span className="block text-sm font-bold text-gray-900">{money(b.amount)}</span>
+            <span className={`block text-[11px] font-semibold capitalize ${STATUS_TEXT[b.status] || ""}`}>{b.status}</span>
+          </span>
+        </button>
+        {/* Laptop: answer a request without opening it */}
+        {!selecting && b.status === "pending" && (
+          <span className="hidden shrink-0 gap-1.5 md:flex">
+            <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">Reject</button>
+            <button type="button" disabled={busy} onClick={() => onConfirm(b)} className="rounded-md bg-green-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-green-700">Confirm</button>
+          </span>
+        )}
+        {!selecting && <span className={`shrink-0 text-gray-400 transition ${open ? "rotate-180" : ""}`} aria-hidden>▾</span>}
       </div>
 
-      {b.status === "cancelled" && b.cancel_reason && <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs text-red-800">Reason: {b.cancel_reason}</p>}
+      {/* Details: only for the row you open */}
+      {open && !selecting && (
+        <div className="space-y-2.5 px-3 pb-3 pl-8 text-sm">
+          <div className="text-gray-700">
+            <span className="font-medium">{fmtDayLong(b.start_date)}</span>
+            {!isSafari && b.end_date && <span> → {fmtDayLong(b.end_date)}</span>}
+            <span className="text-gray-400"> · {relative(b.start_date)}</span>
+          </div>
+          <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+            {phone && <a href={`tel:+91${phone}`} className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-800">📞 {b.contact}</a>}
+            {phone && (
+              <a
+                href={`https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${b.name || ""}, this is Jawai Unfiltered about your booking #${b.id}.`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-md border border-green-300 bg-green-50 px-2.5 py-1.5 text-green-800"
+              >
+                WhatsApp
+              </a>
+            )}
+            {b.email && <a href={`mailto:${b.email}`} className="max-w-full truncate rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-700">✉ {b.email}</a>}
+          </div>
+          <div className="text-xs text-gray-500">
+            {b.user_type === "member" ? "Has an account" : "Guest (no account)"} · booked {bookedAgo(b.created_at)}
+          </div>
+          {b.status === "cancelled" && b.cancel_reason && <p className="rounded-md bg-red-50 px-2.5 py-1.5 text-xs text-red-800">Reason: {b.cancel_reason}</p>}
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
-        <span className="text-[11px] text-gray-400">Booked {bookedAgo(b.created_at)}</span>
-        <div className="flex gap-2">
-          {b.status === "pending" && (
-            <>
-              <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50">Reject</button>
-              <button type="button" disabled={busy} onClick={() => onConfirm(b)} className="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-700">Confirm</button>
-            </>
-          )}
-          {b.status === "confirmed" && (
-            <>
-              {isSafari && (
-                <button type="button" disabled={busy} onClick={() => onPickup(b)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50">
-                  {b.pickup_time ? "Change pickup" : "Set pickup"}
-                </button>
-              )}
-              <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-lg px-2 py-1.5 text-sm text-gray-500 hover:text-red-700">Cancel</button>
-            </>
-          )}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {b.status === "pending" && (
+              <>
+                <button type="button" disabled={busy} onClick={() => onConfirm(b)} className="rounded-md bg-green-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-700">Confirm</button>
+                <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50">Reject</button>
+              </>
+            )}
+            {b.status === "confirmed" && (
+              <>
+                {isSafari && (
+                  <button type="button" disabled={busy} onClick={() => onPickup(b)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+                    {b.pickup_time ? "Change pickup" : "Set pickup"}
+                  </button>
+                )}
+                <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:text-red-700">Cancel booking</button>
+              </>
+            )}
+            <button type="button" disabled={busy} onClick={onDelete} className="ml-auto rounded-md px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">🗑 Delete</button>
+          </div>
         </div>
-      </div>
-    </article>
+      )}
+    </li>
   );
 }
