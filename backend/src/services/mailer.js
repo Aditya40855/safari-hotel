@@ -461,9 +461,26 @@ const generateAdminBookingAlert = (b) => {
   });
 };
 
+// Tell the server bot when emails fail (at most once every 30 minutes),
+// so a broken email key is noticed the same day, not weeks later.
+let lastEmailAlert = 0;
+function emailFailed(subject, reason) {
+  if (Date.now() - lastEmailAlert < 30 * 60 * 1000) return;
+  lastEmailAlert = Date.now();
+  const tg = require('./telegram'); // loaded here to keep the two files independent
+  tg.alertInBackground(tg.lines(
+    '📧 <b>Email failed to send</b>',
+    `Subject: ${tg.esc(String(subject || '').slice(0, 140))}`,
+    `Reason: ${tg.esc(String(reason || 'unknown').slice(0, 300))}`,
+    '',
+    'Guests may not be getting booking emails. Check the Resend key / account.',
+  ), 'server');
+}
+
 async function sendNotification(to, subject, html) {
   if (!resend) {
     console.error('❌ Email not sent: RESEND_API_KEY is missing.');
+    emailFailed(subject, 'RESEND_API_KEY is missing on the server');
     return false;
   }
   try {
@@ -477,12 +494,14 @@ async function sendNotification(to, subject, html) {
     });
     if (error) {
       console.error('❌ Resend API Error:', error);
+      emailFailed(subject, error.message || error.name || JSON.stringify(error));
       return false;
     }
     console.log('✅ Email sent via Resend:', data.id, '→', subject);
     return true;
   } catch (error) {
     console.error('❌ Notification Crash:', error.message);
+    emailFailed(subject, error.message);
     return false;
   }
 }

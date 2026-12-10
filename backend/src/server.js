@@ -24,6 +24,8 @@ const {
   ADMIN_EMAIL
 } = require('./services/mailer');
 const telegram = require('./services/telegram');
+const security = require('./services/security');
+const startDailyJobs = require('./jobs/daily');
 
 const db = require("./db"); 
 const cmsPages = require("./cms/routes/pages");
@@ -175,6 +177,14 @@ async function ensureSchema() {
       }
     }
 
+    // Remembers which scheduled Telegram messages were sent (see jobs/daily.js).
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS scheduled_runs (
+        job      VARCHAR(60) PRIMARY KEY,
+        last_key VARCHAR(40) NOT NULL DEFAULT '',
+        ran_at   DATETIME NULL
+      )`);
+
     const [reviewsCheck] = await db.pool.execute(`SHOW TABLES LIKE 'reviews'`);
     if (reviewsCheck.length === 0) {
       console.log("⚠️ Table 'reviews' missing. Creating it...");
@@ -257,8 +267,9 @@ function authenticateToken(req, res, next) {
 
 function requireAdmin(req, res, next) {
   authenticateToken(req, res, () => {
-    if (req.user && req.user.isAdmin) next();
-    else res.status(403).json({ error: "Access denied. Admins only." });
+    if (req.user && req.user.isAdmin) return next();
+    security.adminDenied(req.user?.id, req.originalUrl, clientIp(req), String(req.headers["user-agent"] || ""));
+    res.status(403).json({ error: "Access denied. Admins only." });
   });
 }
 
@@ -325,11 +336,17 @@ app.post("/api/auth/signup", async (req, res) => {
 app.post("/api/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body;
+    const ip = clientIp(req);
+    const ua = String(req.headers["user-agent"] || "");
+    if (security.loginBlocked(ip)) {
+      return res.status(429).json({ error: "Too many wrong passwords. Please wait 15 minutes and try again." });
+    }
     const r = await db.query("SELECT * FROM users WHERE email = ?", [email]);
-    if (r.rows.length === 0) return res.status(400).json({ error: "Invalid credentials" });
+    if (r.rows.length === 0) { security.failedLogin(email, ip, ua); return res.status(400).json({ error: "Invalid credentials" }); }
     const user = r.rows[0];
-    const match = await bcrypt.compare(password, user.password_hash);
-    if (!match) return res.status(400).json({ error: "Invalid credentials" });
+    const match = await bcrypt.compare(String(password || ""), user.password_hash);
+    if (!match) { security.failedLogin(email, ip, ua); return res.status(400).json({ error: "Invalid credentials" }); }
+    security.goodLogin(user, ip, ua);
     const token = jwt.sign({ id: user.id, isAdmin: user.is_admin }, JWT_SECRET, { expiresIn: "7d" });
     delete user.password_hash;
     res.json({ user, token });
@@ -566,6 +583,7 @@ app.post('/api/booking-requests', async (req, res) => {
     }
     // Same limits as bookings, so a bot can't flood the admin list and Telegram.
     if (!requestsPerVisitor(clientIp(req))) {
+      security.rateLimited();
       return res.status(429).json({ error: TOO_MANY });
     }
     // --- Extract flat admin fields from JSON payload (authoritative) ---
@@ -892,6 +910,7 @@ app.post("/api/bookings", async (req, res) => {
     const formMs = Number(req.body.form_ms);
     if (String(req.body.company_website || "").trim() || (Number.isFinite(formMs) && formMs > 0 && formMs < 1500)) {
       console.warn(`🛡️ Booking spam blocked from ${clientIp(req)}`);
+      security.spamBlocked();
       return res.status(201).json({ id: 0, status: "pending" });
     }
     const finalEmail = String(email || userEmail || "").trim();
@@ -932,6 +951,7 @@ app.post("/api/bookings", async (req, res) => {
 
     if (!bookingsPerVisitor(clientIp(req)) || !bookingsPerContact(finalEmail.toLowerCase()) || !bookingsPerContact(phone)) {
       console.warn(`🛡️ Booking rate limit hit from ${clientIp(req)}`);
+      security.rateLimited();
       return res.status(429).json({ error: TOO_MANY });
     }
 
@@ -1066,6 +1086,9 @@ async function sendDueReminders() {
 const runReminders = () => sendDueReminders().catch((e) => console.error("❌ Reminder job error:", e.message));
 setTimeout(runReminders, 60 * 1000);
 setInterval(runReminders, 15 * 60 * 1000);
+
+// Morning brief, evening plan, follow-up nudges, weekly report, security summary.
+const dailyJobs = startDailyJobs({ db, istDate, plainBooking, BOOKING_LIST_SQL });
 
 app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
   try {
