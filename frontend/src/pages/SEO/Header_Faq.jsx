@@ -180,7 +180,7 @@ const faqData = [
   },
   {
     question: "What is the cancellation and refund policy?",
-    answer: "Refunds depend on notice period and booking terms.",
+    answer: "Full refund if you cancel at least 24 hours before a weekday safari, or 2 days before a Saturday or Sunday safari. The refund reaches your account within 48 hours, or you can move the amount to your next safari.",
     isExpandedByDefault: false
   },
   // --- ADDITIONAL ADVANCED SEO FAQS ---

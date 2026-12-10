@@ -286,7 +286,7 @@ export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safar
             </div>
           )}
 
-          <Reassurance kind="safari" />
+          <Reassurance kind="safari" date={date} />
 
           {error && <div className="text-sm text-red-600" role="alert">{error}</div>}
 

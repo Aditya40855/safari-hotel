@@ -63,6 +63,13 @@ function dayParts(value) {
   const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
 }
+// Refund rule (same as the website policy page): full refund if cancelled
+// 24 hours before a weekday safari, 2 days before a Saturday / Sunday safari.
+function cancelNotice(value) {
+  const p = dayParts(value);
+  const day = p ? new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay() : -1;
+  return day === 0 || day === 6 ? '2 days' : '24 hours';
+}
 function formatDate(value, opts = { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) {
   const p = dayParts(value);
   if (!p) return value ? String(value) : '';
@@ -300,7 +307,7 @@ const generateBookingEmail = (b) => {
         isSafari ? 'We check jeep and guide availability for your date and slot.' : 'We check room availability for your dates.',
         "You'll get a confirmation email, and we may call or WhatsApp you to finalise details.",
         isSafari
-          ? 'No payment now. Once we confirm, a small amount secures your jeep &mdash; fully refundable if you cancel 24+ hours before.'
+          ? `No payment now. Once we confirm, a small amount secures your jeep &mdash; fully refundable if you cancel at least ${cancelNotice(b.start_date)} before, or you can move it to another safari.`
           : 'No payment is needed right now.',
       ])}
       ${gap(22)}
@@ -335,7 +342,7 @@ const generateFinalConfirmationEmail = (b, { updated = false } = {}) => {
         'Bring binoculars and a camera with zoom; leopards often sit high on the rocks.',
         b.time_slot === 'Morning' ? 'Mornings in the open jeep can be chilly &mdash; carry a warm layer.' : 'Carry a light jacket &mdash; it cools down quickly after sunset.',
         'Keep a photo ID handy.',
-        'Change of plans? Cancel at least 24 hours before for a full refund.',
+        `Change of plans? Cancel at least ${cancelNotice(b.start_date)} before for a full refund within 48 hours, or move it to another safari.`,
       ]
     : [
         "Share your arrival time with us on WhatsApp so we're ready to welcome you.",
