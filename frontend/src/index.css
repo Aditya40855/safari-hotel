@@ -53,6 +53,7 @@
   --color-dusk-900: #1a1226;
   --color-dusk-800: #2a1a33;
   --color-granite-700: #4a2e3a;
+  --color-saffron-50: #fff5ea;
   --color-saffron-400: #f6b25e;
   --color-saffron-500: #ef8f35;
   --color-saffron-600: #b85614;
@@ -198,4 +199,21 @@
 @media (prefers-reduced-motion: reduce) {
   .ju-lantern, .ju-pop, .ju-slide, .ju-sheet, .ju-stagger > * { animation: none !important; }
   .ju-lantern { opacity: 0.8; }
+}
+
+/* Tailwind v4 draws a plain `border` in the text colour, which showed up as
+   harsh black divider lines. Default every border to the soft sand line used
+   across the site; any explicit border colour class still wins. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-sand-200, currentColor);
+  }
+}
+
+/* Phones: safari and stay pages have their own "Book now" bar with WhatsApp,
+   so the floating buttons would only cover the booking form there. */
+@media (max-width: 767px) {
+  body[data-bookbar] .ju-fab {
+    display: none;
+  }
 }

@@ -79,9 +79,14 @@ export default function ReviewSection({ type, itemId }) {
     }
   }
 
+  // No reviews yet: show nothing to visitors (an empty "0 reviews" block
+  // puts people off). Logged-in guests can still write the first one.
+  if (loading || (reviews.length === 0 && !isLoggedIn)) return null;
+  const empty = reviews.length === 0;
+
   return (
     <div className="mt-12 border-t pt-8">
-      <h2 className="text-2xl font-bold mb-6">Guest Reviews ({reviews.length})</h2>
+      <h2 className="text-2xl font-bold mb-6">{empty ? "Been on this trip? Share your experience" : `Guest Reviews (${reviews.length})`}</h2>
 
       {/* --- REVIEW FORM --- */}
       {isLoggedIn ? (
@@ -137,9 +142,7 @@ export default function ReviewSection({ type, itemId }) {
       {/* --- REVIEWS LIST --- */}
       {loading ? (
         <div>Loading reviews...</div>
-      ) : reviews.length === 0 ? (
-        <div className="text-gray-500 italic">No reviews yet. Be the first!</div>
-      ) : (
+      ) : empty ? null : (
         <div className="space-y-6">
           {reviews.map((r) => (
             <div key={r.id} className="bg-white border-b pb-6">

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { getHotelById } from "../lib/api";
 import BookingWidget from "../components/BookingWidget";
 import Modal from "../components/Modal";
+import { StickyBookBar, rupees } from "../components/booking/BookingBits";
 import ReviewSection from "../components/ReviewSection";
 import SEO from "../components/SEO"; 
 import SafeImage from "@/components/SafeImage";
@@ -77,7 +78,7 @@ export default function HotelDetail() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-6 grid md:grid-cols-2 gap-6">
+    <div className="mx-auto grid max-w-5xl gap-6 px-4 pb-28 pt-6 sm:px-6 md:grid-cols-2 md:pb-10">
       
       {/* 3. Inject SEO Tags */}
       {/* DELETE the two separate SEO components and replace with this ONE */}
@@ -114,7 +115,7 @@ export default function HotelDetail() {
       </div>
 
       <div>
-        <div className="bg-white rounded-lg shadow p-4 border sticky top-24">
+        <div id="book" className="sticky top-24 scroll-mt-24 rounded-2xl border border-sand-200 bg-white p-4 shadow">
           <div className="flex items-center justify-between">
             <div>
               <Price
@@ -137,7 +138,7 @@ export default function HotelDetail() {
                🔒 Secure Booking
             </h3>
             {/* Inline Widget */}
-            <BookingWidget itemId={hotel.id} type="hotel" pricePerNight={
+            <BookingWidget itemId={hotel.id} itemName={hotel.name} type="hotel" pricePerNight={
               hotel.discount_percent
                 ? Math.round(hotel.price - (hotel.price * hotel.discount_percent) / 100)
                 : hotel.price
@@ -150,6 +151,7 @@ export default function HotelDetail() {
       <Modal open={bookOpen} onClose={() => setBookOpen(false)} title={`Book ${hotel.name}`}>
         <BookingWidget
           itemId={hotel.id}
+          itemName={hotel.name}
           type="hotel"
           pricePerNight={
             hotel.discount_percent
@@ -160,11 +162,18 @@ export default function HotelDetail() {
         />
       </Modal>
 
-      {/* Reviews Section - Full Width */}
-      <div className="md:col-span-2 mt-8 pt-8 border-t">
-        <h2 className="text-xl font-bold mb-6">Guest Reviews</h2>
+      {/* Reviews (hidden while there are none) */}
+      <div className="md:col-span-2">
         <ReviewSection type="hotel" itemId={hotel.id} />
       </div>
+
+      <StickyBookBar
+        price={`${rupees(hotel.discount_percent ? Math.round(hotel.price - (hotel.price * hotel.discount_percent) / 100) : hotel.price)} / night`}
+        note="No payment now · we confirm on WhatsApp"
+        onBook={() => document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        targetId="book"
+        waText={`Hi Jawai Unfiltered, I'd like to book ${hotel.name}.`}
+      />
       
     </div>
   );

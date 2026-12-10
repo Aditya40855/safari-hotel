@@ -894,8 +894,10 @@ app.post("/api/bookings", async (req, res) => {
     }
     const { name: itemName, price, discount_percent = 0 } = item.rows[0];
     const unitPrice = Math.round(price - (price * (discount_percent || 0)) / 100);
-    // Stays: the amount is the total for all nights (price is per night).
-    const finalAmount = booking_type === "hotel" ? unitPrice * nights : unitPrice;
+    // Stays: price is per night -> total for all nights.
+    // Safaris: price is per jeep (up to 7 people) -> total for all jeeps.
+    const jeeps = Math.max(1, Math.ceil(guestCount / 7));
+    const finalAmount = booking_type === "hotel" ? unitPrice * nights : unitPrice * jeeps;
 
     if (!bookingsPerVisitor(clientIp(req)) || !bookingsPerContact(finalEmail.toLowerCase()) || !bookingsPerContact(phone)) {
       console.warn(`🛡️ Booking rate limit hit from ${clientIp(req)}`);

@@ -8,6 +8,7 @@ import { API_BASE } from '../lib/api';
 import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
 import { Helmet } from "react-helmet-async";
+import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
 
 export default function SafariDetail() {
@@ -89,6 +90,45 @@ export default function SafariDetail() {
     }
   };
 
+  // FAQ: answers the questions that stop people booking (price, payment, cancelling).
+  const faqs = [
+    {
+      q: "Is the price per person or per jeep?",
+      a: `Per jeep. One jeep seats up to ${JEEP_SEATS} people, so a group of 1 to ${JEEP_SEATS} pays ${rupees(finalPrice)} in total. Bigger groups simply get more jeeps.`,
+    },
+    {
+      q: "Do I have to pay to book?",
+      a: "No. Sending a booking request is free. Once we confirm your safari on call or WhatsApp, you pay a small confirmation amount to secure your jeep.",
+    },
+    {
+      q: "Can I cancel?",
+      a: "Yes. If you cancel at least 24 hours before your safari, you get a full refund.",
+    },
+    {
+      q: "How long is the safari?",
+      a: safari.duration
+        ? `This safari takes about ${safari.duration}.`
+        : "Most safaris take 3 to 4 hours, depending on the slot you choose.",
+    },
+    {
+      q: "When is the best time to visit Jawai for a safari?",
+      a: "October to March has the most pleasant weather and frequent leopard sightings, but safaris run all year round.",
+    },
+    {
+      q: "How will I get my confirmation?",
+      a: "You get an email straight away saying we have your request. Once we confirm, you get a confirmation email and a call or WhatsApp with your pickup time.",
+    },
+  ];
+  const jsonLdFaq = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+
+  const scrollToBooking = () => {
+    document.getElementById("book")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const jsonLdBreadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -115,7 +155,7 @@ export default function SafariDetail() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 grid md:grid-cols-2 gap-8 py-12">
+    <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-8 sm:px-6 md:grid-cols-2 md:pb-12 md:pt-12">
       <Helmet>
         <title>{seoTitle}</title>
         <meta name="description" content={seoDescription} />
@@ -128,7 +168,16 @@ export default function SafariDetail() {
         <meta name="twitter:card" content="summary_large_image" />
         <script type="application/ld+json">{JSON.stringify(jsonLdTouristAttraction)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdBreadcrumb)}</script>
+        <script type="application/ld+json">{JSON.stringify(jsonLdFaq)}</script>
       </Helmet>
+
+      <StickyBookBar
+        price={`${rupees(finalPrice)} / jeep`}
+        note={`Up to ${JEEP_SEATS} people · no payment now`}
+        onBook={scrollToBooking}
+        targetId="book"
+        waText={`Hi Jawai Unfiltered, I'd like to book the ${safariName}.`}
+      />
       
       {/* LEFT COLUMN: Image & Info */}
       <div>
@@ -149,7 +198,16 @@ export default function SafariDetail() {
             <span className="bg-orange-100 text-orange-800 px-2 py-0.5 rounded capitalize">
                 Jawai, Rajasthan
             </span>
-            <span>⏱ {safari.duration}</span>
+            {safari.duration && <span>⏱ {safari.duration}</span>}
+        </div>
+
+        {/* Phones: price and a Book button right away, not after the description */}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-sand-200 bg-white p-4 md:hidden">
+          <div>
+            <div className="text-xl font-black text-stone-900">{rupees(finalPrice)} <span className="text-sm font-semibold text-stone-500">/ jeep</span></div>
+            <div className="text-xs text-stone-500">Up to {JEEP_SEATS} people · free cancellation 24h before</div>
+          </div>
+          <button type="button" onClick={scrollToBooking} className="shrink-0 rounded-xl bg-saffron-600 px-5 py-3 text-sm font-bold text-white shadow-md">Book now</button>
         </div>
 
         <div className="mt-6 prose text-gray-700 leading-relaxed">
@@ -160,58 +218,50 @@ export default function SafariDetail() {
 
       {/* RIGHT COLUMN: Booking Widget */}
       <div className="relative">
-        <div className="sticky top-24 bg-white border rounded-xl p-6 shadow-lg">
-          <div className="flex justify-between items-end mb-6 border-b pb-4">
+        <div id="book" className="sticky top-24 scroll-mt-24 rounded-2xl border border-sand-200 bg-white p-5 shadow-lg sm:p-6">
+          <div className="mb-5 flex items-end justify-between border-b border-sand-200 pb-4">
              <div>
-                <span className="text-gray-500 text-sm">Price per Safari</span>
+                <span className="text-sm text-stone-500">Price per jeep · up to {JEEP_SEATS} people</span>
                 <Price price={safari.price} discount={discount} />
              </div>
-             <div className="text-green-600 text-sm font-medium bg-green-50 px-2 py-1 rounded">
+             <div className="rounded bg-green-50 px-2 py-1 text-sm font-medium text-green-700">
                 Available
              </div>
           </div>
-          
-          <h3 className="text-lg font-semibold mb-4">Book your seat</h3>
+
+          <h2 className="mb-4 text-lg font-bold text-stone-900">Book your safari</h2>
 
           <BookingWidgetSafariSingleDay
-      // THE FIX: The key ensures the form resets on login/logout
-      key={user ? user.id : "guest-safari"} 
-      itemId={safari.id}
-      price={finalPrice}
-      onBooked={() => navigate("/bookings")}
-    />
-          
-          <p className="text-xs text-gray-400 mt-4 text-center">
-            Book Now And Our Agent Will Connect you shortly.
-          </p>
+            // The key resets the form on login/logout
+            key={user ? user.id : "guest-safari"}
+            itemId={safari.id}
+            itemName={safariName}
+            price={finalPrice}
+            onBooked={() => navigate("/bookings")}
+          />
         </div>
       </div>
 
       {/* --- REVIEWS SECTION (Full Width at Bottom) --- */}
-      <div className="col-span-1 md:col-span-2 mt-8 pt-8 border-t">
+      <div className="col-span-1 md:col-span-2">
          <ReviewSection type="safari" itemId={safari.id} />
       </div>
       {/* --------------------------------------------- */}
 
       {/* FAQ Section */}
-      <section className="col-span-1 md:col-span-2 mt-8 pt-8 border-t" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="text-2xl font-semibold mb-4">Frequently Asked Questions</h2>
-        <details className="mb-3">
-          <summary className="cursor-pointer font-medium">What is the typical duration of the safari?</summary>
-          <p className="mt-2 text-gray-700">The safari duration varies but typically lasts between 3 to 6 hours depending on the package selected.</p>
-        </details>
-        <details className="mb-3">
-          <summary className="cursor-pointer font-medium">How do I book a safari?</summary>
-          <p className="mt-2 text-gray-700">You can book your safari seat using the booking widget on this page. Select your preferred date and complete the booking form.</p>
-        </details>
-        <details className="mb-3">
-          <summary className="cursor-pointer font-medium">When is the best time to visit Jawai for a safari?</summary>
-          <p className="mt-2 text-gray-700">The best time to visit Jawai for a safari is from October to March when the weather is pleasant and wildlife sightings are more frequent.</p>
-        </details>
-        <details className="mb-3">
-          <summary className="cursor-pointer font-medium">How will I receive confirmation of my booking?</summary>
-          <p className="mt-2 text-gray-700">After booking, you will receive a confirmation email with your safari details and contact information for the agent.</p>
-        </details>
+      <section className="col-span-1 mt-10 md:col-span-2" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="mb-4 text-2xl font-bold text-stone-900">Questions before you book</h2>
+        <div className="space-y-2.5">
+          {faqs.map((f) => (
+            <details key={f.q} className="group rounded-2xl border border-sand-200 bg-white px-4 py-3.5 open:shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-stone-900 [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand-100 text-saffron-700 transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-2 leading-relaxed text-stone-600">{f.a}</p>
+            </details>
+          ))}
+        </div>
       </section>
       
     </div>
