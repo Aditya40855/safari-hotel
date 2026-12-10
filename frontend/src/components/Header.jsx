@@ -1,5 +1,6 @@
 // src/components/Header.jsx
 import React, { useEffect, useState } from "react";
+import JuMark from "./JuMark";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
@@ -20,12 +21,7 @@ const NAV = [
 function Logo() {
   return (
     <Link to="/" className="flex items-center gap-2" aria-label="Jawai Unfiltered home">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-dusk-900 text-saffron-400">
-        <svg viewBox="0 0 32 32" className="h-5 w-5" fill="currentColor" aria-hidden>
-          <path d="M2 24 C6 14 10 10 14 14 C17 8 22 6 26 12 C28 15 29 19 30 24 Z" opacity=".5" />
-          <circle cx="22" cy="8" r="3" />
-        </svg>
-      </span>
+      <JuMark className="h-9 w-9" />
       <span className="font-display text-lg font-semibold tracking-tight text-stone-900">
         Jawai <span className="text-saffron-700">Unfiltered</span>
       </span>
