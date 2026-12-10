@@ -49,10 +49,10 @@ export default function CommonMistakesBookingJawaiSafari() {
   return (
     <article className="bg-white">
       <Helmet>
-        <title>Common Mistakes Tourists Make While Booking Jawai Safari (2025 Guide)</title>
+        <title>Jawai Safari Booking Mistakes to Avoid (2025 Guide)</title>
         <meta
           name="description"
-          content="Learn the most common mistakes tourists make while booking Jawai Safari. Understand pricing, safety, zones, leopard sightings, and how to avoid poor safari experiences."
+          content="The most common mistakes tourists make when booking a Jawai safari: pricing, safety, zones and sightings, and how to avoid a poor experience."
         />
         <link
           rel="canonical"
@@ -215,7 +215,7 @@ export default function CommonMistakesBookingJawaiSafari() {
       <section className="bg-gray-50 border-t">
         <div className="max-w-5xl mx-auto px-4 py-6 text-sm text-gray-600">
           Written with insights from local Jawai safari coordinators.  
-          Last updated: January 2026.
+          Last updated: October 2026.
         </div>
       </section>
     </article>

@@ -6,7 +6,7 @@ export default function JawaiSafariPriceVsExperience() {
   return (
     <article className="bg-white min-h-screen font-sans antialiased text-slate-800">
       <Helmet>
-        <title>Jawai Safari Price vs Experience | Why Unofficial Quotes Matter</title>
+        <title>Jawai Safari Price vs Experience: Beware Cheap Quotes</title>
         <meta name="description" content="A deep dive into Jawai safari pricing. Understand why unofficial quotes below ₹3,000 impact your experience, safety, and the local leopard conservation model." />
         <link rel="canonical" href="https://www.jawaiunfiltered.com/jawai-guide/price-vs-experience" />
         
@@ -42,7 +42,7 @@ export default function JawaiSafariPriceVsExperience() {
                 "name": "What is the official starting price for a Jawai Safari?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Authorized safari operations in Jawai start at approximately ₹4,000 per jeep. This ensures fair wages, 4x4 vehicle maintenance, and community conservation contributions."
+                  "text": "Authorized safari operations in Jawai start at about ₹3,600 per jeep for a morning or evening drive; longer private safaris cost about ₹5,000–₹7,000 per jeep. This ensures fair wages, 4x4 vehicle maintenance, and community conservation contributions."
                 }
               }
             ]
@@ -68,7 +68,7 @@ export default function JawaiSafariPriceVsExperience() {
             Does a Lower Safari Price Mean a Different Experience in Jawai?
           </h1>
           <p className="text-xs text-slate-600 mt-3">
-            Last updated: January 2026 · Based on current Jawai safari operating practices
+            Last updated: October 2026 · Based on current Jawai safari operating practices
           </p>
           <p className="text-xl text-slate-600 leading-relaxed border-l-4 border-blue-600 pl-6 italic">
             "In Jawai, the price you pay isn't just for a seat in a jeep; it is for the silence of the hills, the skill of the tracker, and the safety of the leopard."
@@ -99,7 +99,7 @@ export default function JawaiSafariPriceVsExperience() {
               Travelers often see quotes in the range of <span className="underline decoration-orange-400">₹2,000 to ₹3,000</span>. These are NOT authorized safari operations. 
             </p>
             <p className="mt-4 text-sm font-bold text-orange-900">
-              👉 In Jawai, safaris priced below ₹4,000 are not part of the recognized operating ecosystem.
+              👉 In Jawai, safaris quoted far below ₹3,500 per jeep are usually not part of the recognized operating ecosystem.
             </p>
             <div className="grid md:grid-cols-2 gap-6 text-sm text-orange-800">
               <div className="bg-white/50 p-4 rounded-lg border border-orange-200">
@@ -118,7 +118,7 @@ export default function JawaiSafariPriceVsExperience() {
         <section className="mb-16 prose prose-slate max-w-none">
           <h2 className="text-3xl font-bold text-slate-900 mb-6 underline decoration-blue-200 underline-offset-8">The Deep Meaning: Why Price Equals Protection</h2>
           <p className="text-lg mb-6 text-slate-700">
-            Jawai is unique because it is <strong>not a National Park</strong>. The leopards live on community land. When you book an authorized safari (₹4,000+), a portion of that fee goes into an informal but vital conservation fund.
+            Jawai is unique because it is <strong>not a National Park</strong>. The leopards live on community land. When you book an authorized safari (about ₹3,600+ per jeep), a portion of that fee goes into an informal but vital conservation fund.
           </p>
           <div className="bg-slate-50 rounded-2xl p-8 border border-slate-100 space-y-6">
             <h3 className="font-bold text-xl text-slate-900">Where Your Money Goes:</h3>
@@ -152,7 +152,7 @@ export default function JawaiSafariPriceVsExperience() {
                 <tr className="bg-slate-900 text-white">
                   <th className="p-5 font-bold uppercase text-xs tracking-widest">Metric</th>
                   <th className="p-5 font-bold uppercase text-xs tracking-widest bg-red-600/20">Unofficial Tour (₹2.5k)</th>
-                  <th className="p-5 font-bold uppercase text-xs tracking-widest bg-blue-600/20">Official Safari (₹4k+)</th>
+                  <th className="p-5 font-bold uppercase text-xs tracking-widest bg-blue-600/20">Official Safari (₹3.6k+ / jeep)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -216,8 +216,8 @@ export default function JawaiSafariPriceVsExperience() {
               <p className="text-sm text-slate-600 leading-relaxed">In the peak season (Oct–Mar), prices are fixed. During the off-season, you might get a ₹500 discount, but anything dropping to ₹2k is a red flag for quality.</p>
             </div>
             <div className="space-y-2">
-              <h3 className="font-bold text-slate-900">Q: Is ₹4,000 charged per person or per jeep?</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">The official starting price of approximately ₹4,000 applies per jeep, regardless of the number of passengers. This ensures fair compensation for guides and vehicle maintenance.</p>
+              <h3 className="font-bold text-slate-900">Q: Is the safari price per person or per jeep?</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">Per jeep. A morning or evening safari costs about ₹3,600–₹5,600 for the whole jeep (up to 7 people), whatever the number of passengers. This ensures fair compensation for guides and vehicle maintenance.</p>
             </div>
             <div className="space-y-2">
               <h3 className="font-bold text-slate-900">Q: Why are Jawai safari prices higher than some other destinations?</h3>

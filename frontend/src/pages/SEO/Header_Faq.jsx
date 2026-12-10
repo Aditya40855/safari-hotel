@@ -7,10 +7,9 @@ import { PageHero, Chips, AccordionItem, CTABand, EmptyState } from "@/component
 const SITE = "https://www.jawaiunfiltered.com";
 
 // Utility to get current month and year for "Last updated"
-const getLastUpdatedString = () => {
-  const now = new Date();
-  return `${now.toLocaleString("default", { month: "long" })} ${now.getFullYear()}`;
-};
+// A fixed date: change it when the answers are reviewed. (It used to show the
+// current month, which Google treats as fake freshness.)
+const getLastUpdatedString = () => "October 2026";
 
 const faqData = [
   // --- LEOPARD SAFARI QUESTIONS ---
@@ -481,7 +480,7 @@ const featuredAnswers = [
   {
     icon: Wallet,
     q: "What does a Jawai safari typically cost?",
-    a: "Safari prices start from ₹3,000–₹7,000 per person depending on season and package.",
+    a: "Prices are per jeep, not per person: about ₹3,600–₹5,600 for a morning or evening leopard safari and ₹5,000–₹7,000 for a longer private safari. One jeep seats up to 7 people.",
     link: "/jawai-guide/safari-pricing-guide",
     linkText: "Full pricing details",
   },
@@ -564,16 +563,16 @@ const FAQPage = () => {
     <div className="min-h-screen bg-sand-50 pb-20">
       <Helmet>
         <title>Frequently Asked Questions | Jawai Leopard Safari & Stays</title>
-        <meta name="description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
+        <meta name="description" content="Real answers from local Jawai safari experts: leopard safari prices, best time to visit, safety, booking, hotels, travel and wildlife sightings." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={`${SITE}/faq`} />
         <meta property="og:type" content="website" />
         <meta property="og:title" content="Jawai Leopard Safari FAQs | Jawai Unfiltered" />
-        <meta property="og:description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
+        <meta property="og:description" content="Real answers from local Jawai safari experts: leopard safari prices, best time to visit, safety, booking, hotels, travel and wildlife sightings." />
         <meta property="og:url" content={`${SITE}/faq`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Jawai Leopard Safari FAQs | Jawai Unfiltered" />
-        <meta name="twitter:description" content="50+ real questions answered by Jawai safari experts. Find answers to common questions about Jawai leopard safaris, hotel bookings, travel logistics, and wildlife sightings." />
+        <meta name="twitter:description" content="Real answers from local Jawai safari experts: leopard safari prices, best time to visit, safety, booking, hotels, travel and wildlife sightings." />
         <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(speakableJsonLd)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbJsonLd)}</script>

@@ -8,10 +8,10 @@ export default function JawaiSafariVsRanthamboreVsGir() {
 
       {/* ================= SEO + SCHEMA ================= */}
       <Helmet>
-        <title>Jawai Safari vs Ranthambore vs Gir – Which Safari Is Best in India?</title>
+        <title>Jawai vs Ranthambore vs Gir: Which Safari Is Best?</title>
         <meta
           name="description"
-          content="Compare Jawai Safari vs Ranthambore vs Gir with honest insights. Leopard vs Tiger vs Lion safari, crowd levels, experience style, photography, and who should choose which."
+          content="Jawai vs Ranthambore vs Gir, honestly compared: leopard vs tiger vs lion safaris, crowds, experience, photography and who should choose which."
         />
         <link
           rel="canonical"
@@ -50,7 +50,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": "Jawai Safari vs Ranthambore vs Gir – Which Safari Is Best in India?",
+            "headline": "Jawai vs Ranthambore vs Gir: Which Safari Is Best?",
             "author": {
               "@type": "Organization",
               "name": "Jawai Unfiltered"
@@ -490,7 +490,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
 
       {/* ================= LAST UPDATED ================= */}
       <p className="text-sm text-gray-600 mt-10">
-        Last updated: February 2026 • Curated by Jawai Unfiltered local team
+        Last updated: October 2026 • Curated by Jawai Unfiltered local team
       </p>
     </article>
   );

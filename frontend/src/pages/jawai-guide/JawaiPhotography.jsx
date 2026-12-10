@@ -45,7 +45,7 @@ export default function JawaiPhotography() {
       question: "Which season is best for Jawai photography?",
       answer: (
         <>
-          October to April offers the best balance of light, wildlife movement, and landscape clarity. For more details on timing, check our <Link to="/jawai-guide/best-time-to-visit-jawai" className="text-green-700 hover:underline">Best Time to Visit Jawai</Link> guide.
+          October to March offers the best balance of light, wildlife movement, and landscape clarity. For more details on timing, check our <Link to="/jawai-guide/best-time-to-visit-jawai" className="text-green-700 hover:underline">Best Time to Visit Jawai</Link> guide.
         </>
       )
     },
@@ -140,10 +140,10 @@ export default function JawaiPhotography() {
   return (
     <>
       <Helmet>
-        <title>Jawai Photography Guide | Best Photo Spots, Landscapes & Light</title>
+        <title>Jawai Photography Guide: Best Spots, Landscapes & Light</title>
         <meta
           name="description"
-          content="A complete Jawai photography guide covering landscapes, wildlife moments, sunrise & sunset spots, village life, and seasonal light conditions in Jawai, Rajasthan."
+          content="Jawai photography guide: landscapes, leopard moments, sunrise and sunset spots, village life and seasonal light in Jawai, Rajasthan."
         />
         <link
           rel="canonical"
@@ -200,7 +200,7 @@ export default function JawaiPhotography() {
                 "name": "Which season is best for Jawai photography?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "October to April offers the best balance of light, wildlife movement, and landscape clarity."
+                  "text": "October to March offers the best balance of light, wildlife movement, and landscape clarity."
                 }
               },
               {
@@ -590,7 +590,7 @@ export default function JawaiPhotography() {
             This guide is based on field observation, seasonal landscape study,
             and on-ground photographic exploration across Jawai’s terrain.
           </p>
-          <p className="mt-2">Last updated: January 2026</p>
+          <p className="mt-2">Last updated: October 2026</p>
         </section>
       </article>
     </>

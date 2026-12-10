@@ -43,6 +43,7 @@ export default function JawaiVsOtherSafaris() {
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
           Jawai Safari vs Other Wildlife Safaris in India (Honest, Ground-Level Comparison)
         </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
           Confused between Jawai, Ranthambore, Gir, Jaisalmer, or Ranakpur? This detailed comparison explains how Jawai Safari is fundamentally different from traditional forest safaris — in terrain, wildlife, experience, ethics, and exclusivity.
         </p>

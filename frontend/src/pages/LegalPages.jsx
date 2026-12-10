@@ -120,7 +120,7 @@ Last updated: January 2026
   return (
     <div className="max-w-6xl mx-auto px-4 py-12 text-gray-800">
       <SEO
-        title="Terms, Privacy, Refund & Delivery Policies"
+        title="Terms, Privacy & Refund Policies"
         description="Booking terms, privacy policy, cancellation and refund rules, and booking delivery details for Jawai Unfiltered safaris and stays in Jawai, Rajasthan."
         canonical="https://www.jawaiunfiltered.com/legal"
       />

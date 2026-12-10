@@ -13,11 +13,11 @@ export default function JawaiSafariPriceCalculatorGuide() {
       <Helmet>
         {/* Core SEO */}
         <title>
-          Jawai Safari Price Calculator Guide | Estimate Jawai Safari Cost
+          Jawai Safari Price Calculator Guide: Estimate Your Cost
         </title>
         <meta
           name="description"
-          content="A complete guide to the Jawai Safari Price Calculator. Learn how safari cost is calculated, stay pricing, jeep safari rates, budget tips, seasonal pricing, and how to plan Jawai safari perfectly."
+          content="How the Jawai Safari Price Calculator works: safari and stay prices, jeep rates, seasonal pricing and budget tips to plan your Jawai trip."
         />
         <link
           rel="canonical"
@@ -109,7 +109,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
               "name": "Is safari cost per person or per jeep?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Safari costs are usually charged per jeep, with shared and private options available."
+                "text": "Per jeep, not per person. A morning or evening leopard safari costs about ₹3,600–₹5,600 per jeep and a longer private safari about ₹5,000–₹7,000 per jeep. One jeep seats up to 7 people."
               }
             },
             {
@@ -150,6 +150,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             Jawai Safari Price Calculator – Complete Planning Guide
           </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
           <p className="text-lg text-gray-700 leading-relaxed">
             Planning a safari in Jawai and confused about pricing? This detailed
             guide explains exactly how Jawai safari costs are calculated, what
@@ -322,7 +323,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
               <ul className="text-gray-700 mb-4 space-y-1 list-disc pl-5">
                 <li>Approximate Budget: ₹5,000 - ₹8,000</li>
                 <li>Ideal For: Solo travelers or backpackers</li>
-                <li>Key Inclusions: Shared jeep safari, eco-friendly budget stay</li>
+                <li>Key Inclusions: Morning or evening jeep safari, eco-friendly budget stay</li>
               </ul>
               <p className="text-sm text-gray-600">
                 Perfect for those seeking authentic wildlife experiences without luxury frills.
@@ -399,7 +400,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
             <div className="grid grid-cols-3 gap-4 text-gray-700 border-b py-2">
               <div>Season</div>
               <div>Monsoon, Summer</div>
-              <div>Peak (Oct–Feb)</div>
+              <div>Peak (Oct–Mar)</div>
             </div>
             <div className="grid grid-cols-3 gap-4 text-gray-700 border-b py-2">
               <div>Safari Type</div>
@@ -428,7 +429,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
             Season-wise Jawai Safari Pricing Guide
           </h2>
 
-          <h3 className="text-xl font-semibold mb-2">Peak Season (Oct–Feb)</h3>
+          <h3 className="text-xl font-semibold mb-2">Peak Season (Oct–Mar)</h3>
           <p className="text-gray-700 mb-4 leading-relaxed">
             This is the most popular time to visit Jawai due to pleasant weather and excellent wildlife visibility. Prices for safaris and stays peak during these months because of high demand. Travelers seeking the best wildlife experience and comfortable stays should plan for this season.
           </p>
@@ -523,7 +524,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
             <div>
               <dt className="font-semibold">Is safari cost per person or per jeep?</dt>
               <dd className="mt-1">
-                Safari costs are generally charged per jeep, which can be shared or private. Per person pricing applies mainly for shared safaris.
+                Per jeep, not per person. A morning or evening leopard safari costs about ₹3,600–₹5,600 per jeep and a longer private safari about ₹5,000–₹7,000 per jeep. One jeep seats up to 7 people.
               </dd>
             </div>
             <div>

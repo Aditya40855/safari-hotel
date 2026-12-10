@@ -37,7 +37,7 @@ export default function BestTimeToVisitJawai() {
         "name": "What is the best time to visit Jawai Leopard Safari?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "October to April is considered the best time to visit Jawai for leopard safaris due to high visibility, pleasant weather, and consistent leopard movement."
+          "text": "October to March is considered the best time to visit Jawai for leopard safaris due to high visibility, pleasant weather, and consistent leopard movement."
         }
       },
       {
@@ -85,7 +85,7 @@ export default function BestTimeToVisitJawai() {
         "name": "How do seasons affect safari pricing in Jawai?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Prices tend to be higher during peak season (October to February) due to demand, while monsoon and summer months may offer better deals but variable wildlife sightings."
+          "text": "Prices tend to be higher during peak season (October to March) due to demand, while monsoon and summer months may offer better deals but variable wildlife sightings."
         }
       },
       {
@@ -103,11 +103,11 @@ export default function BestTimeToVisitJawai() {
     <>
       <Helmet>
         <title>
-          Best Time to Visit Jawai (Month-by-Month Safari & Wildlife Guide) | Jawai Unfiltered
+          Best Time to Visit Jawai (Month by Month) | Jawai Unfiltered
         </title>
         <meta
           name="description"
-          content="Best time to visit Jawai explained month-by-month. Learn about leopard safari seasons, wildlife probabilities, birdwatching, weather, photography tips, FAQs, and expert travel insights."
+          content="Best time to visit Jawai, month by month: leopard safari seasons, sighting chances, weather, birdwatching and photography tips from local experts."
         />
         <link
           rel="canonical"
@@ -140,7 +140,7 @@ export default function BestTimeToVisitJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
           Best Time to Visit Jawai – Complete Wildlife, Safari & Travel Guide
         </h1>
-        <p className="text-sm text-gray-600 mb-4">Last updated: January 2026 • Verified by local Jawai trackers</p>
+        <p className="text-sm text-gray-600 mb-4">Last updated: October 2026 • Verified by local Jawai trackers</p>
 
         <p className="text-gray-700 mb-6">
           Jawai, located in Rajasthan’s unique granite hill landscape, is one of India’s most
@@ -159,7 +159,7 @@ export default function BestTimeToVisitJawai() {
         <section className="bg-green-50 border border-green-200 rounded-lg p-5 mb-10">
           <h2 className="text-xl font-semibold mb-3">Quick Expert Summary</h2>
           <ul className="list-disc ml-6 text-gray-700 space-y-2">
-            <li>Best overall months: <strong>October to April</strong></li>
+            <li>Best overall months: <strong>October to March</strong></li>
             <li>Highest leopard sightings: <strong>March to June</strong></li>
             <li>Best weather for families & luxury stays: <strong>October–February</strong></li>
             <li>Best green landscapes & birdlife: <strong>July–September</strong></li>
@@ -167,7 +167,7 @@ export default function BestTimeToVisitJawai() {
         </section>
 
         <h2 className="text-2xl font-semibold mt-10 mb-4">
-          October to February – Peak Season for First-Time Visitors
+          October to March – Peak Season for First-Time Visitors
         </h2>
         <p className="text-gray-700 mb-4">
           Winter is the most balanced season in Jawai. Leopards are active during morning and

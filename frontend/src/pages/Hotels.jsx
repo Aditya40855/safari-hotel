@@ -93,14 +93,14 @@ export default function Hotels() {
     <div ref={pageRef} className="min-h-screen bg-sand-50 pb-20">
       <Helmet>
         <title>Luxury Heritage Stays in {cityName} | Jawai Unfiltered</title>
-        <meta name="description" content={`Discover luxury heritage stays and hotels in ${cityName}. Book your perfect getaway with Jawai Unfiltered.`} />
+        <meta name="description" content={`Handpicked heritage stays, eco lodges and luxury safari resorts in ${cityName}, Rajasthan, close to the leopard hills. Plan your stay with a local team.`} />
         <link rel="canonical" href={pageUrl} />
         <meta property="og:title" content={`Luxury Heritage Stays in ${cityName} | Jawai Unfiltered`} />
-        <meta property="og:description" content={`Discover luxury heritage stays and hotels in ${cityName}. Book your perfect getaway with Jawai Unfiltered.`} />
+        <meta property="og:description" content={`Handpicked heritage stays, eco lodges and luxury safari resorts in ${cityName}, Rajasthan, close to the leopard hills. Plan your stay with a local team.`} />
         <meta property="og:url" content={pageUrl} />
         <meta property="og:type" content="website" />
         <meta name="twitter:title" content={`Luxury Heritage Stays in ${cityName} | Jawai Unfiltered`} />
-        <meta name="twitter:description" content={`Discover luxury heritage stays and hotels in ${cityName}. Book your perfect getaway with Jawai Unfiltered.`} />
+        <meta name="twitter:description" content={`Handpicked heritage stays, eco lodges and luxury safari resorts in ${cityName}, Rajasthan, close to the leopard hills. Plan your stay with a local team.`} />
         <script type="application/ld+json">
           {JSON.stringify({ "@context": "https://schema.org", "@type": "ItemList", "itemListElement": hotelItemList })}
         </script>

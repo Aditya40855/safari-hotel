@@ -289,7 +289,7 @@ export default function DriverAndFamilyFacilitiesInJawai() {
             <p><strong>Does this affect safari pricing?</strong><br />No, these facilities are provided as part of our coordination.</p>
           </div>
           <p className="text-sm text-gray-600 mt-6">
-            Last updated based on on-ground coordination in Jawai.
+            Last updated: October 2026 · Based on on-ground coordination in Jawai.
           </p>
         </div>
       </section>
