@@ -6,6 +6,17 @@ export const JEEP_SEATS = 7;
 export const jeepsFor = (guests) => Math.max(1, Math.ceil((Number(guests) || 1) / JEEP_SEATS));
 export const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
+// Refund rule: full refund if cancelled 24 hours before a weekday safari,
+// 2 days before a Saturday / Sunday safari. Keep in step with the policy page
+// (LegalPages.jsx) and the emails (backend mailer.js).
+export const isWeekend = (ymd) => {
+  if (!ymd) return false;
+  const day = new Date(`${ymd}T12:00:00`).getDay();
+  return day === 0 || day === 6;
+};
+export const cancelRule = (ymd) =>
+  !ymd ? "24h before (2 days for Sat/Sun)" : isWeekend(ymd) ? "2 days before (weekend)" : "24 hours before";
+
 // Shared look for booking inputs: 16px text so phones don't zoom in.
 export const inputClass =
   "w-full rounded-xl border border-sand-200 bg-white px-3.5 py-3 text-base text-stone-900 placeholder:text-stone-400 focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-500/20";
@@ -30,13 +41,13 @@ export function saveContact(c) {
 }
 
 // The promises next to the booking button. Keep them true to how we work.
-export function Reassurance({ kind = "safari" }) {
+export function Reassurance({ kind = "safari", date = "" }) {
   const items =
     kind === "safari"
       ? [
           ["No payment now", "Send a request; nothing is charged."],
           ["Confirmed on call / WhatsApp", "Then a small amount secures your jeep."],
-          ["Free cancellation", "Full refund if you cancel 24+ hours before."],
+          ["Free cancellation", `Full refund if you cancel ${cancelRule(date)}. Or move it to another day.`],
         ]
       : [
           ["No payment now", "Send a request; nothing is charged."],

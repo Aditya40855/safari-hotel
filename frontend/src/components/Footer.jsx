@@ -104,9 +104,9 @@ export default function Footer() {
           <h2 className="text-white font-bold text-lg mb-4">Support</h2>
           <ul className="space-y-3 text-sm">
             <li><Link to="/contact" className="hover:text-saffron-700 transition-colors">Contact Us</Link></li>
-            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link></li>
-            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Terms & Conditions</Link></li>
-            <li><Link to="/legal" className="hover:text-saffron-700 transition-colors">Cancellation Policy</Link></li>
+            <li><Link to="/legal#privacy" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link></li>
+            <li><Link to="/legal#terms" className="hover:text-saffron-700 transition-colors">Terms & Conditions</Link></li>
+            <li><Link to="/legal#refund" className="hover:text-saffron-700 transition-colors">Cancellation Policy</Link></li>
           </ul>
         </nav>
 
@@ -143,10 +143,10 @@ export default function Footer() {
         className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-4 text-xs text-gray-400 mt-6 border-t border-gray-800 pt-4"
         aria-label="Legal and registration information"
       >
-        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Terms of Service</Link>
-        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link>
-        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Refund & Cancellation</Link>
-        <Link to="/legal" className="hover:text-saffron-700 transition-colors">Shipping Policy</Link>
+        <Link to="/legal#terms" className="hover:text-saffron-700 transition-colors">Terms of Service</Link>
+        <Link to="/legal#privacy" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link>
+        <Link to="/legal#refund" className="hover:text-saffron-700 transition-colors">Refund & Cancellation</Link>
+        <Link to="/legal#shipping" className="hover:text-saffron-700 transition-colors">Shipping Policy</Link>
         <span className="text-gray-600" aria-hidden="true">|</span>
         <span className="text-gray-400 font-medium">Registration: UDYAM-RJ-22-0193418</span>
       </nav>

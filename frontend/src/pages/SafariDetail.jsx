@@ -102,7 +102,7 @@ export default function SafariDetail() {
     },
     {
       q: "Can I cancel?",
-      a: "Yes. If you cancel at least 24 hours before your safari, you get a full refund.",
+      a: "Yes. Cancel at least 24 hours before a weekday safari, or 2 days before a Saturday or Sunday safari, and you get a full refund within 48 hours. You can also move the amount to another safari instead.",
     },
     {
       q: "How long is the safari?",
@@ -205,7 +205,7 @@ export default function SafariDetail() {
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-sand-200 bg-white p-4 md:hidden">
           <div>
             <div className="text-xl font-black text-stone-900">{rupees(finalPrice)} <span className="text-sm font-semibold text-stone-500">/ jeep</span></div>
-            <div className="text-xs text-stone-500">Up to {JEEP_SEATS} people · free cancellation 24h before</div>
+            <div className="text-xs text-stone-500">Up to {JEEP_SEATS} people · free cancellation</div>
           </div>
           <button type="button" onClick={scrollToBooking} className="shrink-0 rounded-xl bg-saffron-600 px-5 py-3 text-sm font-bold text-white shadow-md">Book now</button>
         </div>

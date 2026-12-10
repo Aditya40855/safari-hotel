@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ShieldCheck, FileText, RefreshCcw, Truck, Mail } from 'lucide-react';
 import SEO from '../components/SEO';
 
 const LegalPages = () => {
   const [activeTab, setActiveTab] = useState('terms');
+  // /legal#refund (or #privacy, #shipping) opens that policy directly.
+  const { hash } = useLocation();
+  useEffect(() => {
+    const key = hash.replace('#', '');
+    if (['terms', 'privacy', 'refund', 'shipping'].includes(key)) setActiveTab(key);
+  }, [hash]);
 
   const policies = {
     terms: {
@@ -63,26 +70,33 @@ Last updated: January 2026
       title: "Cancellation & Refund",
       icon: <RefreshCcw size={20} />,
       content: `
-Our cancellation and refund policy is designed to be fair and transparent:
+Our cancellation and refund policy is simple and fair. Booking a safari is free; once we confirm it, you pay a small confirmation amount to secure your jeep. That amount is fully refundable when you cancel in time:
 
-1. 30+ Days Before Travel:
-   90% refund (10% administrative and processing fee).
+1. Safaris on a weekday (Monday to Friday):
+   Cancel at least 24 hours before your safari for a 100% refund.
 
-2. 15–29 Days Before Travel:
-   50% refund.
+2. Safaris on a Saturday or Sunday:
+   Cancel at least 2 days (48 hours) before your safari for a 100% refund.
 
-3. 7–14 Days Before Travel:
-   25% refund.
+3. Refund timing:
+   Your refund reaches your account within 48 hours of your cancellation request.
 
-4. Less Than 7 Days:
-   No refund applicable.
+4. Prefer to come another day?
+   Instead of a refund, you can move the amount to your next safari with us. Just tell us when you cancel.
+
+5. Late cancellations:
+   Cancellations made after these times are not eligible for a refund.
+
+How to cancel:
+• Cancel from "My bookings" on our website, or
+• Message us on WhatsApp or email info@jawaiunfiltered.com with your booking ID.
 
 Important Notes:
-• Government permit fees are non-refundable in all cases.
-• Refunds are processed within 7–10 business days to the original payment method.
+• If we or the forest department cancel a safari (for example due to weather or park closure), you get a full refund or a free new date, whichever you prefer.
 • Date changes are subject to availability and forest department approval.
+• Hotel stays: the cancellation terms for your stay are shared with you when we confirm the booking.
 
-Last updated: January 2026
+Last updated: December 2026
       `
     },
     shipping: {
