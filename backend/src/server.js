@@ -23,6 +23,7 @@ const {
   generateReminderEmail,
   ADMIN_EMAIL
 } = require('./services/mailer');
+const telegram = require('./services/telegram');
 
 const db = require("./db"); 
 const cmsPages = require("./cms/routes/pages");
@@ -312,6 +313,7 @@ app.post("/api/auth/signup", async (req, res) => {
     );
     const userId = r.rows.insertId;
     const token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: "7d" });
+    telegram.alertInBackground(telegram.signupText({ name, email, phone }));
     try {
       const welcomeHtml = generateWelcomeEmail(name);
       await sendNotification(email, "Welcome to Jawai Unfiltered", welcomeHtml);
@@ -562,6 +564,10 @@ app.post('/api/booking-requests', async (req, res) => {
     if (!calculator || !pricing) {
       return res.status(400).json({ error: "Missing required fields: calculator and pricing" });
     }
+    // Same limits as bookings, so a bot can't flood the admin list and Telegram.
+    if (!requestsPerVisitor(clientIp(req))) {
+      return res.status(429).json({ error: TOO_MANY });
+    }
     // --- Extract flat admin fields from JSON payload (authoritative) ---
     const guestName = guest?.name || null;
     const guestPhone = guest?.phone || null;
@@ -630,6 +636,18 @@ app.post('/api/booking-requests', async (req, res) => {
         confidenceScore
       ]
     );
+    const requestSource = BOOKING_REQUEST_SOURCES.includes(req.body.source) ? req.body.source : "price_calculator";
+    // Only real plans (the calculator always sends a name and phone) reach Telegram.
+    if (guestName || guestPhone) telegram.alertInBackground(telegram.requestText({
+      ...mapBookingRequest({
+        id: result.insertId, status: "new", source: requestSource, calculator, pricing,
+        guest_name: guestName, guest_phone: guestPhone, guest_email: guestEmail,
+        stay_name: stayName, safari_name: safariName,
+        budget_amount: budgetAmount, estimated_total: estimatedTotal, confidence_score: confidenceScore,
+      }),
+      nights: Number(calculator?.nights) || 0,
+      estimate: pricing?.estimate || null,
+    }));
     res.json({ success: true, id: result.insertId });
   } catch (err) {
     console.error("❌ Booking request failed:", err);
@@ -810,6 +828,7 @@ const MIN = 60 * 1000;
 const bookingsPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 5 }, { ms: 24 * 60 * MIN, max: 20 }]);
 // Stops one inbox or phone being flooded with emails from many addresses.
 const bookingsPerContact = makeLimiter([{ ms: 60 * MIN, max: 3 }, { ms: 24 * 60 * MIN, max: 8 }]);
+const requestsPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 5 }, { ms: 24 * 60 * MIN, max: 20 }]);
 const TOO_MANY = "Too many booking requests. Please wait a little, or WhatsApp us on +91 77425 40855.";
 
 // Emails go out after the response is sent, so a slow or failing mail
@@ -935,6 +954,7 @@ app.post("/api/bookings", async (req, res) => {
     sendBookingEmailsInBackground(async () => {
       const kind = booking_type === "safari" ? "Safari" : "Stay";
       await sendNotification(finalEmail, `We've got your ${kind.toLowerCase()} request – ${itemName || kind}, ${shortDate(start_date)} (#${bookingId})`, generateBookingEmail(booking));
+      telegram.alertInBackground(telegram.bookingText({ ...booking, nights }));
       await sendNotification(ADMIN_EMAIL, `New ${kind.toLowerCase()} booking #${bookingId} – ${finalName}, ${shortDate(start_date)}${slot ? ` ${slot}` : ''}`, generateAdminBookingAlert(booking));
     });
 
@@ -1040,7 +1060,9 @@ app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
     const check = await db.query("SELECT * FROM bookings WHERE id = ?", [req.params.id]);
     if (!check.rows.length) return res.status(404).json({ error: "Booking not found" });
     if (!req.user.isAdmin && check.rows[0].user_id !== req.user.id) return res.status(403).json({ error: "Forbidden" });
+    const removed = req.user.isAdmin ? null : await bookingWithItem(req.params.id);
     await db.query("DELETE FROM bookings WHERE id = ?", [req.params.id]);
+    if (removed && removed.status !== "cancelled") telegram.alertInBackground(telegram.guestCancelText(removed));
     res.json({ success: true });
   } catch (err) { res.status(500).json({ error: "db error" }); }
 });
