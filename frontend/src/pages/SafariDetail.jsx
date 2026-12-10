@@ -2,6 +2,7 @@ import { ASSET_BASE } from "../lib/api";
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getSafariById } from "../lib/api";
+import { initialItem } from "../lib/initialData";
 import BookingWidgetSafariSingleDay from "../components/BookingWidgetSafariSingleDay";
 import ReviewSection from "../components/ReviewSection"; // Import Reviews
 import { API_BASE } from '../lib/api';
@@ -16,20 +17,24 @@ export default function SafariDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const [safari, setSafari] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Pre-built pages carry this safari in the HTML (see scripts/prerender.mjs),
+  // so the page shows at once and Google reads it without running JS.
+  const [safari, setSafari] = useState(() => initialItem("safari", id));
+  const [loading, setLoading] = useState(() => !initialItem("safari", id));
   const [error, setError] = useState("");
 
   useEffect(() => {
     let mounted = true;
-    setLoading(true);
+    // still fetch fresh data, but keep showing the pre-built copy meanwhile
+    if (!initialItem("safari", id)) setLoading(true);
     setError("");
 
     getSafariById(id)
       .then((data) => { if (mounted) setSafari(data || null); })
       .catch((err) => {
         console.error("Failed to load safari:", err);
-        if (mounted) setError("Could not load safari details.");
+        // keep the pre-built copy if a refresh fails
+        if (mounted && !initialItem("safari", id)) setError("Could not load safari details.");
       })
       .finally(() => mounted && setLoading(false));
 
