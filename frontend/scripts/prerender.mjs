@@ -1,7 +1,8 @@
 // Build step: render each public page to static HTML.
 //   dist/index.html            -> the homepage, pre-rendered
 //   dist/<path>/index.html     -> every other public page
-//   dist/app.html              -> empty shell for all other URLs (login, admin, detail pages)
+//   dist/safaris/<slug>/...    -> each live safari / stay, with its data baked in
+//   dist/app.html              -> empty shell for all other URLs (login, admin, new detail pages)
 // nginx serves $uri/index.html when it exists, otherwise /app.html.
 import fs from "node:fs";
 import path from "node:path";
@@ -79,10 +80,22 @@ const PAGE_DATA = {
   "/": live.safaris && live.hotels ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4) } : null,
 };
 
+// Each safari / stay gets its own pre-built page with its data baked in, so
+// Google sees the full page (heading, text, price, schema) without JavaScript.
+// A safari added later falls back to the app shell until the next deploy.
+const DETAIL_ROUTES = [];
+for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
+  for (const row of live[kind] || []) {
+    const url = `/${kind}/${row.slug || row.id}`;
+    DETAIL_ROUTES.push(url);
+    PAGE_DATA[url] = { [key]: row };
+  }
+}
+
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
-for (const url of ROUTES) {
+for (const url of [...ROUTES, ...DETAIL_ROUTES]) {
   globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
   const { html, helmet } = await render(url);
   globalThis.__JU_DATA__ = undefined;
@@ -128,11 +141,7 @@ function priority(url) {
   return "0.7";
 }
 
-const urls = [
-  ...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)),
-  ...(live.safaris || []).map((r) => `/safaris/${r.slug || r.id}`),
-  ...(live.hotels || []).map((r) => `/hotels/${r.slug || r.id}`),
-];
+const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES];
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls

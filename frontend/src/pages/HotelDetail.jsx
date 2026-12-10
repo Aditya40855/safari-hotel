@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getHotelById } from "../lib/api";
+import { initialItem } from "../lib/initialData";
 import BookingWidget from "../components/BookingWidget";
 import Modal from "../components/Modal";
 import { StickyBookBar, rupees } from "../components/booking/BookingBits";
@@ -12,8 +13,9 @@ import Price from "../components/Price";
 
 export default function HotelDetail() {
   const { id } = useParams();
-  const [hotel, setHotel] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Pre-built pages carry this stay in the HTML (see scripts/prerender.mjs).
+  const [hotel, setHotel] = useState(() => initialItem("hotel", id));
+  const [loading, setLoading] = useState(() => !initialItem("hotel", id));
   const [bookOpen, setBookOpen] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,12 +24,13 @@ export default function HotelDetail() {
 
   useEffect(() => {
     let mounted = true;
-    setLoading(true);
+    if (!initialItem("hotel", id)) setLoading(true);
     getHotelById(id)
       .then((h) => { if (mounted) setHotel(h); })
       .catch((err) => {
         console.error("hotel load error", err);
-        if (mounted) setError("Could not load hotel");
+        // keep the pre-built copy if a refresh fails
+        if (mounted && !initialItem("hotel", id)) setError("Could not load hotel");
       })
       .finally(() => { if (mounted) setLoading(false); });
 
