@@ -54,10 +54,10 @@ export default function IsJawaiSafariWorthIt() {
         "@type": "Article",
         "@id": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-it/#article",
         "headline": "Is Jawai Safari Worth It? 2026 Comparison Guide",
-        "description": "Deciding between Jawai and National Parks? Explore our 2026 guide to understand why Jawai Leopard Safari offers unique experiences for families, photographers, and slow travelers.",
+        "description": "Jawai or a national park? Our 2026 guide explains why the Jawai leopard safari suits families, photographers and slow travellers.",
         "author": { "@type": "Organization", "name": "Jawai Unfiltered" },
         "datePublished": "2025-01-15T08:00:00+08:00",
-        "dateModified": "2026-02-01T10:00:00+08:00",
+        "dateModified": "2026-10-01",
         "publisher": {
           "@type": "Organization",
           "name": "Jawai Unfiltered",
@@ -90,10 +90,10 @@ export default function IsJawaiSafariWorthIt() {
   return (
     <>
       <Helmet>
-        <title>Is Jawai Safari Worth It? 2026 Comparison with National Parks</title>
+        <title>Is Jawai Safari Worth It? 2026 vs National Parks</title>
         <meta
           name="description"
-          content="Deciding between Jawai and National Parks? Explore our 2026 guide to understand why Jawai Leopard Safari offers unique experiences for families, photographers, and slow travelers."
+          content="Jawai or a national park? Our 2026 guide explains why the Jawai leopard safari suits families, photographers and slow travellers."
         />
         <link rel="canonical" href="https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-it" />
         <script type="application/ld+json">{JSON.stringify(seoGraph)}</script>
@@ -117,6 +117,7 @@ export default function IsJawaiSafariWorthIt() {
           <h1 className="text-4xl md:text-6xl font-black text-slate-900 leading-tight">
             Is Jawai Safari <span className="text-emerald-700">Worth It</span> Compared to Other Safaris in India?
           </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
           <p className="text-xl text-slate-600 leading-relaxed font-medium">
             Most travelers compare Jawai to traditional Tiger reserves. But the 2026 reality 
             is that Jawai offers a completely different psychological experience. Here is 

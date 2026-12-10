@@ -128,7 +128,7 @@ export default function TravelSafetyInJawai() {
         <p className="text-gray-700 text-sm mt-4">
           Information compiled with input from local Jawai drivers and on‑ground coordination teams.
         </p>
-        <p className="text-sm text-gray-600 mt-3">Last updated: January 2026</p>
+        <p className="text-sm text-gray-600 mt-3">Last updated: October 2026</p>
       </section>
 
       {/* JSON-LD Breadcrumb Schema */}

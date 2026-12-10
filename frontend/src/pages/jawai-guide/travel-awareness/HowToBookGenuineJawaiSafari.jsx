@@ -116,7 +116,7 @@ const HowToBookGenuineJawaiSafari = () => {
         <title>How to Book a Genuine Jawai Safari (Avoid Fake Operators)</title>
         <meta
           name="description"
-          content="Learn how to book a genuine Jawai safari with official confirmation, digital bills, and safe payment. Avoid fake operators and ensure a secure wildlife experience for your family."
+          content="How to book a genuine Jawai safari: official confirmation, digital bills and safe payment. Avoid fake operators and keep your family safe."
         />
         <link
           rel="canonical"
@@ -350,7 +350,7 @@ const HowToBookGenuineJawaiSafari = () => {
           <span className="block mb-1">
             Written with local Jawai safari coordinators and on-ground trackers.
           </span>
-          <span className="block mb-2">Last updated: January 2026</span>
+          <span className="block mb-2">Last updated: October 2026</span>
           <div className="flex justify-center gap-4 text-sm underline">
             <Link to="/jawai-guide">Jawai Travel Guide</Link>
             <Link to="/jawai-guide/travel-awareness">Travel Awareness Hub</Link>

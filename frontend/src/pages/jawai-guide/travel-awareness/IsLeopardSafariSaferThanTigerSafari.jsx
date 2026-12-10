@@ -7,11 +7,11 @@ export default function IsLeopardSafariSaferThanTigerSafari() {
     <>
       <Helmet>
         <title>
-          Is Leopard Safari Safer Than Tiger Safari? | Jawai Safari Safety Guide
+          Is a Leopard Safari Safer Than a Tiger Safari?
         </title>
         <meta
           name="description"
-          content="Is leopard safari safe compared to tiger safari? A calm, experience-based comparison explaining animal behavior, safari structure, and why Jawai leopard safari is considered one of the safest in India."
+          content="Is a leopard safari safer than a tiger safari? A calm comparison of animal behaviour and safari structure, and why Jawai is one of India's safest."
         />
          <link
           rel="canonical"
@@ -67,7 +67,7 @@ export default function IsLeopardSafariSaferThanTigerSafari() {
               }
             },
             "datePublished": "2026-02-01",
-            "dateModified": "2026-02-01",
+            "dateModified": "2026-10-01",
             "mainEntityOfPage":
               "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/leopard-vs-tiger-safari-safety",
             "mainEntity": {
@@ -211,6 +211,7 @@ export default function IsLeopardSafariSaferThanTigerSafari() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
           Is Leopard Safari Safer Than Tiger Safari?
         </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
 
         <p className="text-lg text-gray-600 mb-10">
           A calm, experience-based comparison explaining how animal behavior and

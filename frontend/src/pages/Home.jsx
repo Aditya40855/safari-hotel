@@ -332,7 +332,7 @@ export default function Home() {
   return (
     <div ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
       <SEO
-        title="Book Leopard Safaris & Luxury Stays in Jawai"
+        title="Jawai Leopard Safari Booking & Stays"
         description="Leopard safaris in open gypsies and handpicked heritage stays in Jawai, Rajasthan, planned by a local Jawai team. Free trip planning, no payment to enquire."
         schema={homeSchema}
         extraSchema={[homeSchema, breadcrumbSchema, organizationSchema, faqSchema, itemListSchema]}
@@ -533,7 +533,7 @@ export default function Home() {
               { icon: Mountain, t: "Granite hill country", d: "Leopards rest on the rocks at dawn and dusk — often in plain view." },
               { icon: Droplets, t: "Jawai Bandh", d: "A vast reservoir home to mugger crocodiles and beautiful sunsets." },
               { icon: Bird, t: "Winter birdlife", d: "Flamingos, cranes and other migrants visit in the cooler months." },
-              { icon: Sunrise, t: "Best: Oct – Apr", d: "Pleasant weather. Early mornings and late evenings are ideal." },
+              { icon: Sunrise, t: "Best: Oct – Mar", d: "Pleasant weather. Early mornings and late evenings are ideal." },
             ].map(({ icon: Icon, t, d }) => (
               <div key={t} className="rounded-3xl bg-sand-100/70 p-4 sm:p-5 ring-1 ring-sand-200">
                 <Icon size={22} className="text-saffron-700" />
@@ -607,7 +607,7 @@ export default function Home() {
           Experience the thrill of authentic Jawai leopard safaris guided by local experts, and unwind in handpicked luxury resorts nestled in the heart of Rajasthan. Discover the unique biodiversity and mesmerizing landscapes of Jawai, where wildlife roams freely and every safari promises an unforgettable adventure. Our platform connects you with verified hotels and heritage stays, ensuring both comfort and safety. Trust Jawai Unfiltered for secure bookings, expert travel advice, and a seamless journey into Rajasthan’s wild beauty. Book your next wildlife escape with confidence and explore the best of Jawai’s safaris and luxury hospitality.
         </p>
         <p>
-          Looking for the best leopard safari in Jawai? We offer easy Jawai Bandh safari booking, transparent Jawai safari price per person, and exclusive access to luxury wildlife resorts in Rajasthan. Choose from private jeep safari Jawai experiences or stay at the finest luxury hotels near Jawai Bandh for an unforgettable adventure in the heart of Rajasthan’s wilderness.
+          Looking for the best leopard safari in Jawai? We offer easy Jawai Bandh safari booking, transparent Jawai safari prices per jeep, and exclusive access to luxury wildlife resorts in Rajasthan. Choose from private jeep safari Jawai experiences or stay at the finest luxury hotels near Jawai Bandh for an unforgettable adventure in the heart of Rajasthan’s wilderness.
         </p>
       </section>
     </div>

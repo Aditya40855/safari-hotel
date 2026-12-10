@@ -124,15 +124,15 @@ export default function Safaris() {
   return (
     <div ref={pageRef} className="min-h-screen bg-sand-50 pb-20">
       <Helmet>
-        <title>Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences</title>
+        <title>Jawai Leopard Safaris: Morning, Evening & Private</title>
         <meta name="description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
         <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content="Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences" />
+        <meta property="og:title" content="Jawai Leopard Safaris: Morning, Evening & Private" />
         <meta property="og:description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonicalUrl} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Safari Adventures | Safari Tours, Wildlife Safaris & Jawai Experiences" />
+        <meta name="twitter:title" content="Jawai Leopard Safaris: Morning, Evening & Private" />
         <meta name="twitter:description" content="Discover amazing safari tours, wildlife safaris, and Jawai adventures with expert guides. Book your wild tour today and explore nature like never before." />
         <script type="application/ld+json">{JSON.stringify(jsonLdCollectionPage)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdItemList)}</script>

@@ -8,10 +8,10 @@ export default function JawaiSafariPackage() {
       
       {/* SEO HEAD */}
       <Helmet>
-        <title>Jawai Safari Packages 2026 | Budget, Luxury & Custom Leopard Safari Tours</title>
+        <title>Jawai Safari Packages 2026: Budget, Luxury & Custom</title>
         <meta
           name="description"
-          content="Explore detailed Jawai Safari Packages including budget, luxury, family and custom leopard safari tours. Compare inclusions, experiences, and plan your Jawai trip with local experts."
+          content="Jawai safari packages: budget, luxury, family and custom leopard safari tours. Compare inclusions and plan your Jawai trip with local experts."
         />
         <link
           rel="canonical"
@@ -513,7 +513,7 @@ export default function JawaiSafariPackage() {
           not affiliate listings or resellers.
         </p>
         <p className="mt-2">
-          Last updated: January 2026 · Location verified: Jawai, Rajasthan
+          Last updated: October 2026 · Location verified: Jawai, Rajasthan
         </p>
       </section>
     </article>

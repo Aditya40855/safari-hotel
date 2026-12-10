@@ -5,7 +5,7 @@ export default function SEO({ title, description, image, url, canonical, type = 
   const siteTitle = "Jawai Unfiltered";
   const fullTitle = title ? `${title} | ${siteTitle}` : siteTitle;
   const metaDesc = description || "Book authentic leopard safaris and luxury heritage stays in Jawai, Rajasthan. Verified guides and instant booking.";
-  const metaImg = image || "https://www.jawaiunfiltered.com/default-share-image.jpg"; // Updated domain image
+  const metaImg = image || "https://www.jawaiunfiltered.com/default-share-image.jpg";
   const metaUrl = canonical || url || (typeof window !== 'undefined' ? window.location.href : '');
   const locale = "en_IN";
   const hreflang = "en-IN";
@@ -50,8 +50,6 @@ export default function SEO({ title, description, image, url, canonical, type = 
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={metaDesc} />
       <meta name="twitter:image" content={metaImg} />
-      <meta name="twitter:site" content="@yourtwitterhandle" />
-      <meta name="twitter:creator" content="@yourtwitterhandle" />
 
       {/* STRUCTURED DATA (The Secret Weapon for Google) */}
       {renderSchemas()}

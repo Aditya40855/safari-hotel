@@ -7,7 +7,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
     <>
       <Helmet>
         <title>
-          Personal vs. Systemic: Why Jawai Safari Outshines National Parks in 2026
+          Why Jawai Safari Feels More Personal Than Parks (2026)
         </title>
         <meta
           name="description"
@@ -43,7 +43,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
               "name": "Jawai Unfiltered",
               "logo": { "@type": "ImageObject", "url": "https://www.jawaiunfiltered.com/android-chrome-512x512.png" }
             },
-            dateModified: "2026-02-01",
+            dateModified: "2026-10-01",
             datePublished: "2025-11-01"
           })}
         </script>
@@ -131,7 +131,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
                 "name": "What is the best season to visit Jawai for a safari?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "The dry winter months from November to February offer the best wildlife visibility and comfortable weather."
+                  "text": "The dry months from October to March offer the best wildlife visibility and comfortable weather."
                 }
               },
               {
@@ -202,6 +202,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
           <h1 className="text-3xl md:text-5xl font-black text-gray-900 mb-6 leading-tight">
             Why Jawai Safari Feels More Personal Than National Parks in India
           </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
           <p className="text-lg text-gray-600 leading-relaxed max-w-4xl">
             In Jawai, safaris don’t feel like a rigid system — they feel like an 
             unscripted conversation with the land. <strong>This guide reflects our ground-truth 
@@ -461,7 +462,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
             <div>
               <h3 className="text-lg md:text-xl font-semibold mb-2">When is the best time to visit Jawai for a safari?</h3>
               <p>
-                The dry winter months from November to February offer the best wildlife visibility and comfortable weather for safaris.
+                The dry months from October to March offer the best wildlife visibility and comfortable weather for safaris.
               </p>
             </div>
           </div>

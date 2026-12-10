@@ -41,7 +41,7 @@ export default function JawaiSafariWorthThePrice() {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "Safari jeep prices generally start from around ₹4,000 and can go up to ₹12,000 or more depending on exclusivity and experience level."
+            "Morning and evening leopard safaris cost about ₹3,600–₹5,600 per jeep, and a longer private safari costs about ₹5,000–₹7,000 per jeep. One jeep seats up to 7 people."
         }
       },
       {
@@ -156,7 +156,7 @@ export default function JawaiSafariWorthThePrice() {
       "@type": "Organization",
       "name": "Jawai Unfiltered"
     },
-    "dateModified": "2026-02-01",
+    "dateModified": "2026-10-01",
     "mainEntityOfPage": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-the-price"
   };
 
@@ -165,11 +165,11 @@ export default function JawaiSafariWorthThePrice() {
       {/* ================= SEO ================= */}
       <Helmet>
         <title>
-          Is Jawai Safari Worth the Price? Honest Experience & Cost Breakdown
+          Is Jawai Safari Worth the Price? Honest Cost Review
         </title>
         <meta
           name="description"
-          content="Discover the honest truth about Jawai safari pricing and experience. Understand the real costs, what sets it apart, and if it's the right choice for your wildlife adventure."
+          content="An honest look at Jawai safari prices and experience: real costs per jeep, what sets Jawai apart, and whether it is right for your trip."
         />
         <link
           rel="canonical"
@@ -275,8 +275,8 @@ export default function JawaiSafariWorthThePrice() {
             Jawai Safari Price – The Honest Reality
           </h2>
           <ul className="space-y-2 text-gray-700 text-lg">
-            <li>• Safari jeep prices generally start from ₹4,000</li>
-            <li>• Premium or private tracking can reach ₹12,000+</li>
+            <li>• Morning or evening leopard safari: ₹3,600–₹5,600 per jeep (up to 7 people)</li>
+            <li>• Longer private safari: ₹5,000–₹7,000 per jeep</li>
             <li>• Accommodation ranges from ₹3,000 to ₹1,00,000+</li>
             <li>• Total cost depends entirely on your comfort choices</li>
           </ul>
@@ -358,7 +358,7 @@ export default function JawaiSafariWorthThePrice() {
 
         {/* LAST UPDATED */}
         <p className="text-sm text-gray-600">
-          Last updated: February 2026 · Based on real Jawai safari operations and pricing patterns
+          Last updated: October 2026 · Based on real Jawai safari operations and pricing patterns
         </p>
       </article>
     </>

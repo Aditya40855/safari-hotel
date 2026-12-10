@@ -187,10 +187,10 @@ export default function PriceCalculator() {
   return (
     <div className="bg-sand-50 pb-36 lg:pb-16">
       <Helmet>
-        <title>Jawai Safari Price Calculator | Leopard Safari Cost & Budget Planner</title>
+        <title>Jawai Safari Price Calculator: Plan Your Trip Budget</title>
         <meta
           name="description"
-          content="Use our Jawai Safari Price Calculator to instantly estimate leopard safari cost based on stay type, safari experience, number of guests and add-ons. No payment needed."
+          content="Estimate your Jawai leopard safari cost by stay type, safari, number of guests and add-ons. Free to use, no payment needed."
         />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
         <link rel="canonical" href="https://www.jawaiunfiltered.com/price-calculator" />

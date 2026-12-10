@@ -22,7 +22,7 @@ const JawaiSafariSafetyGuide = () => {
         "author": { "@type": "Organization", "name": "Jawai Unfiltered" },
         "publisher": { "@type": "Organization", "name": "Jawai Unfiltered" },
         "datePublished": "2024-01-01T00:00:00Z",
-        "dateModified": "2026-01-29T00:00:00Z", // Signals freshness to Google
+        "dateModified": "2026-10-01", // Signals freshness to Google
         "image": "https://www.jawaiunfiltered.com/og-image-safety.jpg"
       },
       {
@@ -209,6 +209,7 @@ const JawaiSafariSafetyGuide = () => {
           <h1 className="text-3xl font-bold text-emerald-900" itemProp="headline">
             Is Jawai Safari Safe for First-Time Travelers?
           </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
           <p className="mt-3 text-gray-700" itemProp="description">
             A calm, factual, on-ground explanation of Jawai leopard safari safety —
             covering families, children, photographers, and first-time visitors.

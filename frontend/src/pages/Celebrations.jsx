@@ -72,11 +72,11 @@ export default function CelebrationConcierge() {
   return (
     <div className="min-h-screen bg-sand-50 pb-32 md:pb-20">
       <Helmet>
-        <title>Celebrate in Jawai: Birthday, Anniversary, Corporate & Proposal Concierge</title>
+        <title>Celebrations in Jawai: Birthdays, Proposals & Events</title>
         <meta name="description" content="Plan your perfect celebration in Jawai with our expert concierge services. From birthdays to corporate events, we tailor every detail to your vision." />
         <meta name="keywords" content="Jawai celebrations, birthday party Jawai, anniversary events Jawai, corporate events Jawai, proposal planning Jawai, celebration concierge Rajasthan" />
         <link rel="canonical" href={`${SITE}/celebrate`} />
-        <meta property="og:title" content="Celebrate in Jawai: Birthday, Anniversary, Corporate & Proposal Concierge" />
+        <meta property="og:title" content="Celebrations in Jawai: Birthdays, Proposals & Events" />
         <meta property="og:description" content="Plan your perfect celebration in Jawai with our expert concierge services. From birthdays to corporate events, we tailor every detail to your vision." />
         <meta property="og:url" content={`${SITE}/celebrate`} />
         <meta property="og:type" content="website" />

@@ -6,10 +6,10 @@ export default function JawaiSafariRoutesExplained() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 leading-relaxed text-gray-800">
       <Helmet>
-        <title>Jawai Wildlife Safari Routes Explained | Morning & Evening Safari Coverage</title>
+        <title>Jawai Safari Routes Explained: Morning & Evening Drives</title>
         <meta
           name="description"
-          content="Detailed explanation of Jawai wildlife safari routes, morning and evening safaris, terrain coverage, leopard movement zones, dams, hills, jungle tracks and how Jawai safaris operate on ground."
+          content="Jawai safari routes explained: morning and evening drives, terrain, leopard movement zones, the dam, the hills and how safaris run on the ground."
         />
         <link
           rel="canonical"
@@ -138,8 +138,8 @@ export default function JawaiSafariRoutesExplained() {
           {
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": "Jawai Wildlife Safari Routes Explained | Morning & Evening Safari Coverage",
-            "description": "Detailed explanation of Jawai wildlife safari routes, morning and evening safaris, terrain coverage, leopard movement zones, dams, hills, jungle tracks and how Jawai safaris operate on ground.",
+            "headline": "Jawai Safari Routes Explained: Morning & Evening Drives",
+            "description": "Jawai safari routes explained: morning and evening drives, terrain, leopard movement zones, the dam, the hills and how safaris run on the ground.",
             "author": {
               "@type": "Organization",
               "name": "Jawai Unfiltered"
@@ -152,7 +152,7 @@ export default function JawaiSafariRoutesExplained() {
                 "url": "https://www.jawaiunfiltered.com/logo.png"
               }
             },
-            "dateModified": "2024-06-01"
+            "dateModified": "2026-10-01"
           }
           `}
         </script>
@@ -450,7 +450,7 @@ export default function JawaiSafariRoutesExplained() {
 
       {/* LAST UPDATED */}
       <footer className="text-sm text-gray-600 border-t pt-4">
-        Last updated: January 2026 · Based on on-ground safari operations in Jawai
+        Last updated: October 2026 · Based on on-ground safari operations in Jawai
       </footer>
     </article>
   );

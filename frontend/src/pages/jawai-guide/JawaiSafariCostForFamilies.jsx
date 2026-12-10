@@ -49,7 +49,7 @@ export default function JawaiSafariCostForFamilies() {
     },
     {
       q: "How far in advance should families book Jawai safari?",
-      a: "For best availability and preferred lodges, booking at least 2-3 months in advance is recommended, especially for peak season (October–April)."
+      a: "For best availability and preferred lodges, booking at least 2-3 months in advance is recommended, especially for peak season (October–March)."
     },
     {
       q: "Are there discounts for seniors or children?",
@@ -159,7 +159,7 @@ export default function JawaiSafariCostForFamilies() {
         acceptedAnswer: {
           "@type": "Answer",
           text:
-            "For best availability and preferred lodges, booking at least 2-3 months in advance is recommended, especially for peak season (October–April)."
+            "For best availability and preferred lodges, booking at least 2-3 months in advance is recommended, especially for peak season (October–March)."
         }
       },
       {
@@ -182,11 +182,11 @@ export default function JawaiSafariCostForFamilies() {
       {/* ================= SEO & STRUCTURED DATA ================= */}
       <Helmet>
         <title>
-          Jawai Safari Cost for 2, 4 & Families | Complete Price Breakdown
+          Jawai Safari Cost for 2, 4 People & Families
         </title>
         <meta
           name="description"
-          content="Detailed guide on Jawai safari cost for couples, families of 4, kids, and groups. Learn how pricing works, child rules, room allocation, and how our Jawai Safari Calculator estimates your trip."
+          content="Jawai safari cost for couples, families of 4, kids and groups: how pricing works, child rules, rooms, and how our calculator estimates your trip."
         />
         <link
           rel="canonical"
@@ -248,7 +248,7 @@ export default function JawaiSafariCostForFamilies() {
               "@type": "WebPage",
               "@id": "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
             },
-            "dateModified": "2026-02-01"
+            "dateModified": "2026-10-01"
           })}
         </script>
       </Helmet>
@@ -616,7 +616,7 @@ export default function JawaiSafariCostForFamilies() {
 
         {/* LAST UPDATED */}
         <section className="text-sm text-gray-600 mt-8">
-          Last updated: February 2026 · Verified with on-ground Jawai safari operators and current lodge pricing
+          Last updated: October 2026 · Verified with on-ground Jawai safari operators and current lodge pricing
         </section>
       </article>
     </>

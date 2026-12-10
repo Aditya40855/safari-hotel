@@ -8,12 +8,12 @@ function LeopardSafariGuideContent() {
       {/* ================= SEO HEAD ================= */}
       <Helmet>
         <title>
-          Leopard Safari Guide in Jawai (2026) | Best Time, Zones, Cost & Expert Tips
+          Jawai Leopard Safari Guide (2026): Zones, Cost & Tips
         </title>
 
         <meta
           name="description"
-          content="The most detailed Leopard Safari Guide for Jawai, Rajasthan. Covers best safari zones, timings, seasons, cost, safety, photography tips & comparisons. By Jawai Unfiltered."
+          content="The complete leopard safari guide for Jawai, Rajasthan: best zones, timings, seasons, cost, safety, photography tips and comparisons."
         />
 
         <meta
@@ -141,6 +141,7 @@ function LeopardSafariGuideContent() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
           Leopard Safari Guide in Jawai, Rajasthan
         </h1>
+          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
 
         <p className="text-lg text-gray-600 max-w-3xl">
           Jawai is India’s most exclusive destination for leopard safaris —

@@ -18,12 +18,12 @@ const CAT_TONE = {
 };
 
 const FAQS = [
-  { q: "How much does Jawai safari really cost for couples and families?", a: "Costs vary by season and stay category. Entry-level safaris start around ₹3,500, while luxury experiences can be higher. Use our calculator for accurate estimates." },
+  { q: "How much does Jawai safari really cost for couples and families?", a: "Costs vary by season and stay category. Morning and evening safaris cost about ₹3,600–₹5,600 per jeep (up to 7 people), while luxury experiences can be higher. Use our calculator for accurate estimates." },
   { q: "How many safaris and days are actually enough in Jawai?", a: "A 2–3 night stay with 3–4 safaris is recommended for excellent sighting chances and a relaxed pace." },
   { q: "Is Jawai safari safe compared to tiger safaris?", a: "Yes, it is very safe. Safari vehicles are private, and most luxury camps have strong safety protocols for children." },
   { q: "How reliable are leopard sightings on Jawai safari routes?", a: "No wildlife sighting is 100% guaranteed, but Jawai has one of India’s highest sighting rates due to the granite hill terrain." },
   { q: "Is Jawai safari worth it for first-time wildlife travelers?", a: "Absolutely. Jawai’s safaris are calm, easy to access, and ideal for beginners—no forest bureaucracy or overcrowding." },
-  { q: "What’s the best time of year for Jawai safari?", a: "October to April is best for weather and sightings, but summer and monsoon offer unique experiences with fewer visitors." },
+  { q: "What’s the best time of year for Jawai safari?", a: "October to March is best for weather and sightings, but summer and monsoon offer unique experiences with fewer visitors." },
   { q: "Can I do a Jawai safari with kids or elderly family?", a: "Yes. Safaris are private and can be tailored for comfort. Many camps offer special arrangements for families and elderly guests." },
   { q: "How do I avoid Jawai safari booking scams?", a: "Book only through verified camps or operators. See our genuine booking guide for step-by-step tips." },
   { q: "What’s the difference between Jawai and Ranthambore?", a: "Jawai offers open landscapes, lower crowds, and more freedom for photography. Ranthambore is a national park with tigers and stricter rules." },
@@ -70,7 +70,7 @@ export default function JawaiGuideIndex() {
                 "name": "Is Jawai safari expensive?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Jawai safari costs vary by season, stay category, and group size. Entry-level safaris start around ₹3,500 per drive, while luxury experiences can be higher. Use our Jawai safari price calculator for accurate estimates."
+                  "text": "Jawai safari costs vary by season, stay category, and group size. Morning and evening safaris cost about ₹3,600–₹5,600 per jeep (up to 7 people), while luxury experiences can be higher. Use our Jawai safari price calculator for accurate estimates."
                 }
               },
               {
@@ -110,7 +110,7 @@ export default function JawaiGuideIndex() {
                 "name": "What’s the best time to visit Jawai for wildlife?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "October to April offers the most comfortable weather and active leopard movement, but summer and monsoon have their own unique advantages."
+                  "text": "October to March offers the most comfortable weather and active leopard movement, but summer and monsoon have their own unique advantages."
                 }
               }
             ]
@@ -118,12 +118,12 @@ export default function JawaiGuideIndex() {
         </script>
         <html lang="en-IN" />
         <title>
-          Jawai Travel Guide 2026 | Leopard Safari, Luxury Stays & Real Insights
+          Jawai Travel Guide 2026: Leopard Safari, Stays & Tips
         </title>
 
         <meta
           name="description"
-          content="Jawai Travel Guide 2026: Honest safari costs, safety clarity, routes explained, and real on-ground insights. Compare Jawai with other safaris and decide if it’s worth it for you."
+          content="Jawai Travel Guide 2026: honest safari costs, safety, routes and on-ground tips from locals. Compare Jawai with other safaris and plan your trip."
         />
         <meta
           name="keywords"
@@ -138,7 +138,7 @@ export default function JawaiGuideIndex() {
         <meta name="robots" content="index, follow" />
 
         {/* Open Graph Tags */}
-        <meta property="og:title" content="Jawai Travel Guide 2026 | Leopard Safari, Luxury Stays & Real Insights" />
+        <meta property="og:title" content="Jawai Travel Guide 2026: Leopard Safari, Stays & Tips" />
         <meta property="og:description" content="The most detailed Jawai travel guide by Jawai Unfiltered. Explore Jawai leopard safari, best time to visit, safari cost, luxury stays, safety, photography tips, and comparisons with Ranthambore & Gir." />
         <meta property="og:url" content="https://www.jawaiunfiltered.com/jawai-guide" />
         <meta property="og:type" content="article" />
@@ -146,7 +146,7 @@ export default function JawaiGuideIndex() {
 
         {/* Twitter Card Tags */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Jawai Travel Guide 2026 | Leopard Safari, Luxury Stays & Real Insights" />
+        <meta name="twitter:title" content="Jawai Travel Guide 2026: Leopard Safari, Stays & Tips" />
         <meta name="twitter:description" content="The most detailed Jawai travel guide by Jawai Unfiltered. Explore Jawai leopard safari, best time to visit, safari cost, luxury stays, safety, photography tips, and comparisons with Ranthambore & Gir." />
 
         {/* Article Meta */}
@@ -173,7 +173,7 @@ export default function JawaiGuideIndex() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Article",
-            headline: "Jawai Travel Guide 2026 | Leopard Safari, Luxury Stays & Real Insights",
+            headline: "Jawai Travel Guide 2026: Leopard Safari, Stays & Tips",
             description:
               "Unlock real Jawai safari insights: See if Jawai is right for you, compare costs, safety, and luxury stays. Discover the best time, ethical safaris, and expert tips—all in one trusted guide.",
             author: {
@@ -193,7 +193,7 @@ export default function JawaiGuideIndex() {
               "@id": "https://www.jawaiunfiltered.com/jawai-guide",
             },
             datePublished: "2024-01-01T00:00:00Z",
-            dateModified: "2024-06-18T00:00:00Z",
+            dateModified: "2026-10-01",
           })}
         </script>
         {/* Speakable schema for main headline and hub authority */}
@@ -335,6 +335,7 @@ export default function JawaiGuideIndex() {
               <li key={t} className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> {t}</li>
             ))}
           </ul>
+          <p className="mt-3 text-xs text-white/60">Last updated: October 2026 · Jawai Unfiltered local team</p>
         </PageHero>
 
         <div className="mx-auto max-w-6xl px-4 md:px-6">
@@ -342,8 +343,8 @@ export default function JawaiGuideIndex() {
           <div className="ju-stagger relative z-10 -mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
               [Eye, "Leopard Sightings", "High"],
-              [CalendarDays, "Best Season", "Oct – Apr"],
-              [Wallet, "Safari Cost", "₹3,500+"],
+              [CalendarDays, "Best Season", "Oct – Mar"],
+              [Wallet, "Safari Cost", "₹3,600+ / jeep"],
               [Users, "Crowd Level", "Low"],
             ].map(([Icon, label, value]) => (
               <div key={label} className="rounded-3xl bg-white p-4 md:p-5 shadow-lg ring-1 ring-stone-200/70">
@@ -464,7 +465,7 @@ export default function JawaiGuideIndex() {
               {[
                 { title: "Choosing Your Safari Type", text: "Decide between standard leopard safaris, private photo safaris, or exclusive experiences.", linkText: "See our in-depth Jawai Leopard Safari format guide", url: "/jawai-guide/leopard-safari-guide" },
                 { title: "Selecting Your Stay Category", text: "Jawai offers everything from boutique camps to luxury lodges. Your choice impacts privacy and comfort.", linkText: "Estimate your costs with the Jawai Safari Price Calculator", url: "/jawai-guide/jawai-safari-price-calculator" },
-                { title: "Understanding Seasonal Pricing", text: "Safari prices vary by month. Peak season (October–April) sees higher demand.", linkText: "Check the best time to visit Jawai for your needs", url: "/jawai-guide/best-time-to-visit" },
+                { title: "Understanding Seasonal Pricing", text: "Safari prices vary by month. Peak season (October–March) sees higher demand.", linkText: "Check the best time to visit Jawai for your needs", url: "/jawai-guide/best-time-to-visit" },
               ].map((item, idx) => (
                 <li key={item.title} className="relative rounded-3xl bg-white p-6 ring-1 ring-stone-200/70">
                   <span className="grid h-10 w-10 place-items-center rounded-full bg-dusk-900 font-bold text-white">{idx + 1}</span>
