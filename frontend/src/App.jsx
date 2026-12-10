@@ -101,6 +101,8 @@ export default function App() {
   const location = useLocation();
   useWarmPages();
   const hideFooter = location.pathname === "/price-calculator";
+  // Admin pages are work screens: no marketing footer or floating chat buttons.
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
@@ -232,13 +234,13 @@ export default function App() {
         </Suspense>
       </main>
 
-      {!hideFooter && <Footer />}
+      {!hideFooter && !isAdminPage && <Footer />}
 
       {/* CRITICAL: ContactHub must be OUTSIDE Suspense/Routes.
           This ensures it remains persistent and floats above the entire layout.
       */}
       {/* The price calculator has its own bottom bar with WhatsApp and Call. */}
-      {!hideFooter && <ContactHub />}
+      {!hideFooter && !isAdminPage && <ContactHub />}
     </div>
   );
 }
