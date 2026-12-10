@@ -47,13 +47,53 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Jawai Unfiltered",
-    "url": "https://www.jawaiunfiltered.com",
-    "logo": "https://www.jawaiunfiltered.com/android-chrome-512x512.png",
-    "sameAs": [
-      "https://www.instagram.com/jawaiunfiltered",
-      "https://www.facebook.com/jawaiunfiltered"
+    "@graph": [
+      {
+        "@type": "TravelAgency",
+        "@id": "https://www.jawaiunfiltered.com/#business",
+        "name": "Jawai Unfiltered",
+        "alternateName": "JU Jawai Unfiltered",
+        "url": "https://www.jawaiunfiltered.com/",
+        "logo": "https://www.jawaiunfiltered.com/android-chrome-512x512.png",
+        "image": "https://www.jawaiunfiltered.com/default-share-image.jpg",
+        "description": "Local Jawai team running leopard safaris in open jeeps and planning heritage stays in Jawai (Pali district, Rajasthan, India).",
+        "telephone": "+91-77425-40855",
+        "email": "info@jawaiunfiltered.com",
+        "priceRange": "₹3,600–₹5,600 per jeep",
+        "currenciesAccepted": "INR",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "04 Band Line, Paota",
+          "addressLocality": "Jodhpur",
+          "addressRegion": "Rajasthan",
+          "postalCode": "342006",
+          "addressCountry": "IN"
+        },
+        "areaServed": {
+          "@type": "Place",
+          "name": "Jawai, Pali district, Rajasthan",
+          "geo": { "@type": "GeoCoordinates", "latitude": 25.09, "longitude": 73.15 }
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+91-77425-40855",
+          "contactType": "reservations",
+          "availableLanguage": ["English", "Hindi"]
+        },
+        "knowsAbout": ["Jawai leopard safari", "Jawai Bandh", "Leopards of Jawai", "Bird watching in Jawai", "Rabari herders", "Heritage stays in Rajasthan"],
+        "sameAs": [
+          "https://www.instagram.com/jawaiunfiltered",
+          "https://www.facebook.com/jawaiunfiltered"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.jawaiunfiltered.com/#website",
+        "url": "https://www.jawaiunfiltered.com/",
+        "name": "Jawai Unfiltered",
+        "inLanguage": "en-IN",
+        "publisher": { "@id": "https://www.jawaiunfiltered.com/#business" }
+      }
     ]
   }
   </script>

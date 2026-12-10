@@ -92,6 +92,8 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
   }
 }
 
+const DEFAULT_SHARE_IMAGE = "https://www.jawaiunfiltered.com/default-share-image.jpg";
+
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
@@ -116,6 +118,11 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES]) {
       `setTimeout(go,1500)})()</script>`
   );
   if (helmet?.title?.toString().includes("<title")) page = page.replace(/<title>[\s\S]*?<\/title>/, "");
+  // Pages that set no share image of their own get the default one, so
+  // links shared on WhatsApp / Facebook always show a photo.
+  if (!head.includes('property="og:image"')) {
+    page = page.replace("</head>", `    <meta property="og:image" content="${DEFAULT_SHARE_IMAGE}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${DEFAULT_SHARE_IMAGE}"/>\n  </head>`);
+  }
   page = page.replace("</head>", `    ${head}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
   const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });

@@ -6,50 +6,48 @@ export default function Footer() {
   return (
     <footer
       className="bg-dusk-950 text-gray-300 pt-6 md:pt-8 pb-6 font-sans border-t border-gray-800"
-      itemScope
-      itemType="https://schema.org/LocalBusiness"
       aria-label="Footer with company information and navigation links"
     >
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-12 mb-6 md:mb-8">
         
         {/* 1. BRAND & DESCRIPTION */}
-        <div itemProp="parentOrganization" itemScope itemType="https://schema.org/Organization">
+        <div>
           <Link 
             to="/" 
             className="text-2xl font-black text-white tracking-tight flex items-center gap-1 mb-4"
-            itemProp="url"
           >
             <JuMark className="mr-2 h-10 w-10 ring-1 ring-white/15" />
-            <span itemProp="name">Jawai</span><span className="text-saffron-700">Unfiltered</span>
+            <span>Jawai</span><span className="text-saffron-700">Unfiltered</span>
           </Link>
-          <p className="text-sm leading-relaxed text-gray-400 mb-6 max-w-sm" itemProp="description">
+          <p className="text-sm leading-relaxed text-gray-400 mb-6 max-w-sm">
             Leopard safaris and heritage stays in Jawai, Rajasthan, planned by a local team.
           </p>
         </div>
 
         {/* 2. EXPLORE LINKS */}
         <nav className="hidden md:block" aria-label="Explore site navigation">
-          <h2 className="text-white font-bold text-lg mb-4">Explore</h2>
+          <h2 className="text-white font-bold text-lg mb-4">Safaris &amp; Stays</h2>
           <ul className="space-y-3 text-sm">
             <li>
-              <Link to="/" className="hover:text-saffron-700 transition-colors">Home</Link>
+              <Link to="/safaris" className="hover:text-saffron-700 transition-colors">All Jeep Safaris</Link>
             </li>
             <li>
-              <Link to="/safaris" className="hover:text-saffron-700 transition-colors">Jeep Safaris</Link>
+              <Link to="/safaris/morning-leopard-safari" className="hover:text-saffron-700 transition-colors">Morning Leopard Safari</Link>
             </li>
             <li>
-              <Link
-                to="/jawai-guide"
-                className="hover:text-saffron-700 transition-colors"
-              >
-                Jawai Guide
-              </Link>
+              <Link to="/safaris/evening-leopard-safari" className="hover:text-saffron-700 transition-colors">Evening Leopard Safari</Link>
             </li>
             <li>
-              <Link to="/hotels" className="hover:text-saffron-700 transition-colors">Luxury Stays</Link>
+              <Link to="/safaris/special-private-safari" className="hover:text-saffron-700 transition-colors">Private Safari</Link>
             </li>
             <li>
-              <Link to="/bookings" className="hover:text-saffron-700 transition-colors">My Bookings</Link>
+              <Link to="/safaris/bird-watching-safari" className="hover:text-saffron-700 transition-colors">Bird Watching Safari</Link>
+            </li>
+            <li>
+              <Link to="/hotels" className="hover:text-saffron-700 transition-colors">Stays in Jawai</Link>
+            </li>
+            <li>
+              <Link to="/price-calculator" className="hover:text-saffron-700 transition-colors">Trip Price Calculator</Link>
             </li>
           </ul>
         </nav>
@@ -84,7 +82,7 @@ export default function Footer() {
             </li>
             <li>
               <Link
-                to="/jawai-guide/jawai-safari-budget"
+                to="/jawai-guide/jawai-safari-cost-breakdown"
                 className="hover:text-saffron-700 transition-colors"
               >
                 Jawai Safari Cost &amp; Budget
@@ -115,26 +113,23 @@ export default function Footer() {
         {/* 4. CONTACT INFO */}
         <address 
           className="pt-3 md:pt-0 border-t border-gray-800 md:border-none not-italic"
-          itemProp="address" 
-          itemScope 
-          itemType="https://schema.org/PostalAddress"
         >
           <h2 className="text-white font-bold text-lg mb-4 md:mb-6">Contact</h2>
           <ul className="space-y-3 text-sm">
             <li className="flex items-start gap-3">
               <span className="text-saffron-700 mt-1" aria-hidden="true">📍</span>
-              <span itemProp="streetAddress">
+              <span>
                 04 band line, paota,<br/>
-                <span itemProp="addressLocality">Jodhpur</span>, <span itemProp="addressRegion">Rajasthan</span> - <span itemProp="postalCode">342006</span>
+                <span>Jodhpur</span>, <span>Rajasthan</span> - <span>342006</span>
               </span>
             </li>
             <li className="flex items-center gap-3">
               <span className="text-saffron-700" aria-hidden="true">📞</span>
-              <a href="tel:+917742540855" className="hover:text-white font-medium" itemProp="telephone">+91 77425 40855</a>
+              <a href="tel:+917742540855" className="hover:text-white font-medium">+91 77425 40855</a>
             </li>
             <li className="flex items-center gap-3">
               <span className="text-saffron-700" aria-hidden="true">✉️</span>
-              <a href="mailto:info@JawaiUnfiltered.com" className="hover:text-white" itemProp="email">info@JawaiUnfiltered.com</a>
+              <a href="mailto:info@JawaiUnfiltered.com" className="hover:text-white">info@JawaiUnfiltered.com</a>
             </li>
           </ul>
         </address>
@@ -158,7 +153,7 @@ export default function Footer() {
         className="max-w-7xl mx-auto px-6 pt-5 mt-5 border-t border-gray-800 text-center flex flex-col md:flex-row justify-between items-center text-xs text-gray-400"
         aria-label="Copyright and credits"
       >
-        <p>&copy; {new Date().getFullYear()} <span itemProp="name">Jawai Unfiltered</span>. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} <span>Jawai Unfiltered</span>. All rights reserved.</p>
         <div className="mt-2 md:mt-0">
            <span>Made with <span role="img" aria-label="love">❤️</span> in Rajasthan</span>
         </div>
