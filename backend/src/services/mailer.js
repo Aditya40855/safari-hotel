@@ -143,7 +143,10 @@ function bookingCard(b, { showPhone = true, kicker = '' } = {}) {
         ['Date', esc(formatDate(b.start_date))],
         ['Timing', esc(slotTitle(b.time_slot) || 'To be shared'), esc(b.pickup_time ? `Pickup at ${b.pickup_time}` : slotHint(b.time_slot))],
         ['Guests', esc(guests)],
-        price ? ['Price', esc(price)] : null,
+        price ? ['Price', esc(price), (() => {
+          const jeeps = Math.max(1, Math.ceil((Number(b.guests) || 1) / 7));
+          return jeeps > 1 ? esc(`${jeeps} jeeps × ${money(Math.round(Number(b.amount) / jeeps))}`) : '1 jeep · up to 7 people';
+        })()] : null,
         showPhone && b.contact ? ['Phone', esc(b.contact)] : null,
       ]
     : [
@@ -296,7 +299,9 @@ const generateBookingEmail = (b) => {
       ${list([
         isSafari ? 'We check jeep and guide availability for your date and slot.' : 'We check room availability for your dates.',
         "You'll get a confirmation email, and we may call or WhatsApp you to finalise details.",
-        'No payment is needed right now.',
+        isSafari
+          ? 'No payment now. Once we confirm, a small amount secures your jeep &mdash; fully refundable if you cancel 24+ hours before.'
+          : 'No payment is needed right now.',
       ])}
       ${gap(22)}
       ${help}`,
@@ -330,6 +335,7 @@ const generateFinalConfirmationEmail = (b, { updated = false } = {}) => {
         'Bring binoculars and a camera with zoom; leopards often sit high on the rocks.',
         b.time_slot === 'Morning' ? 'Mornings in the open jeep can be chilly &mdash; carry a warm layer.' : 'Carry a light jacket &mdash; it cools down quickly after sunset.',
         'Keep a photo ID handy.',
+        'Change of plans? Cancel at least 24 hours before for a full refund.',
       ]
     : [
         "Share your arrival time with us on WhatsApp so we're ready to welcome you.",

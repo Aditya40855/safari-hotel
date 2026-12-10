@@ -1,68 +1,66 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { createBooking } from "../lib/api";
+import { wa } from "@/lib/contact";
+import { rupees, inputClass, labelClass, loadSavedContact, saveContact, Reassurance, WhatsAppIcon } from "./booking/BookingBits";
 
-export default function BookingWidget({ itemId, type, pricePerNight, onBooked }) {
-  // --- DIRECT SOURCE STRATEGY (Synchronized with Safari Widget) ---
+const today = () => new Date().toLocaleDateString("en-CA");
+const nextDay = (d) => (d ? new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10) : "");
+const prettyDate = (s) =>
+  s ? new Date(`${s}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "";
+
+/** Stay booking: dates, guests and contact in one short form. Price is per night. */
+export default function BookingWidget({ itemId, itemName = "stay", type, pricePerNight, onBooked }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [isReady, setIsReady] = useState(false);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [guests, setGuests] = useState(1);
+  const [guests, setGuests] = useState(2);
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
-  const [guestEmail, setGuestEmail] = useState(""); 
+  const [guestEmail, setGuestEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
-  // Nights between check-in and check-out ("2026-12-20" strings).
-  const nights = startDate && endDate
-    ? Math.max(0, Math.round((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000))
-    : 0;
-  const nextDay = (d) => (d ? new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10) : "");
   const [trap, setTrap] = useState(""); // spam trap: people never see or fill this
   const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
+    let user = null;
     try {
       const savedUser = localStorage.getItem("user");
-      if (savedUser) {
-        setCurrentUser(JSON.parse(savedUser));
-      }
+      if (savedUser) user = JSON.parse(savedUser);
     } catch (err) {
       console.error("Auth sync error:", err);
     }
+    setCurrentUser(user);
+    const saved = loadSavedContact(); // returning visitor
+    setName(saved.name || user?.name || "");
+    setContact(saved.phone || "");
+    setGuestEmail(saved.email || "");
     setIsReady(true);
   }, []);
+
+  const nights = startDate && endDate
+    ? Math.max(0, Math.round((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000))
+    : 0;
+  const unit = Number(pricePerNight) || 0;
+  const total = unit * Math.max(1, nights);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
+    if (!startDate || !endDate) return setError("Please choose your check-in and check-out dates");
+    if (nights < 1) return setError("Check-out must be at least one day after check-in");
 
-    if (!startDate || !endDate) {
-       setError("Please select dates"); 
-       setLoading(false); return; 
-    }
-    if (nights < 1) {
-      setError("Check-out must be at least one day after check-in");
-      setLoading(false); return;
-    }
-
-    const finalEmail = currentUser ? currentUser.email : guestEmail;
-    const finalName = currentUser ? currentUser.name : name;
-
-    if (!finalEmail) {
-      setError("Email is required for confirmation");
-      setLoading(false); return;
-    }
-
+    const finalEmail = currentUser ? currentUser.email : guestEmail.trim();
+    const finalName = name.trim() || currentUser?.name || "";
+    if (!finalName) return setError("Please enter your name");
     const phoneDigits = String(contact).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
-    if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
-      setError("Please enter a valid 10-digit mobile number");
-      setLoading(false); return;
-    }
+    if (!/^[6-9]\d{9}$/.test(phoneDigits)) return setError("Please enter a valid 10-digit mobile number");
+    if (!finalEmail) return setError("Please enter your email for the confirmation");
 
+    setLoading(true);
     try {
       const created = await createBooking({
         booking_type: type || "hotel",
@@ -73,10 +71,11 @@ export default function BookingWidget({ itemId, type, pricePerNight, onBooked })
         end_date: endDate,
         guests: Number(guests),
         name: finalName,
-        contact,
-        email: finalEmail 
+        contact: phoneDigits,
+        email: finalEmail,
       });
-      setDone({ id: created?.id, email: finalEmail, what: "stay" });
+      saveContact({ name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail });
+      setDone({ id: created?.id, email: finalEmail });
     } catch (err) {
       setError(err.message || "Failed to process booking");
     } finally {
@@ -84,83 +83,97 @@ export default function BookingWidget({ itemId, type, pricePerNight, onBooked })
     }
   }
 
+  if (!isReady) return <div className="p-4 text-center text-stone-400">Loading…</div>;
+
   if (done) {
     return (
-      <div role="status" className="bg-white p-5 rounded-lg shadow border border-green-200 space-y-3 text-center">
+      <div role="status" className="space-y-3 rounded-2xl border border-green-200 bg-white p-5 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-2xl text-green-700" aria-hidden="true">✓</div>
-        <h3 className="text-lg font-bold text-gray-900">Booking request received</h3>
-        <p className="text-sm text-gray-600">
-          We've sent the details to <strong className="break-all">{done.email}</strong>. We'll confirm your {done.what} as soon as possible and email you again once it's confirmed.
+        <h3 className="text-lg font-bold text-stone-900">Booking request received</h3>
+        <p className="text-sm text-stone-600">
+          {prettyDate(startDate)} → {prettyDate(endDate)} · {nights} {nights === 1 ? "night" : "nights"} · {rupees(total)}
         </p>
-        <p className="text-xs text-gray-500">Booking ID #{done.id}. Can't see the email? Check your spam folder.</p>
+        <p className="text-sm text-stone-600">
+          We've emailed the details to <strong className="break-all">{done.email}</strong>. We'll confirm on call or WhatsApp as soon as possible.
+        </p>
+        <a
+          href={wa(`Hi Jawai Unfiltered, I just sent booking request #${done.id} for ${itemName} (${prettyDate(startDate)} to ${prettyDate(endDate)}).`)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1f9d55] py-3 text-sm font-bold text-white"
+        >
+          <WhatsAppIcon /> Get a faster reply on WhatsApp
+        </a>
         {onBooked && (
-          <button type="button" onClick={onBooked} className="w-full rounded-lg bg-saffron-600 py-2.5 text-sm font-bold text-white hover:bg-saffron-700">Done</button>
+          <button type="button" onClick={onBooked} className="w-full rounded-xl border border-sand-200 py-3 text-sm font-bold text-stone-800">Done</button>
         )}
-        <button type="button" onClick={() => setDone(null)} className="text-sm font-semibold text-saffron-700 hover:underline">Make another booking</button>
+        <p className="text-xs text-stone-500">Booking ID #{done.id}. Can't see the email? Check your spam folder.</p>
       </div>
     );
   }
 
-  if (!isReady) return <div className="p-4 text-center text-gray-400">Loading...</div>;
-
   return (
-    <form onSubmit={handleSubmit} className="bg-white p-4 rounded-lg shadow border border-gray-100 space-y-4">
+    <form onSubmit={handleSubmit} className="relative space-y-4" noValidate>
       {/* Spam trap: hidden from people and screen readers; bots fill it in. */}
       <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
         <label>Company website<input type="text" name="company_website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+
+      <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
-          <input type="date" value={startDate} min={new Date().toISOString().split("T")[0]} onChange={e => setStartDate(e.target.value)} className="w-full border p-2 rounded text-sm" required />
+          <label className={labelClass} htmlFor="st-in">Check-in</label>
+          <input id="st-in" type="date" value={startDate} min={today()} onChange={(e) => { setStartDate(e.target.value); if (endDate && e.target.value >= endDate) setEndDate(""); }} className={inputClass} required />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
-          <input type="date" value={endDate} min={nextDay(startDate) || new Date().toISOString().split("T")[0]} onChange={e => setEndDate(e.target.value)} className="w-full border p-2 rounded text-sm" required />
+          <label className={labelClass} htmlFor="st-out">Check-out</label>
+          <input id="st-out" type="date" value={endDate} min={nextDay(startDate) || today()} onChange={(e) => setEndDate(e.target.value)} className={inputClass} required />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Guests</label>
-        <input type="number" min="1" max="50" value={guests} onChange={e => setGuests(e.target.value)} className="w-full border p-2 rounded text-sm" required />
+        <label className={labelClass} htmlFor="st-guests">Guests</label>
+        <input id="st-guests" type="number" inputMode="numeric" min="1" max="50" value={guests} onChange={(e) => setGuests(e.target.value)} className={inputClass} required />
       </div>
-
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
-        <input type="text" value={name} onChange={e => setName(e.target.value)} className="w-full border p-2 rounded text-sm" placeholder="Full Name" required />
+        <label className={labelClass} htmlFor="st-name">Your name</label>
+        <input id="st-name" type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} placeholder="Full name" required />
       </div>
-
-      {/* GUEST EMAIL: Only shows if NOT logged in (Logic matched to Safari) */}
+      <div>
+        <label className={labelClass} htmlFor="st-phone">Mobile number</label>
+        <div className="flex">
+          <span className="flex items-center rounded-l-xl border border-r-0 border-sand-200 bg-sand-50 px-3 text-base text-stone-600">+91</span>
+          <input id="st-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={15} value={contact} onChange={(e) => setContact(e.target.value)} className={`${inputClass} rounded-l-none`} placeholder="10-digit mobile" required />
+        </div>
+      </div>
       {!currentUser && (
-        <div className="space-y-4 border-t pt-4 mt-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-            <input type="email" value={guestEmail} onChange={e => setGuestEmail(e.target.value)} className="w-full border p-2 rounded text-sm" placeholder="For booking confirmation" required />
-          </div>
+        <div>
+          <label className={labelClass} htmlFor="st-email">Email <span className="font-normal text-stone-500">(for your confirmation)</span></label>
+          <input id="st-email" type="email" autoComplete="email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className={inputClass} placeholder="you@example.com" required />
         </div>
       )}
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-        <input type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={contact} onChange={e => setContact(e.target.value)} className="w-full border p-2 rounded text-sm" placeholder="10-digit Mobile Number" required />
-      </div>
-
-      <div className="mb-4 pt-2 border-t space-y-1">
-        <div className="flex justify-between text-sm text-gray-600">
-          <span>₹{Number(pricePerNight || 0).toLocaleString("en-IN")} × {nights > 0 ? nights : 1} {nights === 1 || nights === 0 ? "night" : "nights"}</span>
-          {nights === 0 && <span className="text-xs text-gray-500">choose dates</span>}
+      <div className="space-y-1 border-t border-sand-200 pt-4">
+        <div className="flex justify-between text-sm text-stone-600">
+          <span>{rupees(unit)} × {nights > 0 ? nights : 1} {nights > 1 ? "nights" : "night"}</span>
+          {nights === 0 && <span className="text-xs text-stone-500">choose dates</span>}
         </div>
-        <div className="flex justify-between items-center">
-          <span className="text-gray-600">Total</span>
-          <span className="font-bold text-xl text-saffron-700">₹{(Number(pricePerNight || 0) * Math.max(1, nights)).toLocaleString("en-IN")}</span>
+        <div className="flex items-center justify-between">
+          <span className="text-stone-600">Total</span>
+          <span className="text-2xl font-black text-saffron-700">{rupees(total)}</span>
         </div>
       </div>
 
-      {error && <div className="text-red-600 text-xs mb-3">{error}</div>}
+      <Reassurance kind="stay" />
 
-      <button disabled={loading} className="w-full bg-saffron-600 text-white font-bold py-3 rounded hover:bg-saffron-700 disabled:opacity-50">
-        {loading ? "Processing..." : "Confirm Booking"}
+      {error && <div className="text-sm text-red-600" role="alert">{error}</div>}
+
+      <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base font-bold text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
+        {loading ? "Sending…" : `Request booking · ${rupees(total)}`}
       </button>
+
+      <a href={wa(`Hi Jawai Unfiltered, I'd like to book ${itemName}${startDate ? ` from ${prettyDate(startDate)}` : ""}${endDate ? ` to ${prettyDate(endDate)}` : ""}.`)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 text-sm font-semibold text-green-800">
+        <WhatsAppIcon className="h-4 w-4" /> Prefer WhatsApp? Book there instead
+      </a>
     </form>
   );
 }

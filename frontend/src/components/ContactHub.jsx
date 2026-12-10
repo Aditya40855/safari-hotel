@@ -1,70 +1,80 @@
-import React, { useState, useEffect } from 'react';
-import { Phone, MessageCircle, Mail, X, Headphones, Send, Clock } from 'lucide-react';
-import { wa, PHONE_TEL, EMAIL } from '@/lib/contact';
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { Phone, X } from "lucide-react";
+import { wa, PHONE_TEL } from "@/lib/contact";
+import { WhatsAppIcon } from "./booking/BookingBits";
 
+// What the chat opens with, depending on the page the visitor is on.
+function messageFor(pathname) {
+  if (pathname.startsWith("/safaris/")) return "Hi Jawai Unfiltered, I have a question about a safari.";
+  if (pathname.startsWith("/hotels/")) return "Hi Jawai Unfiltered, I have a question about a stay.";
+  if (pathname.startsWith("/hotels")) return "Hi Jawai Unfiltered, I'd like help finding a stay in Jawai.";
+  return "Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.";
+}
+
+/**
+ * Floating contact buttons: WhatsApp (one tap straight into a chat) and a
+ * smaller Call button. A short hint appears once per visit.
+ */
 const ContactHub = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
+  const { pathname } = useLocation();
+  const [hint, setHint] = useState(false);
 
-  // Show a welcome tooltip after 5 seconds to encourage interaction
   useEffect(() => {
-    const timer = setTimeout(() => setShowTooltip(true), 5000);
-    return () => clearTimeout(timer);
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("ju_chat_hint") === "1";
+    } catch {
+      /* ignore */
+    }
+    if (seen) return undefined;
+    const show = setTimeout(() => {
+      setHint(true);
+      try {
+        sessionStorage.setItem("ju_chat_hint", "1");
+      } catch {
+        /* ignore */
+      }
+    }, 8000);
+    const hide = setTimeout(() => setHint(false), 16000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
   }, []);
 
-  const contactMethods = [
-    { 
-      title: "WhatsApp", 
-      desc: "Fastest response", 
-      icon: <MessageCircle size={24} />, 
-      color: "bg-[#15803d]", 
-      link: wa("I'm interested in booking a Safari")
-    },
-    { 
-      title: "Quick Call", 
-      desc: "Talk to an expert", 
-      icon: <Phone size={24} />, 
-      color: "bg-saffron-600", 
-      link: PHONE_TEL
-    },
-    { 
-      title: "Email", 
-      desc: "For group bookings", 
-      icon: <Mail size={24} />, 
-      color: "bg-gray-800", 
-      link: `mailto:${EMAIL}` 
-    }
-  ];
-
   return (
-    <div className="fixed bottom-6 right-6 z-[10000] flex flex-col items-end pointer-events-none">
+    <div className="ju-fab fixed bottom-5 right-4 z-[10000] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {hint && (
+        <div className="relative mr-1 flex max-w-[220px] items-start gap-2 rounded-2xl border border-sand-200 bg-white px-3.5 py-2.5 text-sm text-stone-800 shadow-lg">
+          <span>
+            <strong className="block">Questions? Ask us.</strong>
+            We reply quickly on WhatsApp.
+          </span>
+          <button type="button" onClick={() => setHint(false)} aria-label="Close" className="-mr-1 -mt-0.5 text-stone-400 hover:text-stone-700">
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
-      {/* 2. Interactive Menu List */}
-      <div className={`flex flex-col gap-4 mb-4 pointer-events-auto transition-all duration-500 ${isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none'}`}>
-        {contactMethods.map((item, i) => (
-          <a key={i} href={item.link} className="flex items-center gap-4 group">
-            <div className="bg-white/90 backdrop-blur-md px-4 py-2 rounded-xl shadow-lg border border-gray-100 opacity-0 group-hover:opacity-100 transition-opacity">
-              <p className="text-sm font-bold text-gray-900 leading-none">{item.title}</p>
-              <p className="text-[10px] text-gray-500">{item.desc}</p>
-            </div>
-            <div className={`${item.color} text-white p-4 rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all transform hover:-rotate-6`}>
-              {item.icon}
-            </div>
-          </a>
-        ))}
-      </div>
-
-      {/* 3. The Core Floating Action Button (Bathing Theme) */}
-      <button
-        onClick={() => { setIsOpen(!isOpen); setShowTooltip(false); }}
-        aria-label={isOpen ? 'Close contact options' : 'Contact us: WhatsApp, call or email'}
-        aria-expanded={isOpen}
-        className={`pointer-events-auto p-5 rounded-[2.2rem] shadow-[0_20px_50px_rgba(0,0,0,0.2)] transition-all duration-500 flex items-center justify-center 
-          ${isOpen ? 'bg-gray-900 rotate-90' : 'bg-saffron-600 hover:bg-saffron-700 hover:shadow-orange-500/40'}
-        `}
+      <a
+        href={PHONE_TEL}
+        aria-label="Call Jawai Unfiltered"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-sand-200 bg-white text-stone-800 shadow-md transition hover:scale-105 active:scale-95"
       >
-        {isOpen ? <X size={32} className="text-white" /> : <Headphones size={32} className="text-white animate-pulse" />}
-      </button>
+        <Phone size={19} />
+      </a>
+
+      <a
+        href={wa(messageFor(pathname))}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat with us on WhatsApp"
+        onClick={() => setHint(false)}
+        className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1f9d55] text-white shadow-[0_10px_30px_rgba(31,157,85,0.35)] transition hover:scale-105 active:scale-95"
+      >
+        <WhatsAppIcon className="h-8 w-8" />
+      </a>
     </div>
   );
 };
