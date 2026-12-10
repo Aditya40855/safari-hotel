@@ -1,4 +1,5 @@
 import React from "react";
+import JuMark from "./JuMark";
 import { Link } from "react-router-dom";
 
 export default function Footer() {
@@ -18,6 +19,7 @@ export default function Footer() {
             className="text-2xl font-black text-white tracking-tight flex items-center gap-1 mb-4"
             itemProp="url"
           >
+            <JuMark className="mr-2 h-10 w-10 ring-1 ring-white/15" />
             <span itemProp="name">Jawai</span><span className="text-saffron-700">Unfiltered</span>
           </Link>
           <p className="text-sm leading-relaxed text-gray-400 mb-6 max-w-sm" itemProp="description">
