@@ -19,6 +19,8 @@ const {
   generateWelcomeEmail,
   generateFinalConfirmationEmail,
   generateAdminBookingAlert,
+  generateCancellationEmail,
+  generateReminderEmail,
   ADMIN_EMAIL
 } = require('./services/mailer');
 
@@ -155,7 +157,10 @@ async function ensureSchema() {
       { name: "email", type: "TEXT" },
       { name: "status", type: "VARCHAR(50) DEFAULT 'pending'" },
       { name: "time_slot", type: "TEXT" },
-      { name: "amount", type: "INT" }
+      { name: "amount", type: "INT" },
+      { name: "pickup_time", type: "VARCHAR(40) NULL" },
+      { name: "cancel_reason", type: "VARCHAR(300) NULL" },
+      { name: "reminder_sent_at", type: "DATETIME NULL" }
     ];
     for (const col of bookingCols) {
       const res = await db.query(`
@@ -742,16 +747,70 @@ app.patch("/api/safaris/:id/discount", requireAdmin, async (req, res) => {
   }
 });
 // --- BOOKINGS ---
+// MySQL hands DATE columns back as Date objects at local midnight, which turn
+// into "2026-12-19T18:30:00.000Z" in JSON (looks like the day before). Send
+// plain "2026-12-20" so every screen shows the real calendar day.
+const pad2 = (n) => String(n).padStart(2, "0");
+const ymd = (v) => (v instanceof Date && !isNaN(v) ? `${v.getFullYear()}-${pad2(v.getMonth() + 1)}-${pad2(v.getDate())}` : v);
+const plainBooking = (row) => ({ ...row, start_date: ymd(row.start_date), end_date: ymd(row.end_date) });
+
+// Today's date in India, optionally shifted by whole days: "2026-12-20".
+function istDate(offsetDays = 0) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" })
+    .format(new Date(Date.now() + offsetDays * 86400000));
+}
+const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date())) % 24;
+const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+
+const BOOKING_LIST_SQL = `
+  SELECT b.*, COALESCE(s.name, h.name) AS item_name
+  FROM bookings b
+  LEFT JOIN safaris s ON b.booking_type = 'safari' AND s.id = b.item_id
+  LEFT JOIN hotels h ON b.booking_type = 'hotel' AND h.id = b.item_id`;
+
 app.get("/api/bookings", authenticateToken, async (req, res) => {
   try {
-    let q = "SELECT * FROM bookings";
+    let q = BOOKING_LIST_SQL;
     let params = [];
-    if (!req.user.isAdmin) { q += " WHERE user_id = ?"; params.push(req.user.id); }
-    q += " ORDER BY created_at DESC";
+    if (!req.user.isAdmin) { q += " WHERE b.user_id = ?"; params.push(req.user.id); }
+    q += " ORDER BY b.created_at DESC";
     const r = await db.query(q, params);
-    res.json(r.rows);
+    res.json(r.rows.map(plainBooking));
   } catch (err) { res.status(500).json({ error: "db error" }); }
 });
+
+// --- Spam protection for the booking form ---
+// nginx runs on this machine and passes the visitor's address in X-Real-IP.
+function clientIp(req) {
+  const sock = req.socket?.remoteAddress || "";
+  const fromNginx = sock === "127.0.0.1" || sock === "::1" || sock === "::ffff:127.0.0.1";
+  return (fromNginx && req.headers["x-real-ip"]) || sock || "unknown";
+}
+// Tiny in-memory limiter: each rule allows `max` hits per `ms` for one key.
+function makeLimiter(rules) {
+  const hits = new Map();
+  const longest = Math.max(...rules.map((r) => r.ms));
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, list] of hits) {
+      const kept = list.filter((t) => now - t < longest);
+      if (kept.length) hits.set(k, kept); else hits.delete(k);
+    }
+  }, 10 * 60 * 1000).unref();
+  return (key) => {
+    const now = Date.now();
+    const list = hits.get(key) || [];
+    if (rules.some((r) => list.filter((t) => now - t < r.ms).length >= r.max)) return false;
+    list.push(now);
+    hits.set(key, list);
+    return true;
+  };
+}
+const MIN = 60 * 1000;
+const bookingsPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 5 }, { ms: 24 * 60 * MIN, max: 20 }]);
+// Stops one inbox or phone being flooded with emails from many addresses.
+const bookingsPerContact = makeLimiter([{ ms: 60 * MIN, max: 3 }, { ms: 24 * 60 * MIN, max: 8 }]);
+const TOO_MANY = "Too many booking requests. Please wait a little, or WhatsApp us on +91 77425 40855.";
 
 // Emails go out after the response is sent, so a slow or failing mail
 // service never delays or breaks a booking.
@@ -796,6 +855,14 @@ app.post("/api/bookings", async (req, res) => {
     }
     // Amount is never taken from the frontend; it is calculated below.
     const { booking_type, item_id, start_date, end_date, guests, contact, name, email, time_slot } = req.body;
+
+    // Spam trap: a hidden field people never see. Bots fill it in, or submit
+    // the form faster than a person could. Pretend it worked, save nothing.
+    const formMs = Number(req.body.form_ms);
+    if (String(req.body.company_website || "").trim() || (Number.isFinite(formMs) && formMs > 0 && formMs < 1500)) {
+      console.warn(`🛡️ Booking spam blocked from ${clientIp(req)}`);
+      return res.status(201).json({ id: 0, status: "pending" });
+    }
     const finalEmail = String(email || userEmail || "").trim();
     const finalName = String(name || userName || "").trim().slice(0, 120);
     if (!booking_type || !item_id || !start_date || !finalEmail) return res.status(400).json({ error: "Missing required fields" });
@@ -808,6 +875,13 @@ app.post("/api/bookings", async (req, res) => {
       return res.status(400).json({ error: "Please choose valid dates" });
     }
     if (end_date && String(end_date) < String(start_date)) return res.status(400).json({ error: "Check-out must be after check-in" });
+    if (String(start_date) < istDate(0)) return res.status(400).json({ error: "Please choose a date from today onwards" });
+    let nights = 0;
+    if (booking_type === "hotel") {
+      if (!end_date || String(end_date) <= String(start_date)) return res.status(400).json({ error: "Check-out must be at least one day after check-in" });
+      nights = daysBetween(String(start_date), String(end_date));
+      if (nights > 30) return res.status(400).json({ error: "For stays longer than 30 nights, please WhatsApp us" });
+    }
     const guestCount = Number(guests || 1);
     if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 50) return res.status(400).json({ error: "Please enter a valid number of guests" });
     const slot = booking_type === "safari" ? (["Morning", "Evening"].includes(time_slot) ? time_slot : null) : null;
@@ -819,7 +893,14 @@ app.post("/api/bookings", async (req, res) => {
       return res.status(400).json({ error: `Invalid ${booking_type} selected` });
     }
     const { name: itemName, price, discount_percent = 0 } = item.rows[0];
-    const finalAmount = Math.round(price - (price * (discount_percent || 0)) / 100);
+    const unitPrice = Math.round(price - (price * (discount_percent || 0)) / 100);
+    // Stays: the amount is the total for all nights (price is per night).
+    const finalAmount = booking_type === "hotel" ? unitPrice * nights : unitPrice;
+
+    if (!bookingsPerVisitor(clientIp(req)) || !bookingsPerContact(finalEmail.toLowerCase()) || !bookingsPerContact(phone)) {
+      console.warn(`🛡️ Booking rate limit hit from ${clientIp(req)}`);
+      return res.status(429).json({ error: TOO_MANY });
+    }
 
     const userType = userId ? 'member' : 'guest';
     const q = `
@@ -861,33 +942,96 @@ app.post("/api/bookings", async (req, res) => {
 
 const BOOKING_STATUSES = ["pending", "confirmed", "cancelled"];
 
+async function bookingWithItem(id) {
+  const r = await db.query(`${BOOKING_LIST_SQL} WHERE b.id = ?`, [id]);
+  return r.rows.length ? plainBooking(r.rows[0]) : null;
+}
+
 app.patch("/api/bookings/:id/status", requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
     if (!BOOKING_STATUSES.includes(status)) return res.status(400).json({ error: "Invalid status" });
-    // Optional exact pickup time the admin types when confirming, e.g. "6:00 AM". Email only.
+    // Optional extras the admin can type: exact pickup time when confirming,
+    // a reason when rejecting / cancelling. Both go into the guest's email.
     const pickupTime = String(req.body.pickup_time || "").trim().slice(0, 40);
+    const reason = String(req.body.reason || "").trim().slice(0, 300);
 
-    const before = await db.query("SELECT * FROM bookings WHERE id = ?", [req.params.id]);
-    if (!before.rows.length) return res.status(404).json({ error: "Booking not found" });
-    const wasStatus = before.rows[0].status;
+    const before = await bookingWithItem(req.params.id);
+    if (!before) return res.status(404).json({ error: "Booking not found" });
+    const wasStatus = before.status;
 
-    await db.query("UPDATE bookings SET status = ? WHERE id = ?", [status, req.params.id]);
-    const booking = { ...before.rows[0], status };
+    const sets = ["status = ?"], params = [status];
+    if (status === "confirmed") {
+      if (pickupTime) { sets.push("pickup_time = ?"); params.push(pickupTime); }
+      // Confirmed today or the day before: this email already is the reminder.
+      if (wasStatus !== "confirmed" && before.start_date <= istDate(1)) sets.push("reminder_sent_at = NOW()");
+    }
+    if (status === "cancelled" && reason) { sets.push("cancel_reason = ?"); params.push(reason); }
+    await db.query(`UPDATE bookings SET ${sets.join(", ")} WHERE id = ?`, [...params, req.params.id]);
+    const booking = await bookingWithItem(req.params.id);
 
-    // Email only when it actually becomes confirmed, so a double click never sends twice.
-    if (status === 'confirmed' && wasStatus !== 'confirmed' && booking.email) {
+    // Notify only when the status really changes, so a double click never sends twice.
+    if (status !== wasStatus && booking.email) {
       sendBookingEmailsInBackground(async () => {
-        const table = booking.booking_type === "hotel" ? "hotels" : "safaris";
-        const item = await db.query(`SELECT name FROM ${table} WHERE id = ?`, [booking.item_id]);
-        const details = { ...booking, item_name: item.rows[0]?.name, pickup_time: pickupTime };
         const kind = booking.booking_type === "safari" ? "safari" : "stay";
-        await sendNotification(booking.email, `Confirmed ✓ Your ${kind} on ${shortDate(booking.start_date)}${pickupTime ? `, pickup ${pickupTime}` : ''} (#${booking.id})`, generateFinalConfirmationEmail(details));
+        if (status === "confirmed") {
+          await sendNotification(booking.email, `Confirmed ✓ Your ${kind} on ${shortDate(booking.start_date)}${booking.pickup_time ? `, pickup ${booking.pickup_time}` : ''} (#${booking.id})`, generateFinalConfirmationEmail(booking));
+        } else if (status === "cancelled") {
+          const rejected = wasStatus === "pending";
+          await sendNotification(booking.email,
+            rejected ? `Update on your ${kind} request for ${shortDate(booking.start_date)} (#${booking.id})` : `Your ${kind} on ${shortDate(booking.start_date)} is cancelled (#${booking.id})`,
+            generateCancellationEmail(booking, { rejected, reason }));
+        }
       });
     }
     res.json(booking);
-  } catch (err) { res.status(500).json({ error: "Internal Server Error" }); }
+  } catch (err) { console.error("❌ Booking status error:", err.message); res.status(500).json({ error: "Internal Server Error" }); }
 });
+
+// Set or change the pickup time of a confirmed safari; the guest gets an updated confirmation.
+app.patch("/api/bookings/:id/pickup", requireAdmin, async (req, res) => {
+  try {
+    const pickupTime = String(req.body.pickup_time || "").trim().slice(0, 40);
+    if (!pickupTime) return res.status(400).json({ error: "Please enter a pickup time" });
+    const before = await bookingWithItem(req.params.id);
+    if (!before) return res.status(404).json({ error: "Booking not found" });
+    if (before.status !== "confirmed") return res.status(400).json({ error: "Confirm the booking first" });
+    await db.query("UPDATE bookings SET pickup_time = ? WHERE id = ?", [pickupTime, req.params.id]);
+    const booking = await bookingWithItem(req.params.id);
+    if (booking.email) {
+      sendBookingEmailsInBackground(() => sendNotification(booking.email,
+        `Pickup time: ${pickupTime} on ${shortDate(booking.start_date)} (#${booking.id})`,
+        generateFinalConfirmationEmail(booking, { updated: true })));
+    }
+    res.json(booking);
+  } catch (err) { console.error("❌ Pickup update error:", err.message); res.status(500).json({ error: "Internal Server Error" }); }
+});
+
+// --- Day-before safari reminders ---
+// Every 15 minutes between 10 AM and 9 PM (India time), email guests whose
+// confirmed safari is tomorrow. reminder_sent_at makes sure it goes once.
+// The hours can be changed with REMINDER_HOURS=10-21 in backend.env.
+const [REMIND_FROM, REMIND_UNTIL] = String(process.env.REMINDER_HOURS || "10-21").split("-").map(Number);
+async function sendDueReminders() {
+  const hour = istHour();
+  if (!(hour >= REMIND_FROM && hour < REMIND_UNTIL)) return;
+  const due = await db.query(
+    `${BOOKING_LIST_SQL} WHERE b.booking_type = 'safari' AND b.status = 'confirmed'
+       AND b.start_date = ? AND b.reminder_sent_at IS NULL AND b.email IS NOT NULL AND b.email <> ''`,
+    [istDate(1)]
+  );
+  for (const row of due.rows) {
+    // Claim it first, so two runs can never both send.
+    const claim = await db.query("UPDATE bookings SET reminder_sent_at = NOW() WHERE id = ? AND reminder_sent_at IS NULL", [row.id]);
+    if (!claim.rows.affectedRows) continue;
+    const b = plainBooking(row);
+    const ok = await sendNotification(b.email, `Reminder: your safari is tomorrow${b.pickup_time ? `, pickup ${b.pickup_time}` : ''} (#${b.id})`, generateReminderEmail(b));
+    if (!ok) await db.query("UPDATE bookings SET reminder_sent_at = NULL WHERE id = ?", [row.id]); // try again next round
+  }
+}
+const runReminders = () => sendDueReminders().catch((e) => console.error("❌ Reminder job error:", e.message));
+setTimeout(runReminders, 60 * 1000);
+setInterval(runReminders, 15 * 60 * 1000);
 
 app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
   try {

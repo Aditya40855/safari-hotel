@@ -14,6 +14,8 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(null);
+  const [trap, setTrap] = useState(""); // spam trap: people never see or fill this
+  const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
     try {
@@ -55,6 +57,8 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
       const created = await createBooking({
         booking_type: "safari",
         item_id: itemId,
+        company_website: trap,
+        form_ms: Date.now() - openedAt,
         start_date: date,
         end_date: date,
         guests: Number(guests),
@@ -65,7 +69,6 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
       });
 
       setDone({ id: created?.id, email: finalEmail, what: "safari" });
-      if (onBooked) onBooked();
       
       setDate("");
       setName("");
@@ -87,6 +90,9 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
           We've sent the details to <strong className="break-all">{done.email}</strong>. We'll confirm your {done.what} as soon as possible and email you again once it's confirmed.
         </p>
         <p className="text-xs text-gray-500">Booking ID #{done.id}. Can't see the email? Check your spam folder.</p>
+        {currentUser && onBooked && (
+          <button type="button" onClick={onBooked} className="w-full rounded-lg bg-saffron-600 py-2.5 text-sm font-bold text-white hover:bg-saffron-700">View my bookings</button>
+        )}
         <button type="button" onClick={() => setDone(null)} className="text-sm font-semibold text-saffron-700 hover:underline">Make another booking</button>
       </div>
     );
@@ -96,6 +102,10 @@ export default function BookingWidgetSafariSingleDay({ itemId, price, onBooked }
 
   return (
     <form onSubmit={handleSubmit} className="bg-white p-4 rounded-lg shadow border border-gray-100 space-y-4">
+      {/* Spam trap: hidden from people and screen readers; bots fill it in. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+        <label>Company website<input type="text" name="company_website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} /></label>
+      </div>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
         <input type="date" value={date} min={new Date().toISOString().split("T")[0]} onChange={(e) => setDate(e.target.value)} className="w-full border p-2 rounded text-sm" required />

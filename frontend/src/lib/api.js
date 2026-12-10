@@ -354,10 +354,22 @@ export async function adminCreateSafari(payload) {
   }));
 }
 
-export async function updateBookingStatus(id, status, pickupTime = "") {
+// extras: { pickup_time } when confirming, { reason } when rejecting / cancelling.
+export async function updateBookingStatus(id, status, extras = {}) {
+  const body = { status };
+  if (typeof extras === "string") extras = { pickup_time: extras };
+  if (extras.pickup_time) body.pickup_time = extras.pickup_time;
+  if (extras.reason) body.reason = extras.reason;
   return fetchJson(`/bookings/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
-    body: JSON.stringify(pickupTime ? { status, pickup_time: pickupTime } : { status }),
+    body: JSON.stringify(body),
+  });
+}
+
+export async function setBookingPickup(id, pickupTime) {
+  return fetchJson(`/bookings/${encodeURIComponent(id)}/pickup`, {
+    method: "PATCH",
+    body: JSON.stringify({ pickup_time: pickupTime }),
   });
 }
 
