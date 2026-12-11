@@ -112,7 +112,7 @@ export default function TravelSafetyInJawai() {
       <section className="mb-12 mt-8">
         <h2 className="text-2xl font-semibold mb-4">Helpful Guides to Read Next</h2>
         <ul className="list-disc ml-6 space-y-2">
-          <li><Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-saffron-700 underline underline-offset-2">Jawai Safari Cost Breakdown</Link></li>
+          <li><Link to="/jawai-guide/safari-pricing-guide" className="text-saffron-700 underline underline-offset-2">Jawai Safari Cost Breakdown</Link></li>
           <li><Link to="/jawai-guide/jawai-safari-package" className="text-saffron-700 underline underline-offset-2">Jawai Safari Packages Explained</Link></li>
           <li><Link to="/jawai-guide/jawai-safari-price-calculator" className="text-saffron-700 underline underline-offset-2">Safari Price Calculator</Link></li>
           <li><Link to="/jawai-guide/leopard-safari-guide" className="text-saffron-700 underline underline-offset-2">Leopard Safari Guide</Link></li>

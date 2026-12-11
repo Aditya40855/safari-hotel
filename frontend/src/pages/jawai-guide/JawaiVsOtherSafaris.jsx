@@ -427,7 +427,7 @@ export default function JawaiVsOtherSafaris() {
             Safari Cost & Budget
           </Link> - Understand pricing and budget options for Jawai safaris.
           <br />
-          <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="underline">
+          <Link to="/jawai-guide/safari-pricing-guide" className="underline">
             Jawai Safari Cost Breakdown
           </Link> – Detailed pricing by stay, season, and safari type.<br />
           <Link to="/jawai-guide/jawai-safari-price-calculator" className="underline">

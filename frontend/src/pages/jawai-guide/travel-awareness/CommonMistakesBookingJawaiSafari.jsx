@@ -14,7 +14,7 @@ export default function CommonMistakesBookingJawaiSafari() {
     },
     {
       q: "What is a reasonable price range for Jawai Safari?",
-      a: <>Reasonable prices cover key zones and time. Check <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="underline">Cost Breakdown</Link> for guidance.</>
+      a: <>Reasonable prices cover key zones and time. Check <Link to="/jawai-guide/safari-pricing-guide" className="underline">Cost Breakdown</Link> for guidance.</>
     },
     {
       q: "Are leopard sightings guaranteed in Jawai?",

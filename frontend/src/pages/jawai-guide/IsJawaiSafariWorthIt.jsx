@@ -5,6 +5,10 @@ import { Link } from "react-router-dom";
 export default function IsJawaiSafariWorthIt() {
   const faqItems = [
     {
+      q: "Is a Jawai safari worth the price?",
+      a: "For most travellers, yes. A jeep costs ₹3,600–₹5,600 for a morning or evening safari and ₹5,000–₹7,000 for a private safari, shared by up to 7 people. Split between a family or group, that is often less per person than a national park safari, and the leopard sighting rate is high."
+    },
+    {
       q: "Is Jawai Safari worth it compared to other Indian wildlife safaris?",
       a: "Yes, Jawai is worth it if you value a private, unscripted experience. Unlike National Parks with fixed zones, Jawai offers organic tracking across open granite hills."
     },
@@ -231,14 +235,48 @@ export default function IsJawaiSafariWorthIt() {
                <Link to="/price-calculator" className="bg-emerald-700 text-white font-black px-8 py-4 rounded-2xl text-center hover:bg-emerald-600 transition transform hover:scale-105">
                  Estimate My Safari Plan →
                </Link>
-               <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="bg-white/10 text-white border border-white/20 font-bold px-8 py-4 rounded-2xl text-center hover:bg-white/20 transition">
-                 View Cost Breakdown Guide
+               <Link to="/jawai-guide/safari-pricing-guide" className="bg-white/10 text-white border border-white/20 font-bold px-8 py-4 rounded-2xl text-center hover:bg-white/20 transition">
+                 View the Safari Cost Guide
                </Link>
             </div>
           </div>
           <div className="absolute top-0 right-0 p-12 text-9xl font-black text-white/5 pointer-events-none select-none">
             WORTH
           </div>
+        </section>
+
+        {/* WORTH THE PRICE (merged from the old /is-jawai-safari-worth-the-price page) */}
+        <section id="worth-the-price" className="space-y-6">
+          <h2 className="text-3xl font-black text-slate-900">Is Jawai Safari Worth the Price?</h2>
+          <p className="text-lg text-slate-700 leading-relaxed">
+            For most visitors, yes. A safari is priced per jeep, not per person: about ₹3,600–₹5,600 for a morning or
+            evening leopard safari and ₹5,000–₹7,000 for the longer private safari, shared by up to 7 people. Split across a
+            family or a group of friends, that is often less per person than a single canter seat in a busy national park.
+            Your stay is the bigger part of the budget, and you choose its level.
+          </p>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-6">
+              <h3 className="mb-3 font-bold text-slate-900">Worth it if you are</h3>
+              <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                <li>A couple or family looking for calm time in nature</li>
+                <li>A first-time wildlife traveller</li>
+                <li>A photographer who wants time with each sighting</li>
+                <li>Someone who prefers depth over ticking off animals</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+              <h3 className="mb-3 font-bold text-slate-900">Maybe not worth it if you</h3>
+              <ul className="list-disc space-y-1 pl-5 text-slate-700">
+                <li>Only want the cheapest possible trip</li>
+                <li>Expect a guaranteed sighting (no wild safari can promise one)</li>
+                <li>Want to see tigers or a big national park with many animals</li>
+              </ul>
+            </div>
+          </div>
+          <p className="text-slate-700">
+            Very cheap offers usually cut time, coverage or safety. See{" "}
+            <Link to="/jawai-guide/price-vs-experience" className="font-semibold text-emerald-700 underline">how price changes the experience</Link>.
+          </p>
         </section>
 
         {/* FAQ - SEO Optimized UI */}

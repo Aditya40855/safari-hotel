@@ -72,28 +72,57 @@ export default function SafariDetail() {
   const canonicalUrl = `https://www.jawaiunfiltered.com/safaris/${safari.slug || safari.id}`;
   const imageUrl = mainImg.startsWith("http") ? mainImg : "https://www.jawaiunfiltered.com" + mainImg;
 
-  const jsonLdTouristAttraction = {
+  // Price details for Google (Product -> price can show in results) and for AI
+  // assistants (TouristTrip). Both point to the business defined in index.html.
+  const SITE = "https://www.jawaiunfiltered.com";
+  const allImages = (Array.isArray(safari.images) && safari.images.length ? safari.images : [mainImg]).map((src) =>
+    String(src).startsWith("http") ? src : `${SITE}${String(src).startsWith("/") ? "" : "/"}${src}`
+  );
+  const now = new Date();
+  // prices are reviewed each season: valid until the next 31 March
+  const priceValidUntil = `${now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear()}-03-31`;
+  const offer = {
+    "@type": "Offer",
+    url: canonicalUrl,
+    price: String(finalPrice),
+    priceCurrency: "INR",
+    priceValidUntil,
+    availability: "https://schema.org/InStock",
+    description: `Price per jeep for up to ${JEEP_SEATS} people`,
+    seller: { "@id": `${SITE}/#business` },
+  };
+  const jsonLdProduct = {
     "@context": "https://schema.org",
-    "@type": "TouristAttraction",
-    "name": safari.name || safari.title,
-    "description": safeDescription || "Experience the best safari tours in Jawai with Jawai Unfiltered.",
-    "image": [imageUrl],
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Jawai",
-      "addressRegion": "Rajasthan",
-      "addressCountry": "India"
+    "@type": "Product",
+    "@id": `${canonicalUrl}#product`,
+    name: `${safariName} in Jawai`,
+    description: safeDescription || seoDescription,
+    image: allImages,
+    sku: safari.slug || String(safari.id),
+    category: "Wildlife safari",
+    brand: { "@type": "Brand", name: "Jawai Unfiltered" },
+    offers: offer,
+  };
+  // "3 Hours" -> "PT3H" (the format schema.org expects)
+  const hoursMatch = String(safari.duration || "").match(/(\d+(?:\.\d+)?)\s*h/i);
+  const isoHours = hoursMatch ? `PT${hoursMatch[1].replace(/\.0+$/, "")}H` : null;
+  const jsonLdTrip = {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    "@id": `${canonicalUrl}#trip`,
+    name: `${safariName} in Jawai`,
+    description: safeDescription || seoDescription,
+    url: canonicalUrl,
+    image: allImages,
+    touristType: ["Wildlife lovers", "Photographers", "Families"],
+    ...(isoHours ? { duration: isoHours } : {}),
+    itinerary: {
+      "@type": "Place",
+      name: "Jawai, Pali district, Rajasthan",
+      geo: { "@type": "GeoCoordinates", latitude: 25.09, longitude: 73.15 },
     },
-    "provider": {
-      "@type": "Organization",
-      "name": "Jawai Unfiltered"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": finalPrice.toString(),
-      "priceCurrency": "INR",
-      "availability": "https://schema.org/InStock"
-    }
+    provider: { "@id": `${SITE}/#business` },
+    offers: offer,
   };
 
   // FAQ: answers the questions that stop people booking (price, payment, cancelling).
@@ -172,7 +201,8 @@ export default function SafariDetail() {
         <meta property="og:image" content={imageUrl} />
         <meta property="og:url" content={canonicalUrl} />
         <meta name="twitter:card" content="summary_large_image" />
-        <script type="application/ld+json">{JSON.stringify(jsonLdTouristAttraction)}</script>
+        <script type="application/ld+json">{JSON.stringify(jsonLdProduct)}</script>
+        <script type="application/ld+json">{JSON.stringify(jsonLdTrip)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdBreadcrumb)}</script>
         <script type="application/ld+json">{JSON.stringify(jsonLdFaq)}</script>
       </Helmet>

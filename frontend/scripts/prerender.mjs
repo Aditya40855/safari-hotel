@@ -19,10 +19,8 @@ export const ROUTES = [
   "/jawai-guide/safari-pricing-guide",
   "/jawai-guide/jawai-vs-other-safaris",
   "/jawai-guide/jawai-safari-package",
-  "/jawai-guide/jawai-safari-cost-breakdown",
   "/jawai-guide/jawai-safari-price-calculator",
   "/jawai-guide/jawai-safari-photography-guide",
-  "/jawai-guide/jawai-booking-guide",
   "/jawai-guide/travel-safety",
   "/jawai-guide/how-to-reach-jawai",
   "/jawai-guide/jawai-2-day-itinerary",
@@ -34,7 +32,6 @@ export const ROUTES = [
   "/jawai-guide/travel-awareness/common-booking-mistakes",
   "/jawai-guide/travel-awareness/driver-family-facilities",
   "/jawai-guide/jawai-safari-cost-for-2-4-families",
-  "/jawai-guide/is-jawai-safari-worth-the-price",
   "/jawai-guide/jawai-vs-ranthambore-vs-gir",
   "/jawai-guide/why-jawai-safari-feels-personal",
   "/jawai-guide/is-jawai-safari-worth-it",
@@ -140,7 +137,7 @@ console.log(`prerendered ${ok} pages`);
 // elsewhere (duplicates) are left out, because Google ignores them anyway.
 // ---------------------------------------------------------------------------
 const SITE = "https://www.jawaiunfiltered.com";
-const NOT_IN_SITEMAP = new Set(["/jawai-guide/jawai-booking-guide"]); // canonical -> /jawai-guide
+const NOT_IN_SITEMAP = new Set([]); // pages whose canonical points elsewhere
 const today = new Date().toISOString().slice(0, 10);
 
 function priority(url) {

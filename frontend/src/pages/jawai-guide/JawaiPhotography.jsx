@@ -85,7 +85,7 @@ export default function JawaiPhotography() {
       question: "Can Jawai be combined with safari planning?",
       answer: (
         <>
-          Photography experiences are often planned alongside safari and stay itineraries. For budgeting and planning, see our <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-green-700 hover:underline">Jawai Safari Cost Breakdown</Link>.
+          Photography experiences are often planned alongside safari and stay itineraries. For budgeting and planning, see our <Link to="/jawai-guide/safari-pricing-guide" className="text-green-700 hover:underline">Jawai Safari Cost Breakdown</Link>.
         </>
       )
     },
@@ -544,7 +544,7 @@ export default function JawaiPhotography() {
               </Link>
             </li>
             <li>
-              <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="hover:underline">
+              <Link to="/jawai-guide/safari-pricing-guide" className="hover:underline">
                 Jawai Safari Cost Breakdown
               </Link>
             </li>

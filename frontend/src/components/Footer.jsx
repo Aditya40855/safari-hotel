@@ -82,7 +82,7 @@ export default function Footer() {
             </li>
             <li>
               <Link
-                to="/jawai-guide/jawai-safari-cost-breakdown"
+                to="/jawai-guide/safari-pricing-guide"
                 className="hover:text-saffron-700 transition-colors"
               >
                 Jawai Safari Cost &amp; Budget

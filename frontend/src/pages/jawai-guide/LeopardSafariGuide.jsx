@@ -439,7 +439,7 @@ function LeopardSafariGuideContent() {
           </li>
           {/* New Internal Links */}
           <li>
-            <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-blue-600 hover:underline">
+            <Link to="/jawai-guide/safari-pricing-guide" className="text-blue-600 hover:underline">
               Jawai Safari Cost Breakdown – What Influences Pricing?
             </Link>
           </li>
@@ -449,7 +449,7 @@ function LeopardSafariGuideContent() {
             </Link>
           </li>
           <li>
-            <Link to="/jawai-guide/jawai-booking-guide" className="text-blue-600 hover:underline">
+            <Link to="/jawai-guide" className="text-blue-600 hover:underline">
               Jawai Safari Booking Guide – Step‑by‑Step Process
             </Link>
           </li>
