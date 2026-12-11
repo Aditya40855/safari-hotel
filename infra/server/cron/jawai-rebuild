@@ -1,0 +1,4 @@
+# Rebuild the pre-rendered site when safaris / stays change (admin edits),
+# publish it and ping IndexNow. Installed to /etc/cron.d/jawai-rebuild.
+# Script: infra/server/scripts/rebuild-site.sh -> /usr/local/bin/jawai-rebuild-site
+*/5 * * * * jawai /usr/local/bin/jawai-rebuild-site >/dev/null 2>&1
