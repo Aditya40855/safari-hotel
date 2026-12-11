@@ -103,6 +103,7 @@ export default function Footer() {
         <nav className="hidden md:block" aria-label="Support and legal navigation">
           <h2 className="text-white font-bold text-lg mb-4">Support</h2>
           <ul className="space-y-3 text-sm">
+            <li><Link to="/about" className="hover:text-saffron-700 transition-colors">About Us</Link></li>
             <li><Link to="/contact" className="hover:text-saffron-700 transition-colors">Contact Us</Link></li>
             <li><Link to="/legal#privacy" className="hover:text-saffron-700 transition-colors">Privacy Policy</Link></li>
             <li><Link to="/legal#terms" className="hover:text-saffron-700 transition-colors">Terms & Conditions</Link></li>

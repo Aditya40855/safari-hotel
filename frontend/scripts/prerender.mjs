@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
 export const ROUTES = [
-  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/legal",
+  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal",
   "/jawai-guide",
   "/jawai-guide/leopard-safari-guide",
   "/jawai-guide/best-time-to-visit",
@@ -24,6 +24,9 @@ export const ROUTES = [
   "/jawai-guide/jawai-safari-photography-guide",
   "/jawai-guide/jawai-booking-guide",
   "/jawai-guide/travel-safety",
+  "/jawai-guide/how-to-reach-jawai",
+  "/jawai-guide/jawai-2-day-itinerary",
+  "/jawai-guide/what-to-expect-on-jawai-safari",
   "/jawai-guide/price-vs-experience",
   "/jawai-guide/jawai-safari-routes",
   "/jawai-guide/travel-awareness/jawai-safari-safety",

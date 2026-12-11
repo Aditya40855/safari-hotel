@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import JuMark from "./JuMark";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
+  Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Info, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
 } from "lucide-react";
 import { getAuthToken, setAuthToken } from "../lib/api";
 import { wa, PHONE_TEL } from "../lib/contact";
@@ -15,6 +15,7 @@ const NAV = [
   { to: "/hotels", label: "Stays", icon: BedDouble },
   { to: "/celebrate", label: "Celebrate", icon: PartyPopper, dot: true },
   { to: "/faq", label: "FAQ", icon: HelpCircle },
+  { to: "/about", label: "About", icon: Info, wide: true }, // top bar only on wide screens; always in the menu and footer
   { to: "/contact", label: "Contact", icon: Headphones },
 ];
 
@@ -70,13 +71,13 @@ export default function Header() {
 
           <nav aria-label="Primary navigation" className="hidden lg:block">
             <ul className="flex items-center gap-1">
-              {links.map(({ to, label, end, dot }) => (
-                <li key={to}>
+              {links.map(({ to, label, end, dot, wide }) => (
+                <li key={to} className={wide ? "hidden xl:block" : undefined}>
                   <NavLink
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `relative rounded-full px-3.5 py-2 text-sm font-semibold transition ${
+                      `relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition xl:px-3.5 ${
                         isActive ? "bg-sand-100 text-saffron-700" : "text-stone-600 hover:text-stone-900"
                       }`
                     }
