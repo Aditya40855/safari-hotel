@@ -179,7 +179,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
               <a href="/jawai-guide/best-time-to-visit" className="underline hover:text-orange-800">Best Time to Visit Jawai</a>
             </li>
             <li>
-              <a href="/jawai-guide/jawai-booking-guide" className="underline hover:text-orange-800">Jawai Safari Booking Guide</a>
+              <a href="/jawai-guide" className="underline hover:text-orange-800">Jawai Safari Booking Guide</a>
             </li>
           </ul>
         </section>
@@ -216,7 +216,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
           </p>
           <p className="text-gray-700 leading-relaxed mb-4">
             Jawai safaris are experience-based rather than ticket-based. This means your costs reflect curated wildlife encounters, personalized guides, and unique cultural interactions rather than just access fees. For deeper insights, explore our{" "}
-            <a href="/jawai-guide/jawai-booking-guide" className="text-saffron-700 underline">
+            <a href="/jawai-guide" className="text-saffron-700 underline">
               Jawai Leopard Safari Guide
             </a>{" "}
             and learn about the{" "}
@@ -503,7 +503,7 @@ export default function JawaiSafariPriceCalculatorGuide() {
             <a href="/price-calculator" className="block border rounded-xl p-4 bg-gray-50 hover:bg-orange-50 transition">
               <span className="font-semibold text-orange-700">Jawai Safari Price Calculator</span>
             </a>
-            <a href="/jawai-guide/jawai-booking-guide" className="block border rounded-xl p-4 bg-gray-50 hover:bg-orange-50 transition">
+            <a href="/jawai-guide" className="block border rounded-xl p-4 bg-gray-50 hover:bg-orange-50 transition">
               <span className="font-semibold text-orange-700">Jawai Safari Booking Guide</span>
             </a>
           </div>

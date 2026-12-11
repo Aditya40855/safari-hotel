@@ -411,7 +411,7 @@ export default function JawaiSafariRoutesExplained() {
             </Link>
           </li>
           <li>
-            <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-blue-600 font-medium hover:underline hover:text-emerald-700">
+            <Link to="/jawai-guide/safari-pricing-guide" className="text-blue-600 font-medium hover:underline hover:text-emerald-700">
               Jawai Safari Cost Breakdown
             </Link>
           </li>

@@ -259,60 +259,54 @@ export default function JawaiGuideIndex() {
               {
                 "@type": "ListItem",
                 "position": 8,
-                "url": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-the-price",
-                "name": "Is Jawai Safari Worth the Price?"
-              },
-              {
-                "@type": "ListItem",
-                "position": 9,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/jawai-safari-safety",
                 "name": "Jawai Safari Safety Guide"
               },
               {
                 "@type": "ListItem",
-                "position": 10,
+                "position": 9,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/book-genuine-jawai-safari",
                 "name": "How to Book a Genuine Jawai Safari"
               },
               {
                 "@type": "ListItem",
-                "position": 11,
+                "position": 10,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/common-booking-mistakes",
                 "name": "Common Mistakes While Booking Jawai Safari"
               },
               {
                 "@type": "ListItem",
-                "position": 12,
+                "position": 11,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/driver-family-facilities",
                 "name": "What About Drivers and Elderly Family Members?"
               },
               {
                 "@type": "ListItem",
-                "position": 13,
+                "position": 12,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/travel-awareness/leopard-vs-tiger-safari-safety",
                 "name": "Leopard Safari vs Tiger Safari Safety"
               },
               {
                 "@type": "ListItem",
-                "position": 14,
+                "position": 13,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-routes",
                 "name": "Jawai Safari Routes Explained"
               },
               {
                 "@type": "ListItem",
-                "position": 15,
+                "position": 14,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/jawai-vs-ranthambore-vs-gir",
                 "name": "Jawai vs Ranthambore vs Gir"
               },
               {
                 "@type": "ListItem",
-                "position": 16,
+                "position": 15,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/why-jawai-safari-feels-personal",
                 "name": "Why Jawai Safari Feels More Personal"
               },
               {
                 "@type": "ListItem",
-                "position": 17,
+                "position": 16,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-it",
                 "name": "Is Jawai Safari Worth It?"
               }

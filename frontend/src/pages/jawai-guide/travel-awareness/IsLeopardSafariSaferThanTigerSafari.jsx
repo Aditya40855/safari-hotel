@@ -426,7 +426,7 @@ export default function IsLeopardSafariSaferThanTigerSafari() {
           <p className="mt-2">
             Or see a detailed{" "}
             <Link
-              to="/jawai-guide/jawai-safari-cost-breakdown"
+              to="/jawai-guide/safari-pricing-guide"
               className="text-green-700 underline"
             >
               Jawai Safari Cost Breakdown

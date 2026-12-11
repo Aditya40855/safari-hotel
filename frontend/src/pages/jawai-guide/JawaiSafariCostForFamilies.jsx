@@ -493,7 +493,7 @@ export default function JawaiSafariCostForFamilies() {
         <section className="bg-white border rounded-xl p-5 space-y-3">
           <p className="font-semibold text-gray-900">Helpful Jawai Safari Guides</p>
           <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
-            <li><Link to="/jawai-guide/jawai-safari-cost-breakdown">Detailed Jawai Safari Cost Breakdown</Link></li>
+            <li><Link to="/jawai-guide/safari-pricing-guide">Detailed Jawai Safari Cost Breakdown</Link></li>
             <li><Link to="/jawai-guide/jawai-safari-price-calculator">Jawai Safari Price Calculator</Link></li>
             <li><Link to="/jawai-guide/price-vs-experience">Jawai Safari Price vs Experience</Link></li>
             <li><Link to="/jawai-guide/travel-awareness/book-genuine-jawai-safari">How to Book Genuine Jawai Safari</Link></li>
@@ -539,7 +539,7 @@ export default function JawaiSafariCostForFamilies() {
           <h2 className="relative pl-4 border-l-4 border-blue-600 text-2xl font-semibold text-gray-900 mb-2">Related Jawai Guides</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Link
-              to="/jawai-guide/jawai-safari-cost-breakdown"
+              to="/jawai-guide/safari-pricing-guide"
               className="block bg-white border rounded-lg p-4 shadow-sm hover:shadow-md transition hover:border-blue-400"
             >
               <div className="font-semibold text-blue-700 mb-1">Jawai Safari Cost Breakdown</div>

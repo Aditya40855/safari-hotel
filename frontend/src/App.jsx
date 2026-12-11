@@ -1,6 +1,6 @@
 // src/App.jsx
 import React, { Suspense, lazy, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 // 1. CRITICAL IMPORTS: Load these instantly for the user
 import Header from "./components/Header";
@@ -29,7 +29,6 @@ const SafariBudget = lazy(() => import("./pages/jawai-guide/safaribudget"));
 const JawaiVsOtherSafaris = lazy(() => import("./pages/jawai-guide/JawaiVsOtherSafaris"));
 const PriceCalculator = lazy(() => import("./pages/PriceCal/PriceCalculator"));
 const JawaiSafariPriceCalculatorGuide = lazy(() => import("./pages/jawai-guide/JawaiSafariPriceCalculatorGuide"));
-const JawaiSafariCostBreakdown = lazy(() => import("./pages/jawai-guide/JawaiSafariCostBreakdown"));
 const Jawaisafaripackage = lazy(() => import("./pages/jawai-guide/Jawaisafaripackage"));
 const TravelSafetyInJawai= lazy(() => import("./pages/jawai-guide/TravelSafetyInJawai"));
 const HowToReachJawai = lazy(() => import("./pages/jawai-guide/HowToReachJawai"));
@@ -38,9 +37,6 @@ const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExp
 const About = lazy(() => import("./pages/About"));
 const JawaiSafariRoutesExplained = lazy(() => import("./pages/jawai-guide/JawaiSafariRoutesExplained"));
 const JawaiSafariCostForFamilies = lazy(() => import("./pages/jawai-guide/JawaiSafariCostForFamilies"));
-const JawaiSafariWorthThePrice = lazy(() =>
-  import("./pages/jawai-guide/JawaiSafariWorthThePrice")
-);
 const IsJawaiSafariWorthIt = lazy(() => import("./pages/jawai-guide/IsJawaiSafariWorthIt"));
 const JawaiSafariVsRanthamboreVsGir = lazy(() => import("./pages/jawai-guide/JawaiSafariVsRanthamboreVsGir"));
 const WhyJawaiSafariFeelsPersonal  = lazy(() => import("./pages/jawai-guide/WhyJawaiSafariFeelsPersonal"));
@@ -144,10 +140,7 @@ export default function App() {
   path="/jawai-guide/jawai-safari-package"
   element={<Jawaisafaripackage />}
 />
-<Route
-    path="/jawai-guide/jawai-safari-cost-breakdown"
-    element={<JawaiSafariCostBreakdown />}
-  />
+<Route path="/jawai-guide/jawai-safari-cost-breakdown" element={<Navigate to="/jawai-guide/safari-pricing-guide" replace />} />
 <Route
   path="/jawai-guide/jawai-safari-price-calculator"
   element={<JawaiSafariPriceCalculatorGuide />}
@@ -156,10 +149,7 @@ export default function App() {
   path="/jawai-guide/jawai-safari-photography-guide"
   element={<JawaiPhotography />}
 />
-<Route
-  path="/jawai-guide/jawai-booking-guide"
-  element={<JawaiGuideIndex />}
-/>
+<Route path="/jawai-guide/jawai-booking-guide" element={<Navigate to="/jawai-guide" replace />} />
 <Route
   path="/jawai-guide/how-to-reach-jawai"
   element={<HowToReachJawai />}
@@ -204,10 +194,7 @@ export default function App() {
   path="/jawai-guide/jawai-safari-cost-for-2-4-families"
   element={<JawaiSafariCostForFamilies />}
 />
-<Route
-  path="/jawai-guide/is-jawai-safari-worth-the-price"
-  element={<JawaiSafariWorthThePrice />}
-/>
+<Route path="/jawai-guide/is-jawai-safari-worth-the-price" element={<Navigate to="/jawai-guide/is-jawai-safari-worth-it" replace />} />
 <Route
   path="/jawai-guide/jawai-vs-ranthambore-vs-gir"
   element={<JawaiSafariVsRanthamboreVsGir />}

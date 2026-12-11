@@ -361,7 +361,7 @@ export default function BestTimeToVisitJawai() {
             </Link>
           </li>
           <li>
-            <Link to="/jawai-guide/jawai-safari-cost-breakdown">
+            <Link to="/jawai-guide/safari-pricing-guide">
               Jawai Safari Cost Breakdown
             </Link>
           </li>

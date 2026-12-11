@@ -436,7 +436,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
             <div>
               <h3 className="text-lg md:text-xl font-semibold mb-2">Can Jawai safaris be customized for private groups?</h3>
               <p>
-                Absolutely. Routes, pace, and focus can be tailored for families, photographers, or first-time travelers. Customization ensures your group’s interests shape the experience—read how this affects costs in our <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="text-blue-600 underline font-medium">cost breakdown guide</Link>.
+                Absolutely. Routes, pace, and focus can be tailored for families, photographers, or first-time travelers. Customization ensures your group’s interests shape the experience—read how this affects costs in our <Link to="/jawai-guide/safari-pricing-guide" className="text-blue-600 underline font-medium">cost breakdown guide</Link>.
               </p>
             </div>
             {/* FAQ 6 */}
@@ -488,7 +488,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
               </Link>
             </li>
             <li>
-              <Link to="/jawai-guide/jawai-safari-cost-breakdown" className="block p-4 border rounded-xl hover:bg-slate-50 font-semibold text-gray-700">
+              <Link to="/jawai-guide/safari-pricing-guide" className="block p-4 border rounded-xl hover:bg-slate-50 font-semibold text-gray-700">
                 Where your Safari investment goes →
               </Link>
             </li>

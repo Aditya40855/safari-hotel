@@ -347,6 +347,22 @@ export default function SafariBudgetGuide() {
         </ul>
       </section>
 
+      {/* What changes the price (merged from the old cost breakdown page) */}
+      <section id="price-factors" className="mb-16">
+        <h2 className="text-2xl font-semibold mb-4">What Changes the Cost of a Jawai Safari?</h2>
+        <ul className="list-disc pl-6 text-gray-700 space-y-2">
+          <li><strong>Type of safari:</strong> a morning or evening safari (about 3 hours) costs less than the longer private safari (about 5 hours).</li>
+          <li><strong>Number of safaris:</strong> most visitors take 2 or 3 drives; each one is priced per jeep.</li>
+          <li><strong>Group size:</strong> the jeep price is shared by up to 7 people, so the cost per person falls as the group grows.</li>
+          <li><strong>Where you stay:</strong> homestays, safari lodges and luxury camps differ the most in price.</li>
+          <li><strong>Season and day:</strong> October to March and weekends are busiest, so book early for those dates.</li>
+        </ul>
+        <p className="text-gray-700 mt-4">
+          Get an estimate for your own group with the <Link to="/price-calculator" className="underline">price calculator</Link>, or see{" "}
+          <Link to="/jawai-guide/jawai-safari-cost-for-2-4-families" className="underline">costs for couples and families</Link>.
+        </p>
+      </section>
+
       {/* Why Jawai Unfiltered */}
       <section id="why-unfiltered" className="mb-16 bg-gray-50 p-6 rounded-xl">
         <h2 className="text-2xl font-semibold mb-4">
