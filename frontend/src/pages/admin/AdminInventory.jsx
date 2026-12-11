@@ -131,12 +131,20 @@ export default function AdminInventory() {
                         />
                       </td>
                       <td className="px-3 py-2.5 text-right">
+                        <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
+                        <Link
+                          to={`/admin/hotels/${h.id}/edit`}
+                          className="inline-block text-gray-800 bg-white border border-gray-300 hover:bg-gray-900 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"
+                        >
+                          Edit
+                        </Link>
                         <button 
                           onClick={() => handleDeleteHotel(h.id)} 
                           className="text-red-600 bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"
                         >
                           Delete
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -189,12 +197,20 @@ export default function AdminInventory() {
                         />
                       </td>
                       <td className="px-3 py-2.5 text-right">
+                        <div className="flex flex-col items-end gap-2 sm:flex-row sm:justify-end">
+                        <Link
+                          to={`/admin/safaris/${s.id}/edit`}
+                          className="inline-block text-gray-800 bg-white border border-gray-300 hover:bg-gray-900 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"
+                        >
+                          Edit
+                        </Link>
                         <button 
                           onClick={() => handleDeleteSafari(s.id)} 
                           className="text-red-600 bg-red-50 border border-red-100 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-md text-xs font-bold transition uppercase tracking-wide"
                         >
                           Delete
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );

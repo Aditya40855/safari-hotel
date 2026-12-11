@@ -226,6 +226,8 @@ export default function App() {
             <Route path="/admin/inventory" element={<RequireAuth><AdminInventory /></RequireAuth>} />
             <Route path="/admin/hotels/new" element={<RequireAuth><AdminAddHotel /></RequireAuth>} />
             <Route path="/admin/safaris/new" element={<RequireAuth><AdminAddSafari /></RequireAuth>} />
+            <Route path="/admin/hotels/:id/edit" element={<RequireAuth><AdminAddHotel key="edit-hotel" /></RequireAuth>} />
+            <Route path="/admin/safaris/:id/edit" element={<RequireAuth><AdminAddSafari key="edit-safari" /></RequireAuth>} />
             <Route
   path="/admin/booking-requests"
   element={<RequireAuth><AdminBookingRequests /></RequireAuth>}
