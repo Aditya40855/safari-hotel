@@ -358,6 +358,24 @@ export async function adminCreateSafari(payload) {
   }));
 }
 
+// Edit an existing safari / hotel (only the fields sent change; the web
+// address stays the same).
+export async function adminUpdateSafari(id, payload) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/safaris/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  }));
+}
+
+export async function adminUpdateHotel(id, payload) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/hotels/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  }));
+}
+
 // extras: { pickup_time } when confirming, { reason } when rejecting / cancelling.
 export async function updateBookingStatus(id, status, extras = {}) {
   const body = { status };

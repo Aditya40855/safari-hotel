@@ -1238,6 +1238,91 @@ app.post("/api/admin/safaris", requireAdmin, async (req, res) => {
   }
 });
 
+// --- ADMIN: edit a safari / hotel ---
+// Only the fields sent are changed. The slug (the page's web address) never
+// changes on edit, so links already shared or indexed by Google keep working.
+const EDITABLE = {
+  safaris: ["name", "city_slug", "duration", "price", "discount_percent", "description", "images"],
+  hotels: ["name", "city_slug", "price", "discount_percent", "rating", "description", "images"],
+};
+const SELECT_ONE = {
+  safaris: "SELECT id, name, slug, city_slug, duration, description, price, discount_percent, images, created_at FROM safaris WHERE id = ?",
+  hotels: "SELECT id, name, slug, city_slug, description, price, discount_percent, rating, images, created_at FROM hotels WHERE id = ?",
+};
+
+// Returns { sets, values } for the UPDATE, or { error } for a bad value.
+function editValues(table, body) {
+  const input = { ...body };
+  if (input.name === undefined && input.title !== undefined) input.name = input.title;
+  const sets = [];
+  const values = [];
+  for (const field of EDITABLE[table]) {
+    if (input[field] === undefined) continue;
+    let v = input[field];
+    switch (field) {
+      case "name":
+        v = String(v ?? "").trim();
+        if (!v) return { error: "Name is required" };
+        if (v.length > 255) return { error: "Name is too long" };
+        break;
+      case "city_slug":
+      case "duration":
+        v = v === null ? null : String(v).trim().slice(0, field === "duration" ? 100 : 255) || null;
+        break;
+      case "description":
+        v = v === null ? null : String(v).trim() || null;
+        break;
+      case "price":
+        if (v === null || v === "") { v = null; break; }
+        v = Number(v);
+        if (!Number.isInteger(v) || v < 0) return { error: "Price must be a whole number of rupees" };
+        break;
+      case "discount_percent":
+        v = Number(v || 0);
+        if (!Number.isInteger(v) || v < 0 || v > 100) return { error: "Discount must be between 0 and 100" };
+        break;
+      case "rating":
+        if (v === null || v === "") { v = null; break; }
+        v = Number(v);
+        if (!Number.isFinite(v) || v < 0 || v > 5) return { error: "Rating must be between 0 and 5" };
+        break;
+      case "images": {
+        const list = Array.isArray(v) ? v : [];
+        const clean = list.map((s) => String(s).trim()).filter(Boolean);
+        if (clean.length > 30) return { error: "Too many photos (30 at most)" };
+        if (clean.some((s) => !/^(\/uploads\/|https:\/\/)/.test(s) || s.length > 500)) {
+          return { error: "Photos must be uploaded files or https:// links" };
+        }
+        v = JSON.stringify(clean);
+        break;
+      }
+    }
+    sets.push(`${field} = ?`);
+    values.push(v);
+  }
+  return { sets, values };
+}
+
+for (const table of ["safaris", "hotels"]) {
+  app.put(`/api/admin/${table}/:id`, requireAdmin, async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: "Bad id" });
+    const { sets, values, error } = editValues(table, req.body || {});
+    if (error) return res.status(400).json({ error });
+    if (!sets.length) return res.status(400).json({ error: "Nothing to change" });
+    try {
+      const r = await db.query(`UPDATE ${table} SET ${sets.join(", ")} WHERE id = ?`, [...values, id]);
+      if (!r.rows.affectedRows) return res.status(404).json({ error: "Not found" });
+      myCache.flushAll();
+      const updated = await db.query(SELECT_ONE[table], [id]);
+      res.json(normalizeImages(updated.rows[0]));
+    } catch (err) {
+      console.error(`❌ Edit ${table} failed:`, err);
+      res.status(500).json({ error: "Could not save the changes" });
+    }
+  });
+}
+
 app.delete("/api/admin/hotels/:id", requireAdmin, async (req, res) => {
   try {
     await db.query("DELETE FROM bookings WHERE item_id = ? AND booking_type = 'hotel'", [req.params.id]);
