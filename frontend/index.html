@@ -23,6 +23,27 @@
     });
   </script>
 
+  <!-- Microsoft Clarity (heatmaps and session recordings, free): loaded after
+       the page is ready so it never slows it down. Not started on private
+       pages (admin, login, signup, my bookings); text on those pages is also
+       masked in App.jsx if a visitor navigates there. -->
+  <script>
+    (function () {
+      var id = "zrcgfqmg2a";
+      if (!/^[a-z0-9]{6,}$/.test(id)) return; // no project ID yet
+      if (/^\/(admin|login|signup|bookings)/.test(location.pathname)) return;
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          (function (c, l, a, r, i, t, y) {
+            c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+            t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+            y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+          })(window, document, "clarity", "script", id);
+        }, 3000);
+      });
+    })();
+  </script>
+
   <!-- TITLE -->
   <title>Jawai Unfiltered | Leopard Safaris & Heritage Stays</title>
 

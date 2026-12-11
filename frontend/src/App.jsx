@@ -107,13 +107,15 @@ export default function App() {
   const hideFooter = location.pathname === "/price-calculator";
   // Admin pages are work screens: no marketing footer or floating chat buttons.
   const isAdminPage = location.pathname.startsWith("/admin");
+  const isPrivatePage = /^\/(admin|login|signup|bookings)/.test(location.pathname);
 
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
     <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip">
       <Header />
       
-      <main className="pt-20 flex-grow">
+      {/* data-clarity-mask: Microsoft Clarity records no text on private pages */}
+      <main className="pt-20 flex-grow" data-clarity-mask={isPrivatePage ? "true" : undefined}>
         <Suspense fallback={<Loading />}>
           <Routes>
             {/* Home and SEO pages load instantly */}

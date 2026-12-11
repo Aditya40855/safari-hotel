@@ -353,7 +353,7 @@ const HowToBookGenuineJawaiSafari = () => {
           <span className="block mb-2">Last updated: October 2026</span>
           <div className="flex justify-center gap-4 text-sm underline">
             <Link to="/jawai-guide">Jawai Travel Guide</Link>
-            <Link to="/jawai-guide/travel-awareness">Travel Awareness Hub</Link>
+            <Link to="/jawai-guide/travel-awareness/jawai-safari-safety">Jawai Safari Safety Guide</Link>
             <Link to="/price-calculator">Safari Price Calculator</Link>
           </div>
         </div>

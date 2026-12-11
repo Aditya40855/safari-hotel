@@ -45,7 +45,7 @@ export default function JawaiPhotography() {
       question: "Which season is best for Jawai photography?",
       answer: (
         <>
-          October to March offers the best balance of light, wildlife movement, and landscape clarity. For more details on timing, check our <Link to="/jawai-guide/best-time-to-visit-jawai" className="text-green-700 hover:underline">Best Time to Visit Jawai</Link> guide.
+          October to March offers the best balance of light, wildlife movement, and landscape clarity. For more details on timing, check our <Link to="/jawai-guide/best-time-to-visit" className="text-green-700 hover:underline">Best Time to Visit Jawai</Link> guide.
         </>
       )
     },
@@ -61,7 +61,7 @@ export default function JawaiPhotography() {
       question: "Are leopards easy to photograph in Jawai?",
       answer: (
         <>
-          Leopard sightings are frequent, but photography relies on patience and ethical distance. For those planning a trip, consider our <Link to="/jawai-safari-packages" className="text-green-700 hover:underline">Jawai Safari Packages</Link> which include guided wildlife photography experiences.
+          Leopard sightings are frequent, but photography relies on patience and ethical distance. For those planning a trip, consider our <Link to="/jawai-guide/jawai-safari-package" className="text-green-700 hover:underline">Jawai Safari Packages</Link> which include guided wildlife photography experiences.
         </>
       )
     },
@@ -534,12 +534,12 @@ export default function JawaiPhotography() {
               </Link>
             </li>
             <li>
-              <Link to="/jawai-guide/best-time-to-visit-jawai" className="hover:underline">
+              <Link to="/jawai-guide/best-time-to-visit" className="hover:underline">
                 Best Time to Visit Jawai
               </Link>
             </li>
             <li>
-              <Link to="/jawai-safari-packages" className="hover:underline">
+              <Link to="/jawai-guide/jawai-safari-package" className="hover:underline">
                 Jawai Safari Packages
               </Link>
             </li>

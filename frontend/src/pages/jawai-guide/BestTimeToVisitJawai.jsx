@@ -249,7 +249,7 @@ export default function BestTimeToVisitJawai() {
 
         <p className="text-gray-700 mb-6">
           Travelers planning by season often prefer curated safari options. Explore our detailed
-          <Link to="/jawai-safari-packages" className="text-green-700 font-semibold hover:underline mx-1">
+          <Link to="/jawai-guide/jawai-safari-package" className="text-green-700 font-semibold hover:underline mx-1">
             Jawai Safari Packages
           </Link>
           to see how different months influence safari inclusions, stay types, and on-ground experiences.
