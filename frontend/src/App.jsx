@@ -32,6 +32,10 @@ const JawaiSafariPriceCalculatorGuide = lazy(() => import("./pages/jawai-guide/J
 const JawaiSafariCostBreakdown = lazy(() => import("./pages/jawai-guide/JawaiSafariCostBreakdown"));
 const Jawaisafaripackage = lazy(() => import("./pages/jawai-guide/Jawaisafaripackage"));
 const TravelSafetyInJawai= lazy(() => import("./pages/jawai-guide/TravelSafetyInJawai"));
+const HowToReachJawai = lazy(() => import("./pages/jawai-guide/HowToReachJawai"));
+const JawaiItinerary = lazy(() => import("./pages/jawai-guide/JawaiItinerary"));
+const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExpectJawaiSafari"));
+const About = lazy(() => import("./pages/About"));
 const JawaiSafariRoutesExplained = lazy(() => import("./pages/jawai-guide/JawaiSafariRoutesExplained"));
 const JawaiSafariCostForFamilies = lazy(() => import("./pages/jawai-guide/JawaiSafariCostForFamilies"));
 const JawaiSafariWorthThePrice = lazy(() =>
@@ -155,6 +159,18 @@ export default function App() {
   element={<JawaiGuideIndex />}
 />
 <Route
+  path="/jawai-guide/how-to-reach-jawai"
+  element={<HowToReachJawai />}
+/>
+<Route
+  path="/jawai-guide/jawai-2-day-itinerary"
+  element={<JawaiItinerary />}
+/>
+<Route
+  path="/jawai-guide/what-to-expect-on-jawai-safari"
+  element={<WhatToExpectJawaiSafari />}
+/>
+<Route
   path="/jawai-guide/travel-safety"
   element={<TravelSafetyInJawai />}
 />
@@ -213,6 +229,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/about" element={<About />} />
             <Route path="/hotels" element={<Hotels />} /> 
             <Route path="/hotels/:id" element={<HotelDetail />} />
             <Route path="/safaris" element={<Safaris />} />
