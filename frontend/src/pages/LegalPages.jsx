@@ -60,10 +60,13 @@ We collect and process the following information:
 4. Data Retention:
    Personal data is retained only for as long as necessary to fulfill booking obligations and comply with legal requirements.
 
-5. Your Rights:
+5. Website Analytics:
+   To understand how visitors use the website and to improve it, we use Google Analytics and Microsoft Clarity. They record anonymous usage such as pages visited, clicks, scrolling and device type, using cookies. Microsoft Clarity may record how a page is used (mouse movement, taps and scrolling) as a replay; text typed into forms is masked and is not recorded, and nothing is recorded on account, booking or admin pages. This data is not used to identify you or sold. Learn more in the Microsoft Privacy Statement (privacy.microsoft.com) and Google's privacy policy (policies.google.com/privacy).
+
+6. Your Rights:
    You may request access, correction, or deletion of your personal data by contacting us at info@jawaiunfiltered.com.
 
-Last updated: January 2026
+Last updated: December 2026
       `
     },
     refund: {

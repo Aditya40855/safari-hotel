@@ -270,9 +270,9 @@ export default function JawaiSafariCostBreakdown() {
           </ul>
 
           <p className="mt-4">
-            Explore our detailed guide on{" "}
-            <Link to="/jawai-guide/best-safari-lodges-in-jawai" className="text-saffron-700 font-medium hover:underline">
-              best safari lodges in Jawai
+            See our{" "}
+            <Link to="/hotels" className="text-saffron-700 font-medium hover:underline">
+              stays in Jawai
             </Link>.
           </p>
         </section>
