@@ -9,6 +9,7 @@ import { API_BASE } from '../lib/api';
 import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
 import { Helmet } from "react-helmet-async";
+import { metaDescription } from "../lib/seoText";
 import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
 
@@ -66,7 +67,7 @@ export default function SafariDetail() {
   const safariName = safari.name || safari.title || "Safari";
   const seoTitle = `${safariName}${/safari/i.test(safariName) ? "" : " Safari"} in Jawai | Jawai Unfiltered`;
   const safeDescription = safari.description ? safari.description.replace(/(<([^>]+)>)/gi, "").trim() : "";
-  const seoDescription = safeDescription.length > 155 ? safeDescription.slice(0, 152) + "..." : (safeDescription || "Experience the best safari tours in Jawai with Jawai Unfiltered.");
+  const seoDescription = metaDescription(safeDescription, "Experience the best safari tours in Jawai with Jawai Unfiltered.", 158, "Open jeep for up to 7 people in Jawai, Rajasthan.");
   // Always the www address and the safari's name (not /safaris/2), so Google sees one URL per safari.
   const canonicalUrl = `https://www.jawaiunfiltered.com/safaris/${safari.slug || safari.id}`;
   const imageUrl = mainImg.startsWith("http") ? mainImg : "https://www.jawaiunfiltered.com" + mainImg;
