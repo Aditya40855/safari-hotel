@@ -40,6 +40,7 @@ const JawaiSafariPrice2026 = lazy(() => import("./pages/jawai-guide/JawaiSafariP
 const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminEmail = lazy(() => import("./pages/admin/AdminEmail"));
+const AdminIndexing = lazy(() => import("./pages/admin/AdminIndexing"));
 const JawaiSafariRoutesExplained = lazy(() => import("./pages/jawai-guide/JawaiSafariRoutesExplained"));
 const JawaiSafariCostForFamilies = lazy(() => import("./pages/jawai-guide/JawaiSafariCostForFamilies"));
 const IsJawaiSafariWorthIt = lazy(() => import("./pages/jawai-guide/IsJawaiSafariWorthIt"));
@@ -240,6 +241,7 @@ export default function App() {
             <Route path="/admin/sightings" element={<RequireAuth><AdminSightings /></RequireAuth>} />
             <Route path="/admin/reviews" element={<RequireAuth><AdminReviews /></RequireAuth>} />
             <Route path="/admin/email" element={<RequireAuth><AdminEmail /></RequireAuth>} />
+            <Route path="/admin/indexing" element={<RequireAuth><AdminIndexing /></RequireAuth>} />
             <Route path="/admin/hotels/new" element={<RequireAuth><AdminAddHotel /></RequireAuth>} />
             <Route path="/admin/safaris/new" element={<RequireAuth><AdminAddSafari /></RequireAuth>} />
             <Route path="/admin/hotels/:id/edit" element={<RequireAuth><AdminAddHotel key="edit-hotel" /></RequireAuth>} />
