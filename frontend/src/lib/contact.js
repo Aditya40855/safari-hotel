@@ -11,4 +11,4 @@ export const wa = (text = "Hello Jawai Unfiltered, I want to plan a Jawai leopar
 // Google review link from the Google Business Profile ("Ask for reviews").
 // Leave empty until the profile is set up; the "Review us on Google" buttons
 // appear automatically once it is filled in.
-export const GOOGLE_REVIEW_URL = "";
+export const GOOGLE_REVIEW_URL = "https://g.page/r/CRr7sVpq5505EAI/review";
