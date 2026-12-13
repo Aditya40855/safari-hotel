@@ -448,6 +448,16 @@ export async function uploadReviewPhoto(file) {
   return json.url;
 }
 
+// Details behind a personal link from the review request email.
+export async function getReviewInvite(token) {
+  return fetchJson(`/reviews/invite?t=${encodeURIComponent(token)}`, { method: "GET" });
+}
+
+// Admin: email a past guest asking for a review.
+export async function adminSendReviewRequest(bookingId) {
+  return fetchJson(`/admin/bookings/${encodeURIComponent(bookingId)}/review-request`, { method: "POST" });
+}
+
 export async function adminGetReviews() {
   return fetchJson("/admin/reviews", { method: "GET" });
 }
