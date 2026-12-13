@@ -10,6 +10,7 @@ import JawaiScene from "@/components/home/JawaiScene";
 import { calculatePrice, createBookingRequest } from "@/lib/api";
 import { wa, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
 import { STAYS, SAFARIS, EXTRAS, BUDGETS, inr } from "./options";
+import { AccordionItem } from "@/components/ui";
 
 const STEPS = [
   { key: "stay", label: "Stay", icon: BedDouble, title: "Where would you like to stay?", sub: "Pick a comfort level. You can change it any time." },
@@ -219,6 +220,13 @@ export default function PriceCalculator() {
             offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
           })}
         </script>
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: CALC_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          })}
+        </script>
       </Helmet>
 
       {/* ---------- Hero ---------- */}
@@ -389,13 +397,7 @@ export default function PriceCalculator() {
         </div>
       )}
 
-      <section className="sr-only">
-        <h2>Estimate Jawai Leopard Safari Cost</h2>
-        <p>
-          This Jawai Safari Price Calculator helps travelers estimate leopard safari costs based on accommodation type,
-          safari experience, number of guests and optional add-ons, before booking a Jawai safari with local experts.
-        </p>
-      </section>
+      <CalculatorGuide />
     </div>
   );
 }
@@ -940,5 +942,105 @@ function Success({ name, lines, onRestart }) {
         <Link to="/safaris" className="font-semibold text-stone-500 hover:text-stone-900">Browse safaris</Link>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Below the calculator: how it works, the prices it uses, and an FAQ.
+   Room rates match backend/price-calculator/data/stays.json.
+------------------------------------------------------------------ */
+const CALC_STAYS = [
+  ["Eco Heritage Stay", "₹4,500–₹5,500"],
+  ["Heritage Stay", "₹7,500–₹9,500"],
+  ["Luxury Safari Lodge", "₹10,000–₹14,000"],
+];
+
+const CALC_FAQS = [
+  {
+    q: "How accurate is the Jawai price calculator?",
+    a: "It uses the same room, safari and add-on prices our team quotes, so the range it shows is a real estimate. The final price depends on the stay and dates you pick, and we confirm it with you before you pay anything.",
+  },
+  {
+    q: "Is the safari price per person?",
+    a: "No, per jeep. One open jeep seats up to 7 people, adults and children alike. The calculator adds a second jeep automatically for groups of 8 or more.",
+  },
+  {
+    q: "How does the calculator count rooms?",
+    a: "One room for every two adults. Children are counted as sharing a room with their parents.",
+  },
+  {
+    q: "Do I have to pay when I send my plan?",
+    a: "No. Sending your plan is free. We call or WhatsApp you to confirm the details, and you pay a small confirmation amount only once you are happy with it.",
+  },
+  {
+    q: "What does a 2-night Jawai trip cost for a couple?",
+    a: "In a heritage stay with one safari, about ₹19,000–₹23,000 in total. Add a second safari for ₹3,600–₹5,600 per jeep. A simpler eco stay brings the total down to about ₹13,000–₹15,000.",
+  },
+  {
+    q: "Can I change my plan after sending it?",
+    a: "Yes. Your plan is a request, not a booking. Tell us on call or WhatsApp what you want to change and we will update the quote.",
+  },
+];
+
+function CalculatorGuide() {
+  return (
+    <section className="mx-auto mt-16 max-w-3xl px-5 leading-relaxed text-stone-700" aria-labelledby="calc-guide">
+      <h2 id="calc-guide" className="font-display text-3xl font-semibold tracking-tight text-stone-900">
+        How the Jawai trip price calculator works
+      </h2>
+      <p className="mt-3">
+        The calculator adds up the three parts of a Jawai trip: your stay, your safari and any add-ons. It uses the same
+        prices our team quotes for the 2026–27 season, so the range you see is what the trip really costs.
+      </p>
+      <ul className="mt-3 list-disc space-y-1 pl-5">
+        <li><strong>Stay:</strong> priced per room per night, with one room for every two adults.</li>
+        <li><strong>Safari:</strong> priced per jeep, with up to 7 people in each jeep.</li>
+        <li><strong>Add-ons:</strong> a flat price per booking. Some, like the bonfire evening, are quoted by our team.</li>
+      </ul>
+
+      <h2 className="mt-10 font-display text-2xl font-semibold text-stone-900">Prices the calculator uses</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl bg-white p-5 ring-1 ring-stone-200/70">
+          <h3 className="font-semibold text-stone-900">Stays, per room per night</h3>
+          <dl className="mt-2 space-y-1 text-sm">
+            {CALC_STAYS.map(([n, p]) => (
+              <div key={n} className="flex justify-between gap-3"><dt>{n}</dt><dd className="font-semibold text-stone-900">{p}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className="rounded-2xl bg-white p-5 ring-1 ring-stone-200/70">
+          <h3 className="font-semibold text-stone-900">Safaris, per jeep</h3>
+          <dl className="mt-2 space-y-1 text-sm">
+            {SAFARIS.map((x) => (
+              <div key={x.id} className="flex justify-between gap-3"><dt>{x.name}</dt><dd className="font-semibold text-stone-900">{inr(x.price)}</dd></div>
+            ))}
+          </dl>
+          <p className="mt-2 text-xs text-stone-500">Within the 2026–27 ranges of ₹3,600–₹5,600 (shared) and ₹5,000–₹7,000 (private).</p>
+        </div>
+      </div>
+      <p className="mt-4 text-sm">
+        Add-ons: {EXTRAS.filter((e) => e.price).map((e) => `${e.name.toLowerCase()} ${inr(e.price)}`).join(", ")}. Others are quoted on request.
+      </p>
+
+      <h2 className="mt-10 font-display text-2xl font-semibold text-stone-900">Example: a couple for 2 nights</h2>
+      <p className="mt-3">
+        Two adults, 2 nights in a heritage stay and one evening safari: the room costs ₹15,000–₹19,000 (one room × 2 nights),
+        the safari {inr(SAFARIS[1].price)} for the jeep, so the trip comes to about ₹19,000–₹23,000. Most couples add a morning safari
+        too, for a second chance to see a leopard.
+      </p>
+
+      <h2 className="mt-10 mb-4 font-display text-2xl font-semibold text-stone-900">Questions about the calculator</h2>
+      <div className="space-y-3">
+        {CALC_FAQS.map((f, i) => (
+          <AccordionItem key={f.q} id={`calc-faq-${i}`} question={f.q}>{f.a}</AccordionItem>
+        ))}
+      </div>
+
+      <p className="mt-8 text-sm">
+        More detail: <Link to="/jawai-guide/jawai-safari-price-2026-27" className="font-semibold text-saffron-700 underline">Jawai safari price 2026–27</Link>
+        {" · "}<Link to="/hotels" className="font-semibold text-saffron-700 underline">Hotels in Jawai</Link>
+        {" · "}<Link to="/jawai-guide/jawai-safari-price-calculator" className="font-semibold text-saffron-700 underline">How to use the calculator</Link>
+      </p>
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 import { ASSET_BASE } from "../lib/api";
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { getSafariById } from "../lib/api";
 import { initialItem } from "../lib/initialData";
 import BookingWidgetSafariSingleDay from "../components/BookingWidgetSafariSingleDay";
@@ -149,15 +149,32 @@ export default function SafariDetail() {
       q: "When is the best time to visit Jawai for a safari?",
       a: "October to March has the most pleasant weather and frequent leopard sightings, but safaris run all year round.",
     },
+    !/bird/i.test(`${safari.slug} ${safari.name}`) && {
+      q: "Will I definitely see a leopard?",
+      a: "No one can promise a sighting of a wild animal, but Jawai has a high chance of leopard sightings. Taking one evening and one morning safari gives you the best chance. See our recent sightings page for what guests have seen lately.",
+    },
+    {
+      q: "Can children join the safari?",
+      a: "Yes. There is no strict age limit, but the jeep ride over rocky tracks can be bumpy, so tell us your children's ages when you book and we will plan around them. Children take a seat in the jeep like adults.",
+    },
+    {
+      q: "What should I wear and bring?",
+      a: "Earth-coloured clothes and closed shoes. From October to March, carry a warm layer, as mornings are cold in an open jeep. In summer, bring a cap, sunglasses and water. Binoculars and a camera with a zoom lens help.",
+    },
+    {
+      q: "What if the safari is cancelled because of weather?",
+      a: "If we or the forest department cancel a safari, for example because of heavy rain, you choose between a full refund and a free new date.",
+    },
     {
       q: "How will I get my confirmation?",
       a: "You get an email straight away saying we have your request. Once we confirm, you get a confirmation email and a call or WhatsApp with your pickup time.",
     },
   ];
+  const faqList = faqs.filter(Boolean);
   const jsonLdFaq = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    mainEntity: faqList.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
 
   const scrollToBooking = () => {
@@ -288,7 +305,7 @@ export default function SafariDetail() {
       <section className="col-span-1 mt-10 md:col-span-2" aria-labelledby="faq-heading">
         <h2 id="faq-heading" className="mb-4 text-2xl font-bold text-stone-900">Questions before you book</h2>
         <div className="space-y-2.5">
-          {faqs.map((f) => (
+          {faqList.map((f) => (
             <details key={f.q} className="group rounded-2xl border border-sand-200 bg-white px-4 py-3.5 open:shadow-sm">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-stone-900 [&::-webkit-details-marker]:hidden">
                 {f.q}
@@ -298,6 +315,12 @@ export default function SafariDetail() {
             </details>
           ))}
         </div>
+        <p className="mt-4 text-sm text-stone-600">
+          Curious what guests saw lately?{" "}
+          <Link to="/sightings" className="font-semibold text-saffron-700 underline underline-offset-4">See recent sightings</Link>
+          {" · "}
+          <Link to="/jawai-guide/jawai-safari-price-2026-27" className="font-semibold text-saffron-700 underline underline-offset-4">Safari prices 2026–27</Link>
+        </p>
       </section>
       
     </div>

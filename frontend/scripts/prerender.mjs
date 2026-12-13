@@ -12,11 +12,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
 export const ROUTES = [
-  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal",
+  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal", "/sightings",
   "/jawai-guide",
   "/jawai-guide/leopard-safari-guide",
   "/jawai-guide/best-time-to-visit",
   "/jawai-guide/safari-pricing-guide",
+  "/jawai-guide/jawai-safari-price-2026-27",
   "/jawai-guide/jawai-vs-other-safaris",
   "/jawai-guide/jawai-safari-package",
   "/jawai-guide/jawai-safari-price-calculator",
@@ -70,12 +71,13 @@ async function liveRows(kind) {
     return null;
   }
 }
-const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels") };
+const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings") };
 
 // Data baked into specific pages, so their cards (and photos) are in the HTML.
 const PAGE_DATA = {
   "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
   "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
+  "/sightings": live.sightings ? { sightings: live.sightings } : null,
   // Homepage shows the first 4 of each
   "/": live.safaris && live.hotels ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4) } : null,
 };
