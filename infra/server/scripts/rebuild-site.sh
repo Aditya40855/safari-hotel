@@ -68,27 +68,40 @@ reason=$([ "$FORCE" = 1 ] && echo "deploy" || echo "safari / stay details change
 
 # 2. Build
 cd "$REPO/frontend" || fail "Missing $REPO/frontend"
-if ! SITEMAP_API="$API" npm run build >"$STATE/last-build.log" 2>&1; then
+rm -f .page-state.next.json .changed-pages.txt
+# PAGE_STATE: fingerprints of the live pages, so unchanged pages keep their
+# sitemap date and are not sent to IndexNow again.
+if ! SITEMAP_API="$API" PAGE_STATE="$STATE/pages.json" npm run build >"$STATE/last-build.log" 2>&1; then
   fail "The build stopped with an error."
 fi
 grep -q "could not load" "$STATE/last-build.log" && fail "The build could not load the safaris/stays/sightings, so it was not published."
 pages=$(find dist -name index.html | wc -l)
 [ "$pages" -ge "$MIN_PAGES" ] || fail "Only $pages pages were built (expected $MIN_PAGES or more)."
 
-# 3. Which pages changed (compared with what is live now)
+# 3. Which pages changed: their content (not just the JS file names, which
+#    change on every build). The build writes the list to .changed-pages.txt.
 changed=()
-while IFS= read -r f; do
-  rel=${f#dist/}
-  if ! cmp -s "$f" "$WEB/$rel"; then
-    path=/${rel%index.html}
-    [ "$path" = "/" ] || path=${path%/}
-    changed+=("$SITE$path")
-  fi
-done < <(find dist -name index.html | sort)
+if [ -f .changed-pages.txt ]; then
+  while IFS= read -r path; do
+    [ -n "$path" ] && changed+=("$SITE$path")
+  done < .changed-pages.txt
+else
+  # older build script: fall back to comparing the files with the live site
+  while IFS= read -r f; do
+    rel=${f#dist/}
+    if ! cmp -s "$f" "$WEB/$rel"; then
+      path=/${rel%index.html}
+      [ "$path" = "/" ] || path=${path%/}
+      changed+=("$SITE$path")
+    fi
+  done < <(find dist -name index.html | sort)
+fi
 
 # 4. Publish
 rsync -a --delete dist/ "$WEB/" || fail "Copying the new pages to the website folder failed."
 printf "%s" "$hash" > "$STATE/listings.sha"
+# the live site now matches these fingerprints
+[ -f .page-state.next.json ] && mv -f .page-state.next.json "$STATE/pages.json"
 date -Is > "$STATE/last-publish"
 
 # 5. Tell search engines (Bing, Yandex, Naver, Seznam...; ChatGPT search uses Bing)
