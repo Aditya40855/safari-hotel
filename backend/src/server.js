@@ -1457,6 +1457,39 @@ setInterval(runReminders, 15 * 60 * 1000);
 // Morning brief, evening plan, follow-up nudges, weekly report, security summary.
 const dailyJobs = startDailyJobs({ db, istDate, plainBooking, BOOKING_LIST_SQL });
 
+// --- Google index report (Admin > Indexing) ---
+// Daily check of every sitemap page with the Search Console URL Inspection
+// API. See services/indexStatus.js for the settings it needs.
+const indexReport = require("./services/indexStatus")({ db, istDate, istHour });
+
+app.get("/api/admin/index-status", requireAdmin, async (req, res) => {
+  try {
+    const configured = indexReport.configured();
+    const rows = (await db.query(`SELECT url, status, verdict, coverage_state, indexing_state, page_fetch, robots_txt, google_canonical,
+            last_crawl, indexed_since, in_sitemap, checked_at, error FROM index_status ORDER BY in_sitemap DESC, url`)).rows;
+    res.json({
+      configured, siteUrl: indexReport.siteUrl(), running: indexReport.running(), lastError: indexReport.lastError(),
+      rows: rows.map((r) => ({ ...r, in_sitemap: Boolean(r.in_sitemap), indexed_since: r.indexed_since ? ymd(r.indexed_since) : null })),
+    });
+  } catch (err) {
+    // Table not made yet (first start) or similar.
+    res.json({ configured: indexReport.configured(), siteUrl: indexReport.siteUrl(), running: false, lastError: err.message, rows: [] });
+  }
+});
+
+// "Check now": runs in the background (about 20 seconds for 40 pages).
+app.post("/api/admin/index-status/check", requireAdmin, (req, res) => {
+  if (!indexReport.configured()) return res.status(400).json({ error: "Google Search Console is not connected yet. See the setup steps on this page." });
+  if (indexReport.running()) return res.status(409).json({ error: "A check is already running" });
+  indexReport.checkAll()
+    .then(async (result) => {
+      const text = await indexReport.reportText(result, { full: true });
+      if (text) telegram.alertInBackground(text, "server");
+    })
+    .catch((e) => console.error("❌ Index check failed:", e.message));
+  res.json({ started: true });
+});
+
 app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
   try {
     const check = await db.query("SELECT * FROM bookings WHERE id = ?", [req.params.id]);

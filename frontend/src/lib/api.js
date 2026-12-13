@@ -458,6 +458,14 @@ export async function adminSendReviewRequest(bookingId) {
   return fetchJson(`/admin/bookings/${encodeURIComponent(bookingId)}/review-request`, { method: "POST" });
 }
 
+// Admin > Indexing: is each page in Google?
+export async function adminIndexStatus() {
+  return fetchJson("/admin/index-status", { method: "GET" });
+}
+export async function adminIndexCheck() {
+  return fetchJson("/admin/index-status/check", { method: "POST" });
+}
+
 // Admin > Email
 export async function adminEmailContacts() {
   return fetchJson("/admin/email/contacts", { method: "GET" });
