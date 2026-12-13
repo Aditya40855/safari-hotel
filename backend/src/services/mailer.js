@@ -209,7 +209,7 @@ const help = `
  * The shell every email shares: wordmark, white card with a gold top edge,
  * and a quiet footer. Mobile first: one column, max 560px wide.
  */
-function layout({ preheader = '', chipHtml = '', title = '', body = '' }) {
+function layout({ preheader = '', chipHtml = '', title = '', body = '', footerNote = '' }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -263,7 +263,8 @@ function layout({ preheader = '', chipHtml = '', title = '', body = '' }) {
         <a href="${SITE}/jawai-guide" style="color:${C.ink};text-decoration:none;font-weight:700;">Jawai Guide</a><br>
         Jawai Bandh, Pali, Rajasthan &middot; <a href="${PHONE_TEL}" style="color:${C.muted};">${PHONE_DISPLAY}</a><br>
         &copy; ${new Date().getFullYear()} Jawai Unfiltered
-      </div>
+      </div>${footerNote ? `
+      <div style="font-family:${SANS};font-size:12px;line-height:18px;color:${C.muted};margin-top:10px;">${footerNote}</div>` : ''}
     </td></tr>
   </table>
 
@@ -500,6 +501,70 @@ const generateAdminBookingAlert = (b) => {
   });
 };
 
+/* ------------------------------------------------------------------ */
+/* Emails written in Admin > Email                                     */
+/* ------------------------------------------------------------------ */
+
+// "You got this email because..." + unsubscribe link, for emails sent by hand.
+const unsubscribeNote = (url) =>
+  `You received this because you booked, enquired or signed up with Jawai Unfiltered.<br><a href="${esc(url)}" style="color:${C.muted};">Unsubscribe</a> from these emails.`;
+
+// Text typed in the admin page -> safe HTML paragraphs.
+// A blank line starts a new paragraph; {name} becomes the guest's first name.
+function typedText(text, first) {
+  return String(text || '').replace(/\r/g, '').trim()
+    .split(/\n\s*\n/).filter(Boolean)
+    .map((para) => p(esc(para).replace(/\{name\}/gi, first).replace(/\n/g, '<br>')))
+    .join('');
+}
+
+// "Please review us", sent by hand to anyone (not tied to one booking).
+const generateAskReviewEmail = ({ name = '', link, googleUrl = '', note = '', unsubscribeUrl }) => {
+  const first = esc(String(name || '').trim().split(/\s+/)[0] || 'there');
+  const star = (n) => `<a href="${esc(`${link}&stars=${n}`)}" target="_blank" title="${n} star${n > 1 ? 's' : ''}" style="display:inline-block;padding:0 3px;font-size:36px;line-height:40px;color:${C.gold};text-decoration:none;">&#9733;</a>`;
+  return layout({
+    preheader: 'Two minutes, one honest review: it helps other travellers find Jawai.',
+    chipHtml: chip('&#11088;&nbsp; Your review matters', C.accent, C.accentSoft),
+    title: 'Would you review us?',
+    body: `
+      ${p(`Hi ${first},`, 'font-weight:700;')}
+      ${note ? typedText(note, first) : `
+      ${p('Thank you for being part of the Jawai Unfiltered story. We are a small local team, and reviews from real guests are how new travellers find us and trust us.')}
+      ${p('Would you take two minutes to share your experience? Good or not so good, every honest word helps.')}`}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.accentSoft};border-radius:14px;">
+        <tr><td align="center" style="padding:18px 10px 16px;">
+          <div style="font-family:${SANS};font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:${C.accent};">Tap a star to rate us</div>
+          <div style="margin-top:6px;white-space:nowrap;">${[1, 2, 3, 4, 5].map(star).join('')}</div>
+          <div style="font-family:${SANS};font-size:12px;line-height:16px;color:${C.muted};margin-top:2px;">1 = poor &nbsp;·&nbsp; 5 = wonderful</div>
+        </td></tr>
+      </table>
+      ${gap(18)}
+      ${button(link, 'Write my review', { bg: C.ink })}
+      ${googleUrl ? button(googleUrl, 'Review us on Google', { bg: '#ffffff', color: C.ink, border: C.line }) : ''}
+      ${gap(8)}
+      ${p('You can add up to 3 photos. Only your first name and initial are shown, never your email. If you booked with us, use the same email to get the <strong>Verified guest</strong> badge.', `font-size:14px;line-height:21px;color:${C.muted};`)}
+      ${p('Thank you,<br/>Team Jawai Unfiltered', `font-size:14px;line-height:21px;color:${C.muted};margin:0;`)}`,
+    footerNote: unsubscribeUrl ? unsubscribeNote(unsubscribeUrl) : '',
+  });
+};
+
+// Any email written in the admin page: heading, message, optional button.
+const generateCustomEmail = ({ name = '', heading = '', message = '', buttonLabel = '', buttonUrl = '', unsubscribeUrl }) => {
+  const first = esc(String(name || '').trim().split(/\s+/)[0] || 'there');
+  const startsWithGreeting = /^\s*(hi|hello|dear|namaste)\b/i.test(message);
+  return layout({
+    preheader: String(message || '').replace(/\{name\}/gi, first).replace(/\s+/g, ' ').slice(0, 110),
+    title: esc(heading).replace(/\{name\}/gi, first),
+    body: `
+      ${startsWithGreeting ? '' : p(`Hi ${first},`, 'font-weight:700;')}
+      ${typedText(message, first)}
+      ${buttonLabel && buttonUrl ? `${gap(6)}${button(esc(buttonUrl), esc(buttonLabel), { bg: C.ink })}` : ''}
+      ${gap(10)}
+      ${help}`,
+    footerNote: unsubscribeUrl ? unsubscribeNote(unsubscribeUrl) : '',
+  });
+};
+
 // Tell the server bot when emails fail (at most once every 30 minutes),
 // so a broken email key is noticed the same day, not weeks later.
 let lastEmailAlert = 0;
@@ -516,7 +581,9 @@ function emailFailed(subject, reason) {
   ), 'server');
 }
 
-async function sendNotification(to, subject, html) {
+// opts.copy = false: no hidden copy to EMAIL_COPY_TO (bulk emails from Admin > Email).
+// opts.headers: extra email headers, e.g. List-Unsubscribe.
+async function sendNotification(to, subject, html, opts = {}) {
   if (!resend) {
     console.error('❌ Email not sent: RESEND_API_KEY is missing.');
     emailFailed(subject, 'RESEND_API_KEY is missing on the server');
@@ -527,7 +594,8 @@ async function sendNotification(to, subject, html) {
       from: FROM,
       to: [to],
       replyTo: REPLY_TO,
-      ...(COPY_TO.length ? { bcc: COPY_TO.filter((e) => e.toLowerCase() !== String(to).toLowerCase()) } : {}),
+      ...(opts.headers ? { headers: opts.headers } : {}),
+      ...(COPY_TO.length && opts.copy !== false ? { bcc: COPY_TO.filter((e) => e.toLowerCase() !== String(to).toLowerCase()) } : {}),
       subject,
       html,
     });
@@ -554,5 +622,7 @@ module.exports = {
   generateCancellationEmail,
   generateReminderEmail,
   generateReviewRequestEmail,
+  generateAskReviewEmail,
+  generateCustomEmail,
   ADMIN_EMAIL,
 };

@@ -8,6 +8,7 @@ const TABS = [
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/sightings", label: "Sightings" },
   { to: "/admin/reviews", label: "Reviews" },
+  { to: "/admin/email", label: "Email" },
   { to: "/admin/safaris/new", label: "+ Safari" },
   { to: "/admin/hotels/new", label: "+ Hotel" },
 ];
