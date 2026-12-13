@@ -5,6 +5,7 @@
 //   dist/app.html              -> empty shell for all other URLs (login, admin, new detail pages)
 // nginx serves $uri/index.html when it exists, otherwise /app.html.
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -96,6 +97,39 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
 
 const DEFAULT_SHARE_IMAGE = "https://www.jawaiunfiltered.com/default-share-image.jpg";
 
+// Real "last changed" dates for the sitemap. Each page gets a fingerprint of
+// its content (text, head tags, baked-in data; not the JS file names, which
+// change on every build). A page keeps its old date until its content changes.
+// PAGE_STATE: the fingerprints of the live site (the server keeps them in
+// /var/lib/jawai-site/pages.json). The new ones are written next to this
+// script's folder; the rebuild script saves them only after publishing.
+const today = new Date().toISOString().slice(0, 10);
+let prevState = {};
+try {
+  if (process.env.PAGE_STATE) prevState = JSON.parse(fs.readFileSync(process.env.PAGE_STATE, "utf8"));
+} catch {
+  // no saved fingerprints yet: every page counts as changed today
+}
+const nextState = {};
+const changedUrls = [];
+
+// Photos per page for the image sitemap (Google Images).
+const SITE_ORIGIN = "https://www.jawaiunfiltered.com";
+const absImage = (src) =>
+  typeof src === "string" && src ? (src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? "" : "/"}${src}`) : null;
+const imageList = (images) => {
+  let list = images;
+  if (typeof list === "string") {
+    try { list = JSON.parse(list); } catch { list = [list]; }
+  }
+  return (Array.isArray(list) ? list : []).map(absImage).filter(Boolean).slice(0, 10);
+};
+const PAGE_IMAGES = {};
+for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
+  for (const row of live[kind] || []) PAGE_IMAGES[`/${kind}/${row.slug || row.id}`] = imageList(row.images);
+}
+PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image)).filter(Boolean).slice(0, 20);
+
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
@@ -109,6 +143,13 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES]) {
   const head = helmet
     ? [helmet.title, helmet.meta, helmet.link, helmet.script].map((h) => h.toString()).join("\n    ")
     : "";
+  const fp = crypto.createHash("sha256").update(html).update(head).update(dataScript).digest("hex").slice(0, 20);
+  if (prevState[url]?.fp === fp) {
+    nextState[url] = prevState[url];
+  } else {
+    nextState[url] = { fp, lastmod: today };
+    changedUrls.push(url);
+  }
   let page = template.replace('<div id="root"></div>', `<div id="root">${html}</div>`);
   if (inlineCss) page = page.replace(cssLink[0], inlineCss);
   // Start the app code only after the first paint. The page is already
@@ -140,8 +181,6 @@ console.log(`prerendered ${ok} pages`);
 // ---------------------------------------------------------------------------
 const SITE = "https://www.jawaiunfiltered.com";
 const NOT_IN_SITEMAP = new Set([]); // pages whose canonical points elsewhere
-const today = new Date().toISOString().slice(0, 10);
-
 function priority(url) {
   if (url === "/") return "1.0";
   if (["/safaris", "/hotels", "/price-calculator", "/jawai-guide"].includes(url)) return "0.9";
@@ -151,11 +190,21 @@ function priority(url) {
 }
 
 const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES];
+const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const xml =
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
   urls
-    .map((u) => `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority(u)}</priority>\n  </url>`)
+    .map((u) => {
+      const images = (PAGE_IMAGES[u] || []).map((src) => `\n    <image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`).join("");
+      return `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${nextState[u]?.lastmod || today}</lastmod>\n    <priority>${priority(u)}</priority>${images}\n  </url>`;
+    })
     .join("\n") +
   `\n</urlset>\n`;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), xml);
 console.log(`sitemap.xml: ${urls.length} URLs`);
+
+// Fingerprints and the list of changed pages, for the rebuild script
+// (saved only after publishing; IndexNow is told about the changed pages only).
+fs.writeFileSync(path.join(root, ".page-state.next.json"), JSON.stringify(nextState));
+fs.writeFileSync(path.join(root, ".changed-pages.txt"), changedUrls.join("\n") + (changedUrls.length ? "\n" : ""));
+console.log(`changed pages: ${changedUrls.length} of ${Object.keys(nextState).length}`);

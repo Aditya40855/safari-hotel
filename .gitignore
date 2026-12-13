@@ -8,3 +8,6 @@ build
 # Uploaded images (runtime data, never commit)
 uploads/
 dist-ssr
+# Page fingerprints written by the pre-render build (frontend/scripts/prerender.mjs)
+.page-state.next.json
+.changed-pages.txt
