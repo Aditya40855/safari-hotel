@@ -4,6 +4,7 @@ import "@fontsource-variable/fraunces";
 import { getSafaris, getHotels } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
+import GuestReviews from "../components/GuestReviews";
 import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
 import {
@@ -570,6 +571,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ======================= GUEST REVIEWS ======================= */}
+      <div className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <GuestReviews headingId="guest-reviews" />
+      </div>
+
       {/* ======================= FINAL CTA ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-dusk-900 via-dusk-800 to-[#7a3448] text-center text-white">
@@ -600,16 +606,6 @@ export default function Home() {
 
       <MobileBookingBar />
 
-      {/* SEO: Hidden semantic section for search engines */}
-      <section className="sr-only" aria-hidden="true">
-        <h2>Jawai Leopard Safaris, Luxury Stays & Rajasthan Wildlife Tourism</h2>
-        <p>
-          Experience the thrill of authentic Jawai leopard safaris guided by local experts, and unwind in handpicked luxury resorts nestled in the heart of Rajasthan. Discover the unique biodiversity and mesmerizing landscapes of Jawai, where wildlife roams freely and every safari promises an unforgettable adventure. Our platform connects you with verified hotels and heritage stays, ensuring both comfort and safety. Trust Jawai Unfiltered for secure bookings, expert travel advice, and a seamless journey into Rajasthan’s wild beauty. Book your next wildlife escape with confidence and explore the best of Jawai’s safaris and luxury hospitality.
-        </p>
-        <p>
-          Looking for the best leopard safari in Jawai? We offer easy Jawai Bandh safari booking, transparent Jawai safari prices per jeep, and exclusive access to luxury wildlife resorts in Rajasthan. Choose from private jeep safari Jawai experiences or stay at the finest luxury hotels near Jawai Bandh for an unforgettable adventure in the heart of Rajasthan’s wilderness.
-        </p>
-      </section>
     </div>
   );
 }

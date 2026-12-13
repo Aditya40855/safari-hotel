@@ -4,7 +4,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { getSafariById } from "../lib/api";
 import { initialItem } from "../lib/initialData";
 import BookingWidgetSafariSingleDay from "../components/BookingWidgetSafariSingleDay";
-import ReviewSection from "../components/ReviewSection"; // Import Reviews
+import GuestReviews, { bakedReviews, reviewSummary } from "../components/GuestReviews";
 import { API_BASE } from '../lib/api';
 import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
@@ -91,6 +91,22 @@ export default function SafariDetail() {
     description: `Price per jeep for up to ${JEEP_SEATS} people`,
     seller: { "@id": `${SITE}/#business` },
   };
+  // Star rating for Google, only from real approved reviews of this safari
+  // that are already in the page (pre-built). None yet: no rating at all.
+  const pageReviews = bakedReviews(`safari:${safari.id}`) || [];
+  const stats = reviewSummary(pageReviews);
+  const ratingSchema = stats.count
+    ? {
+        aggregateRating: { "@type": "AggregateRating", ratingValue: stats.avg, reviewCount: stats.count, bestRating: 5, worstRating: 1 },
+        review: pageReviews.slice(0, 5).map((r) => ({
+          "@type": "Review",
+          author: { "@type": "Person", name: r.name },
+          reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 },
+          reviewBody: r.comment,
+          ...(r.created_at ? { datePublished: String(r.created_at).slice(0, 10) } : {}),
+        })),
+      }
+    : {};
   const jsonLdProduct = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -102,6 +118,7 @@ export default function SafariDetail() {
     category: "Wildlife safari",
     brand: { "@type": "Brand", name: "Jawai Unfiltered" },
     offers: offer,
+    ...ratingSchema,
   };
   // "3 Hours" -> "PT3H" (the format schema.org expects)
   const hoursMatch = String(safari.duration || "").match(/(\d+(?:\.\d+)?)\s*h/i);
@@ -296,8 +313,8 @@ export default function SafariDetail() {
       </div>
 
       {/* --- REVIEWS SECTION (Full Width at Bottom) --- */}
-      <div className="col-span-1 md:col-span-2">
-         <ReviewSection type="safari" itemId={safari.id} />
+      <div className="col-span-1 mt-10 md:col-span-2">
+        <GuestReviews key={safari.id} type="safari" itemId={safari.id} title={`Reviews of the ${safariName}`} headingId="safari-reviews" limit={4} />
       </div>
       {/* --------------------------------------------- */}
 

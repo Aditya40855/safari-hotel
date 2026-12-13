@@ -217,6 +217,27 @@ async function ensureSchema() {
       console.log("✅ Created 'reviews' table.");
     }
 
+    // --- Guest reviews: extra columns (name, private email, moderation, reply) ---
+    const reviewCols = [
+      { name: "guest_name", type: "VARCHAR(80) NULL" },
+      { name: "guest_email", type: "VARCHAR(254) NULL" },
+      { name: "status", type: "VARCHAR(12) NOT NULL DEFAULT 'pending'" },
+      { name: "visit_month", type: "VARCHAR(7) NULL" },
+      { name: "verified", type: "TINYINT(1) NOT NULL DEFAULT 0" },
+      { name: "reply", type: "TEXT NULL" },
+      { name: "approved_at", type: "DATETIME NULL" },
+    ];
+    for (const col of reviewCols) {
+      const res = await db.query(`
+        SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_NAME='reviews' AND COLUMN_NAME=? AND TABLE_SCHEMA=DATABASE()
+      `, [col.name]);
+      if (res.rows.length === 0) {
+        await db.query(`ALTER TABLE reviews ADD COLUMN ${col.name} ${col.type}`);
+        console.log(`✅ Added '${col.name}' to reviews.`);
+      }
+    }
+
     // --- BOOKING REQUESTS TABLE ---
     const [bookingReqCheck] = await db.pool.execute(`SHOW TABLES LIKE 'booking_requests'`);
     if (bookingReqCheck.length === 0) {
@@ -295,17 +316,22 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 // at most 900 px wide (the site never shows photos larger than ~600 px), quality
 // 70, turned upright using the phone's rotation info. A 5 MB phone photo
 // becomes roughly 40-120 KB, so pages load fast without anyone resizing by hand.
+// Shrinks an uploaded photo to WebP (see above) and returns its new file name.
+async function optimizePhoto(originalPath, prefix = "opt") {
+  const webpFilename = `${prefix}-${Date.now()}-${Math.round(Math.random() * 1E9)}.webp`;
+  await sharp(originalPath, { failOn: "none" })
+    .rotate()
+    .resize({ width: 900, withoutEnlargement: true })
+    .webp({ quality: 70, effort: 5, smartSubsample: true })
+    .toFile(path.join(UPLOAD_DIR, webpFilename));
+  return webpFilename;
+}
+
 app.post("/api/upload", authenticateToken, uploadPhoto, async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
   const originalPath = req.file.path;
   try {
-    const webpFilename = `opt-${Date.now()}-${Math.round(Math.random() * 1E9)}.webp`;
-    const outputPath = path.join(UPLOAD_DIR, webpFilename);
-    await sharp(originalPath, { failOn: "none" })
-      .rotate()
-      .resize({ width: 900, withoutEnlargement: true })
-      .webp({ quality: 70, effort: 5, smartSubsample: true })
-      .toFile(outputPath);
+    const webpFilename = await optimizePhoto(originalPath);
     // Relative path: the frontend prefixes ASSET_BASE (localhost:4000 in dev,
     // https://assets.jawaiunfiltered.com in production).
     res.json({
@@ -1117,73 +1143,156 @@ app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
 });
 
 // --- REVIEWS ---
+// ---------------------------------------------------------------------------
+// Guest reviews
+//   - Anyone can write one (no login): name, email (never shown), star rating,
+//     text, month of visit, which safari / stay, up to 3 photos.
+//   - Every review waits for an admin to approve it (spam check only: genuine
+//     reviews are approved whether they are good or bad).
+//   - "Verified guest" is set automatically when the email matches a confirmed
+//     booking that has already happened.
+// ---------------------------------------------------------------------------
+const REVIEW_TYPES = ["safari", "hotel", "general"];
+const reviewsPerVisitor = makeLimiter([{ ms: 60 * MIN, max: 3 }, { ms: 24 * 60 * MIN, max: 6 }]);
+const reviewsPerEmail = makeLimiter([{ ms: 24 * 60 * MIN, max: 2 }]);
+const reviewPhotosPerVisitor = makeLimiter([{ ms: 60 * MIN, max: 12 }, { ms: 24 * 60 * MIN, max: 30 }]);
+const REVIEW_PHOTO = /^\/uploads\/rv-[\w.-]+\.webp$/;
+
+// "Aditya Singh" -> "Aditya S." (first name and initial only, for privacy)
+function publicName(full) {
+  const parts = String(full || "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "Guest";
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
+}
+
+function publicReview(r) {
+  const row = normalizeImages({ ...r });
+  return {
+    id: row.id,
+    name: publicName(row.guest_name || row.user_name),
+    rating: row.rating,
+    comment: row.comment,
+    images: (row.images || []).filter((x) => typeof x === "string" && x.startsWith("/uploads/")).slice(0, 3),
+    visit_month: row.visit_month,
+    item_type: row.item_type,
+    item_id: row.item_id,
+    item_name: row.item_name || null,
+    item_slug: row.item_slug || null,
+    verified: Boolean(row.verified),
+    reply: row.reply || null,
+    created_at: row.created_at,
+  };
+}
+
+const REVIEW_SELECT = `
+  SELECT r.*, u.name AS user_name,
+         COALESCE(s.name, h.name) AS item_name, COALESCE(s.slug, h.slug) AS item_slug
+  FROM reviews r
+  LEFT JOIN users u ON u.id = r.user_id
+  LEFT JOIN safaris s ON r.item_type = 'safari' AND s.id = r.item_id
+  LEFT JOIN hotels h ON r.item_type = 'hotel' AND h.id = r.item_id`;
+
+// Approved reviews, newest first. ?type=safari&itemId=2 for one safari / stay.
 app.get("/api/reviews", async (req, res) => {
   try {
     const { type, itemId } = req.query;
-    const cacheKey = `reviews_${type}_${itemId}`;
+    const one = REVIEW_TYPES.includes(type) && itemId != null;
+    const cacheKey = one ? `reviews_${type}_${itemId}` : "reviews_all";
     const cached = myCache.get(cacheKey);
     if (cached) return res.json(cached);
-
-    const q = `
-      SELECT r.*, u.name as user_name
-      FROM reviews r
-      JOIN users u ON r.user_id = u.id
-      WHERE r.item_type = ? AND r.item_id = ?
-      ORDER BY r.created_at DESC
-    `;
-
-    const r = await db.query(q, [type, itemId]);
-
-    const rows = r.rows.map(normalizeImages);
-
+    const r = one
+      ? await db.query(`${REVIEW_SELECT} WHERE r.status = 'approved' AND r.item_type = ? AND r.item_id = ? ORDER BY r.created_at DESC LIMIT 100`, [type, String(itemId)])
+      : await db.query(`${REVIEW_SELECT} WHERE r.status = 'approved' ORDER BY r.created_at DESC LIMIT 100`);
+    const rows = r.rows.map(publicReview);
     myCache.set(cacheKey, rows);
     res.json(rows);
   } catch (err) {
     console.error("❌ Fetch reviews failed:", err);
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: "Could not load reviews" });
   }
 });
 
-app.post("/api/reviews", authenticateToken, async (req, res) => {
+// Photo for a review (no login). Limited per visitor; only shown once the
+// review is approved.
+app.post("/api/reviews/photo", (req, res, next) => {
+  if (!reviewPhotosPerVisitor(clientIp(req))) {
+    security.rateLimited();
+    return res.status(429).json({ error: "Too many photos. Please try again later." });
+  }
+  next();
+}, uploadPhoto, async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No photo uploaded" });
   try {
-    const { item_type, item_id, rating, comment, images } = req.body;
+    const name = await optimizePhoto(req.file.path, "rv");
+    res.json({ url: `/uploads/${name}` });
+  } catch (err) {
+    res.status(400).json({ error: "Could not read that photo. Please try a JPG, PNG or WebP." });
+  } finally {
+    fs.promises.unlink(req.file.path).catch(() => {});
+  }
+});
 
-    const imgs = Array.isArray(images)
-      ? JSON.stringify(images)
-      : (images ? JSON.stringify([images]) : "[]");
+app.post("/api/reviews", async (req, res) => {
+  const b = req.body || {};
+  // Bots fill every field, people never see this one.
+  if (b.website) return res.status(201).json({ ok: true });
+  const clean = (v, max) => (typeof v === "string" ? v.trim().replace(/\s+\n/g, "\n").slice(0, max) : "");
+  const name = clean(b.name, 80);
+  const email = clean(b.email, 254).toLowerCase();
+  const comment = clean(b.comment, 2000);
+  const rating = Number(b.rating);
+  const itemType = REVIEW_TYPES.includes(b.item_type) ? b.item_type : "general";
+  const itemId = itemType === "general" ? 0 : Number(b.item_id);
+  const visitMonth = clean(b.visit_month, 7);
+  const images = (Array.isArray(b.images) ? b.images : []).filter((x) => typeof x === "string" && REVIEW_PHOTO.test(x)).slice(0, 3);
 
-    const q = `
-      INSERT INTO reviews
-      (user_id, item_type, item_id, rating, comment, images, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, NOW())
-    `;
-
-    const r = await db.query(q, [
-      req.user.id,
-      item_type,
-      item_id,
-      rating,
-      comment,
-      imgs
-    ]);
-
-    myCache.del(`reviews_${item_type}_${item_id}`); // show the new review straight away
-
-    // ✅ Return normalized response
-    res.status(201).json({
-      id: r.rows.insertId,
-      user_id: req.user.id,
-      item_type,
-      item_id,
-      rating,
-      comment,
-      images: JSON.parse(imgs),
-      created_at: new Date()
-    });
-
+  if (name.length < 2) return res.status(400).json({ error: "Please enter your name" });
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ error: "Please enter a valid email address" });
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ error: "Please choose a star rating" });
+  if (comment.length < 20) return res.status(400).json({ error: "Please write at least a sentence about your experience (20 characters)" });
+  if (!b.consent) return res.status(400).json({ error: "Please confirm this review is about your own experience" });
+  if (visitMonth && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(visitMonth) || visitMonth > istDate(0).slice(0, 7))) {
+    return res.status(400).json({ error: "Please choose the month of your visit" });
+  }
+  if (itemType !== "general" && !(Number.isInteger(itemId) && itemId > 0)) {
+    return res.status(400).json({ error: "Please choose what you are reviewing" });
+  }
+  if (!reviewsPerVisitor(clientIp(req)) || !reviewsPerEmail(email)) {
+    security.rateLimited();
+    return res.status(429).json({ error: "You have already sent a review recently. Thank you!" });
+  }
+  try {
+    if (itemType !== "general") {
+      const exists = await db.query(`SELECT id FROM ${itemType === "safari" ? "safaris" : "hotels"} WHERE id = ?`, [itemId]);
+      if (!exists.rows.length) return res.status(400).json({ error: "Please choose what you are reviewing" });
+    }
+    // Verified guest: a confirmed booking under this email that has already happened.
+    const booked = await db.query(
+      "SELECT id FROM bookings WHERE LOWER(email) = ? AND status = 'confirmed' AND start_date <= ? LIMIT 1",
+      [email, istDate(0)]
+    );
+    const verified = booked.rows.length > 0 ? 1 : 0;
+    // Logged-in visitors: link the review to their account.
+    let userId = null;
+    const token = (req.headers.authorization || "").split(" ")[1];
+    if (token) {
+      try { userId = jwt.verify(token, JWT_SECRET).id || null; } catch { /* guest */ }
+    }
+    const r = await db.query(
+      `INSERT INTO reviews (user_id, item_type, item_id, rating, comment, images, guest_name, guest_email, status, visit_month, verified, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, NOW())`,
+      [userId, itemType, itemId, rating, comment, JSON.stringify(images), name, email, visitMonth || null, verified]
+    );
+    telegram.alertInBackground(telegram.lines(
+      `⭐ <b>New review waiting for approval</b> (${"★".repeat(rating)}${"☆".repeat(5 - rating)})`,
+      `${telegram.esc(name)}${verified ? " · verified guest" : ""}`,
+      telegram.esc(comment.slice(0, 200)),
+      `Approve it: ${telegram.SITE}/admin/reviews`
+    ));
+    res.status(201).json({ id: r.rows.insertId, verified: Boolean(verified) });
   } catch (err) {
     console.error("❌ Create review failed:", err);
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: "Could not send your review. Please try again." });
   }
 });
 
@@ -1395,6 +1504,62 @@ app.delete("/api/admin/sightings/:id", requireAdmin, async (req, res) => {
   } catch (err) {
     console.error("❌ Delete sighting failed:", err);
     res.status(500).json({ error: "Could not delete the sighting" });
+  }
+});
+
+// --- Admin: review moderation ---
+function clearReviewCache() {
+  myCache.keys().forEach((k) => { if (k.startsWith("reviews_")) myCache.del(k); });
+}
+
+app.get("/api/admin/reviews", requireAdmin, async (req, res) => {
+  try {
+    const r = await db.query(`${REVIEW_SELECT} ORDER BY (r.status = 'pending') DESC, r.created_at DESC LIMIT 300`);
+    res.json(r.rows.map((row) => ({ ...publicReview(row), full_name: row.guest_name || row.user_name, email: row.guest_email, status: row.status })));
+  } catch (err) {
+    console.error("❌ Admin reviews failed:", err);
+    res.status(500).json({ error: "Could not load reviews" });
+  }
+});
+
+// { status: 'approved' | 'rejected' | 'pending' } and / or { reply: "..." }
+app.patch("/api/admin/reviews/:id", requireAdmin, async (req, res) => {
+  const { status, reply } = req.body || {};
+  const sets = [];
+  const vals = [];
+  if (status !== undefined) {
+    if (!["approved", "rejected", "pending"].includes(status)) return res.status(400).json({ error: "Invalid status" });
+    sets.push("status = ?", "approved_at = " + (status === "approved" ? "COALESCE(approved_at, NOW())" : "approved_at"));
+    vals.push(status);
+  }
+  if (reply !== undefined) {
+    sets.push("reply = ?");
+    vals.push(typeof reply === "string" && reply.trim() ? reply.trim().slice(0, 1500) : null);
+  }
+  if (!sets.length) return res.status(400).json({ error: "Nothing to change" });
+  try {
+    await db.query(`UPDATE reviews SET ${sets.join(", ")} WHERE id = ?`, [...vals, req.params.id]);
+    clearReviewCache();
+    res.json({ success: true });
+  } catch (err) {
+    console.error("❌ Update review failed:", err);
+    res.status(500).json({ error: "Could not update the review" });
+  }
+});
+
+app.delete("/api/admin/reviews/:id", requireAdmin, async (req, res) => {
+  try {
+    const r = await db.query("SELECT images FROM reviews WHERE id = ?", [req.params.id]);
+    await db.query("DELETE FROM reviews WHERE id = ?", [req.params.id]);
+    // remove the review's own photos from disk
+    for (const src of normalizeImages(r.rows[0] || {}).images || []) {
+      if (REVIEW_PHOTO.test(src)) fs.promises.unlink(path.join(UPLOAD_DIR, path.basename(src))).catch(() => {});
+    }
+    clearReviewCache();
+    res.json({ success: true });
+  } catch (err) {
+    console.error("❌ Delete review failed:", err);
+    res.status(500).json({ error: "Could not delete the review" });
   }
 });
 
