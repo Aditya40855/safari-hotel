@@ -458,6 +458,18 @@ export async function adminSendReviewRequest(bookingId) {
   return fetchJson(`/admin/bookings/${encodeURIComponent(bookingId)}/review-request`, { method: "POST" });
 }
 
+// Admin > Email
+export async function adminEmailContacts() {
+  return fetchJson("/admin/email/contacts", { method: "GET" });
+}
+export async function adminEmailLog() {
+  return fetchJson("/admin/email/log", { method: "GET" });
+}
+// data: { kind: "review" | "custom", recipients, subject, heading, message, buttonLabel, buttonUrl, test }
+export async function adminSendEmail(data) {
+  return fetchJson("/admin/email/send", { method: "POST", body: JSON.stringify(data) });
+}
+
 export async function adminGetReviews() {
   return fetchJson("/admin/reviews", { method: "GET" });
 }

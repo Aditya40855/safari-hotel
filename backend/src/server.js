@@ -22,6 +22,8 @@ const {
   generateCancellationEmail,
   generateReminderEmail,
   generateReviewRequestEmail,
+  generateAskReviewEmail,
+  generateCustomEmail,
   ADMIN_EMAIL
 } = require('./services/mailer');
 const crypto = require("crypto");
@@ -187,6 +189,24 @@ async function ensureSchema() {
         last_key VARCHAR(40) NOT NULL DEFAULT '',
         ran_at   DATETIME NULL
       )`);
+
+    // Admin > Email: who asked not to get our emails, and what was sent.
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS email_unsubscribes (
+        email      VARCHAR(254) PRIMARY KEY,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS email_log (
+        id         INT AUTO_INCREMENT PRIMARY KEY,
+        batch_id   VARCHAR(20) NOT NULL,
+        to_email   VARCHAR(254) NOT NULL,
+        subject    VARCHAR(200) NOT NULL,
+        kind       VARCHAR(10) NOT NULL,
+        status     VARCHAR(10) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_created (created_at)
+      ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
 
     // Recent wildlife sightings, posted by admins, shown on /sightings.
     await db.query(`
@@ -1127,6 +1147,18 @@ async function inviteBooking(token) {
 }
 const reviewLink = (id) => `${telegram.SITE}/?review=${encodeURIComponent(inviteToken(id))}`;
 
+// Same idea for an email address (Admin > Email review requests):
+// "m.<email in base64url>.<signature>". Fills in the form, nothing more.
+const emailSig = (email, purpose) => crypto.createHmac("sha256", `${JWT_SECRET}:${purpose}`).update(String(email).toLowerCase()).digest("base64url").slice(0, 24);
+const emailToken = (email) => `m.${Buffer.from(String(email).toLowerCase()).toString("base64url")}.${emailSig(email, "review-email")}`;
+function emailFromToken(token) {
+  const m = typeof token === "string" && token.match(/^m\.([\w-]{4,400})\.([\w-]{24})$/);
+  if (!m) return null;
+  const email = Buffer.from(m[1], "base64url").toString("utf8");
+  const a = Buffer.from(emailSig(email, "review-email")), b = Buffer.from(m[2]);
+  return EMAIL_RE.test(email) && a.length === b.length && crypto.timingSafeEqual(a, b) ? email : null;
+}
+
 async function sendReviewRequest(b) {
   const googleUrl = String(process.env.GOOGLE_REVIEW_URL || "").trim();
   const subject = b.booking_type === "safari" ? "How was your Jawai safari?" : "How was your stay in Jawai?";
@@ -1157,10 +1189,12 @@ async function sendDueReviewRequests() {
     const email = String(b.email).trim().toLowerCase();
     const already = await db.query(
       `SELECT (SELECT COUNT(*) FROM reviews WHERE LOWER(guest_email) = ? AND created_at >= ?) AS reviewed,
-              (SELECT COUNT(*) FROM bookings WHERE LOWER(email) = ? AND id <> ? AND review_request_sent_at >= NOW() - INTERVAL 30 DAY) AS asked`,
-      [email, row.created_at, email, row.id]
+              (SELECT COUNT(*) FROM bookings WHERE LOWER(email) = ? AND id <> ? AND review_request_sent_at >= NOW() - INTERVAL 30 DAY) AS asked,
+              (SELECT COUNT(*) FROM email_unsubscribes WHERE email = ?) AS unsubscribed`,
+      [email, row.created_at, email, row.id, email]
     );
-    if (Number(already.rows[0].reviewed) || Number(already.rows[0].asked)) continue; // marked as done, nothing sent
+    const x = already.rows[0];
+    if (Number(x.reviewed) || Number(x.asked) || Number(x.unsubscribed)) continue; // marked as done, nothing sent
     const ok = await sendReviewRequest(b);
     if (!ok) await db.query("UPDATE bookings SET review_request_sent_at = NULL WHERE id = ?", [row.id]); // try again next round
   }
@@ -1191,10 +1225,19 @@ app.post("/api/admin/bookings/:id/review-request", requireAdmin, async (req, res
 // The review form asks this to fill itself in from a personal link.
 app.get("/api/reviews/invite", async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store");
+    const email = emailFromToken(req.query.t);
+    if (email) {
+      const who = await db.query(
+        `SELECT name, (status = 'confirmed' AND start_date <= ?) AS done FROM bookings WHERE LOWER(email) = ?
+         ORDER BY done DESC, id DESC LIMIT 1`, [istDate(0), email]);
+      const user = who.rows.length ? null : (await db.query("SELECT name FROM users WHERE LOWER(email) = ? LIMIT 1", [email])).rows[0];
+      return res.json({ name: who.rows[0]?.name || user?.name || "", email, verified: Boolean(Number(who.rows[0]?.done)) });
+    }
     const b = await inviteBooking(req.query.t);
     if (!b) return res.status(404).json({ error: "This review link is not valid" });
-    res.set("Cache-Control", "no-store");
     res.json({
+      verified: true,
       name: b.name || "",
       email: b.email || "",
       item_type: b.booking_type === "hotel" ? "hotel" : "safari",
@@ -1206,6 +1249,184 @@ app.get("/api/reviews/invite", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Admin > Email: write an email and send it to any addresses (guests with or
+// without an account). Two kinds:
+//   review - "Would you review us?" with stars and a personal link
+//   custom - your own heading, message and optional button
+// Every email goes to one person (nobody sees the other addresses), from
+// EMAIL_USER (info@...), with an unsubscribe link. Unsubscribed addresses
+// are skipped. Big lists are sent in the background, ~2 per second, and the
+// result of each email is kept in email_log.
+// ---------------------------------------------------------------------------
+const MAX_RECIPIENTS = Number(process.env.EMAIL_MAX_RECIPIENTS) || 100;
+const API_PUBLIC = (process.env.API_PUBLIC_URL || "https://api.jawaiunfiltered.com").replace(/\/+$/, "");
+const unsubscribeUrl = (email) =>
+  `${API_PUBLIC}/api/email/unsubscribe?e=${encodeURIComponent(String(email).toLowerCase())}&t=${emailSig(email, "unsubscribe")}`;
+let emailBatchRunning = false;
+
+// db.query can't take a list for "IN (?)"; pool.query can (escaped the same way).
+const queryList = async (sql, params) => ({ rows: (await db.pool.query(sql, params))[0] });
+
+// Known names, so the email can say "Hi Priya".
+async function namesFor(emails) {
+  const names = new Map();
+  if (!emails.length) return names;
+  const u = await queryList("SELECT LOWER(email) AS email, name FROM users WHERE LOWER(email) IN (?)", [emails]);
+  for (const r of u.rows) if (r.name) names.set(r.email, r.name);
+  const b = await queryList("SELECT LOWER(email) AS email, name FROM bookings WHERE LOWER(email) IN (?) ORDER BY id", [emails]);
+  for (const r of b.rows) if (r.name) names.set(r.email, r.name); // the latest booking wins
+  return names;
+}
+
+function buildAdminEmail(kind, form, email, name) {
+  const unsub = unsubscribeUrl(email);
+  if (kind === "review") {
+    const googleUrl = String(process.env.GOOGLE_REVIEW_URL || "").trim();
+    return generateAskReviewEmail({
+      name, note: form.message, unsubscribeUrl: unsub,
+      link: `${telegram.SITE}/?review=${encodeURIComponent(emailToken(email))}`,
+      googleUrl: /^https:\/\//.test(googleUrl) ? googleUrl : "",
+    });
+  }
+  return generateCustomEmail({
+    name, heading: form.heading || form.subject, message: form.message,
+    buttonLabel: form.buttonLabel, buttonUrl: form.buttonUrl, unsubscribeUrl: unsub,
+  });
+}
+
+const sendAdminEmail = (kind, form, email, name) =>
+  sendNotification(email, form.subject.replace(/\{name\}/gi, String(name || "").split(" ")[0] || "there"),
+    buildAdminEmail(kind, form, email, name), {
+      copy: false,
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl(email)}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+    });
+
+// People we have an email for: registered users and anyone who booked.
+app.get("/api/admin/email/contacts", requireAdmin, async (req, res) => {
+  try {
+    const r = await db.query(`
+      SELECT c.email, MAX(c.name) AS name, MAX(c.is_user) AS is_user, MAX(c.is_guest) AS is_guest,
+             MAX(c.last_visit) AS last_visit, (u.email IS NOT NULL) AS unsubscribed
+      FROM (
+        SELECT LOWER(TRIM(email)) AS email, name, 1 AS is_user, 0 AS is_guest, NULL AS last_visit
+          FROM users WHERE is_admin = 0
+        UNION ALL
+        SELECT LOWER(TRIM(email)), name, 0, 1, start_date
+          FROM bookings WHERE status = 'confirmed' AND start_date <= ?
+      ) c
+      LEFT JOIN email_unsubscribes u ON u.email = c.email COLLATE utf8mb4_unicode_ci
+      WHERE c.email IS NOT NULL AND c.email <> ''
+      GROUP BY c.email, u.email
+      ORDER BY MAX(c.last_visit) DESC, c.email`, [istDate(0)]);
+    res.json(r.rows.map((x) => ({
+      email: x.email, name: x.name || "", isUser: Boolean(Number(x.is_user)), isGuest: Boolean(Number(x.is_guest)),
+      lastVisit: x.last_visit ? ymd(x.last_visit) : null, unsubscribed: Boolean(Number(x.unsubscribed)),
+    })));
+  } catch (err) {
+    console.error("❌ Email contacts failed:", err.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+app.get("/api/admin/email/log", requireAdmin, async (req, res) => {
+  try {
+    const r = await db.query("SELECT id, batch_id, to_email, subject, kind, status, created_at FROM email_log ORDER BY id DESC LIMIT 300");
+    res.json({ sending: emailBatchRunning, rows: r.rows });
+  } catch (err) { res.status(500).json({ error: "Internal Server Error" }); }
+});
+
+app.post("/api/admin/email/send", requireAdmin, async (req, res) => {
+  const b = req.body || {};
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const kind = b.kind === "review" ? "review" : "custom";
+  const form = {
+    subject: text(b.subject, 150) || (kind === "review" ? "Would you review your Jawai trip?" : ""),
+    heading: text(b.heading, 120),
+    message: text(b.message, 5000),
+    buttonLabel: text(b.buttonLabel, 40),
+    buttonUrl: text(b.buttonUrl, 500),
+  };
+  if (form.subject.length < 3) return res.status(400).json({ error: "Please write a subject" });
+  if (kind === "custom" && form.message.length < 10) return res.status(400).json({ error: "Please write the message" });
+  if (form.buttonUrl && !/^https:\/\/[^\s"<>]+$/.test(form.buttonUrl)) return res.status(400).json({ error: "The button link must start with https://" });
+  if (form.buttonUrl && !form.buttonLabel) return res.status(400).json({ error: "Please write the button text" });
+
+  // Test: one copy to our own inbox, right now.
+  if (b.test) {
+    const ok = await sendAdminEmail(kind, form, ADMIN_EMAIL, "Jawai Unfiltered");
+    return ok ? res.json({ test: true, to: ADMIN_EMAIL }) : res.status(502).json({ error: "The test email could not be sent" });
+  }
+
+  const raw = Array.isArray(b.recipients) ? b.recipients.join("\n") : String(b.recipients || "");
+  const all = [...new Set(raw.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+  const invalid = all.filter((e) => !EMAIL_RE.test(e) || e.length > 254);
+  const emails = all.filter((e) => !invalid.includes(e));
+  if (invalid.length) return res.status(400).json({ error: `These addresses don't look right: ${invalid.slice(0, 5).join(", ")}` });
+  if (!emails.length) return res.status(400).json({ error: "Please add at least one email address" });
+  if (emails.length > MAX_RECIPIENTS) return res.status(400).json({ error: `At most ${MAX_RECIPIENTS} people at a time` });
+  if (emailBatchRunning) return res.status(409).json({ error: "Another email is still being sent. Please wait a minute." });
+
+  try {
+    const unsub = await queryList("SELECT email FROM email_unsubscribes WHERE email IN (?)", [emails]);
+    const skip = new Set(unsub.rows.map((r) => r.email));
+    const send = emails.filter((e) => !skip.has(e));
+    const names = await namesFor(send);
+    const batch = `${Date.now().toString(36)}`;
+    const subjectLog = form.subject.slice(0, 200);
+    for (const e of skip) {
+      await db.query("INSERT INTO email_log (batch_id, to_email, subject, kind, status) VALUES (?, ?, ?, ?, 'skipped')", [batch, e, subjectLog, kind]);
+    }
+    res.json({ batch, sending: send.length, skipped: [...skip] });
+
+    emailBatchRunning = true;
+    let sent = 0, failed = 0;
+    try {
+      for (const e of send) {
+        const ok = await sendAdminEmail(kind, form, e, names.get(e) || "");
+        ok ? sent++ : failed++;
+        await db.query("INSERT INTO email_log (batch_id, to_email, subject, kind, status) VALUES (?, ?, ?, ?, ?)",
+          [batch, e, subjectLog, kind, ok ? "sent" : "failed"]).catch(() => {});
+        await new Promise((r) => setTimeout(r, 600)); // stay under the email service's speed limit
+      }
+    } finally {
+      emailBatchRunning = false;
+    }
+    if (send.length > 1) {
+      telegram.alertInBackground(telegram.lines(
+        `📧 <b>Email sent from Admin</b>: ${telegram.esc(form.subject)}`,
+        `${sent} sent${failed ? `, ${failed} failed` : ""}${skip.size ? `, ${skip.size} skipped (unsubscribed)` : ""}`
+      ));
+    }
+  } catch (err) {
+    emailBatchRunning = false;
+    console.error("❌ Admin email failed:", err.message);
+    if (!res.headersSent) res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// Unsubscribe link in every Admin > Email message. Mail apps may also POST
+// here directly ("one-click unsubscribe").
+async function unsubscribe(req, res) {
+  const email = String(req.query.e || "").trim().toLowerCase();
+  const sig = String(req.query.t || "");
+  const good = EMAIL_RE.test(email) && sig.length === 24 &&
+    crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(emailSig(email, "unsubscribe")));
+  if (good) await db.query("INSERT IGNORE INTO email_unsubscribes (email) VALUES (?)", [email]).catch(() => {});
+  if (req.method === "POST") return res.status(good ? 200 : 400).end();
+  res.status(good ? 200 : 400).type("html").send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Jawai Unfiltered</title></head>
+<body style="margin:0;background:#faf5ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#2b2420;">
+<div style="max-width:480px;margin:60px auto;padding:28px;background:#fff;border-radius:16px;border:1px solid #efe3cf;text-align:center;">
+<div style="font-size:30px;">&#128006;</div><h1 style="font-family:Georgia,serif;font-size:24px;">${good ? "You are unsubscribed" : "This link is not valid"}</h1>
+<p style="color:#7a6f66;line-height:1.5;">${good ? "We won't send you these emails again. Booking emails (confirmations, reminders) still reach you if you book with us." : "Please reply to any of our emails and we will remove you by hand."}</p>
+<p><a href="${telegram.SITE}" style="color:#b85614;font-weight:700;">Back to Jawai Unfiltered</a></p></div></body></html>`);
+}
+app.get("/api/email/unsubscribe", unsubscribe);
+app.post("/api/email/unsubscribe", unsubscribe);
 
 // --- Day-before safari reminders ---
 // Every 15 minutes between 10 AM and 9 PM (India time), email guests whose

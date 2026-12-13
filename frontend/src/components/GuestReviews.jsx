@@ -168,7 +168,8 @@ function ReviewForm({ type, itemId, invite, onDone }) {
           <BadgeCheck size={18} className="mt-0.5 shrink-0" />
           <span>
             Hi {String(invite.name || "").split(" ")[0] || "there"}, thank you for joining us
-            {invite.item_name ? ` for the ${invite.item_name}` : ""}. We have filled in your details, and your review will carry the Verified guest badge.
+            {invite.item_name ? ` for the ${invite.item_name}` : ""}. We have filled in your details
+            {invite.verified ? ", and your review will carry the Verified guest badge." : "."}
           </span>
         </p>
       )}
