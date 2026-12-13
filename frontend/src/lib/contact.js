@@ -7,3 +7,8 @@ export const ADDRESS = "04 Band Line, Paota, Jodhpur, Rajasthan 342006";
 
 export const wa = (text = "Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.") =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+
+// Google review link from the Google Business Profile ("Ask for reviews").
+// Leave empty until the profile is set up; the "Review us on Google" buttons
+// appear automatically once it is filled in.
+export const GOOGLE_REVIEW_URL = "";

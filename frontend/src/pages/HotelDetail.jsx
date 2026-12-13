@@ -5,7 +5,7 @@ import { initialItem } from "../lib/initialData";
 import BookingWidget from "../components/BookingWidget";
 import Modal from "../components/Modal";
 import { StickyBookBar, rupees } from "../components/booking/BookingBits";
-import ReviewSection from "../components/ReviewSection";
+import GuestReviews from "../components/GuestReviews";
 import SEO from "../components/SEO"; 
 import SafeImage from "@/components/SafeImage";
 import Price from "../components/Price";
@@ -165,9 +165,9 @@ export default function HotelDetail() {
         />
       </Modal>
 
-      {/* Reviews (hidden while there are none) */}
-      <div className="md:col-span-2">
-        <ReviewSection type="hotel" itemId={hotel.id} />
+      {/* Guest reviews of this stay */}
+      <div className="mt-10 md:col-span-2">
+        <GuestReviews key={hotel.id} type="hotel" itemId={hotel.id} title="Guest reviews" headingId="stay-reviews" limit={4} />
       </div>
 
       <StickyBookBar

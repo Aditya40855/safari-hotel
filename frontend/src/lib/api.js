@@ -427,16 +427,39 @@ export async function adminDeleteSighting(id) {
 // 8. REVIEWS
 // ==========================================
 
+// Approved reviews. With no arguments: the newest across the whole site.
 export async function getReviews(type, itemId) {
-  return publicGet(`/reviews?type=${encodeURIComponent(type)}&itemId=${encodeURIComponent(itemId)}`);
+  if (!type) return publicGet("/reviews", { list: true });
+  return publicGet(`/reviews?type=${encodeURIComponent(type)}&itemId=${encodeURIComponent(itemId)}`, { list: true });
 }
 
+// A new review waits for admin approval before it is shown.
 export async function createReview(data) {
+  return fetchJson("/reviews", { method: "POST", body: JSON.stringify(data) });
+}
+
+// Photo for a review (no login needed). Returns "/uploads/rv-....webp".
+export async function uploadReviewPhoto(file) {
+  const formData = new FormData();
+  formData.append("photo", file);
+  const res = await fetch(`${API_BASE}/reviews/photo`, { method: "POST", body: formData });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Upload failed");
+  return json.url;
+}
+
+export async function adminGetReviews() {
+  return fetchJson("/admin/reviews", { method: "GET" });
+}
+
+export async function adminUpdateReview(id, patch) {
   clearPublicCache();
-  return changes(fetchJson("/reviews", {
-    method: "POST",
-    body: JSON.stringify(data),
-  }));
+  return changes(fetchJson(`/admin/reviews/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }));
+}
+
+export async function adminDeleteReview(id) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/reviews/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
 // ==========================================

@@ -7,6 +7,7 @@ const TABS = [
   { to: "/admin/booking-requests", label: "Trip plans" },
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/sightings", label: "Sightings" },
+  { to: "/admin/reviews", label: "Reviews" },
   { to: "/admin/safaris/new", label: "+ Safari" },
   { to: "/admin/hotels/new", label: "+ Hotel" },
 ];

@@ -63,7 +63,10 @@ We collect and process the following information:
 5. Website Analytics:
    To understand how visitors use the website and to improve it, we use Google Analytics and Microsoft Clarity. They record anonymous usage such as pages visited, clicks, scrolling and device type, using cookies. Microsoft Clarity may record how a page is used (mouse movement, taps and scrolling) as a replay; text typed into forms is masked and is not recorded, and nothing is recorded on account, booking or admin pages. This data is not used to identify you or sold. Learn more in the Microsoft Privacy Statement (privacy.microsoft.com) and Google's privacy policy (policies.google.com/privacy).
 
-6. Your Rights:
+6. Guest Reviews:
+   When you write a review we store your name, email address, rating, text, month of visit and any photos you add. Only your first name and the initial of your last name, the rating, the text, the month and the photos are shown on the website; your email is never shown and is used only to check whether you booked with us (for the "Verified guest" badge) and to contact you about your review. Every review is checked for spam before it appears. We publish positive and negative reviews alike and never edit what guests write. To change or remove your review, email info@jawaiunfiltered.com.
+
+7. Your Rights:
    You may request access, correction, or deletion of your personal data by contacting us at info@jawaiunfiltered.com.
 
 Last updated: December 2026

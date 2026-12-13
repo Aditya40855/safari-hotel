@@ -72,15 +72,17 @@ async function liveRows(kind) {
     return null;
   }
 }
-const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings") };
+const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews") };
 
 // Data baked into specific pages, so their cards (and photos) are in the HTML.
 const PAGE_DATA = {
   "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
   "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
   "/sightings": live.sightings ? { sightings: live.sightings } : null,
-  // Homepage shows the first 4 of each
-  "/": live.safaris && live.hotels ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4) } : null,
+  // Homepage shows the first 4 of each, and the newest guest reviews
+  "/": live.safaris && live.hotels
+    ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all" }
+    : null,
 };
 
 // Each safari / stay gets its own pre-built page with its data baked in, so
@@ -91,7 +93,9 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
   for (const row of live[kind] || []) {
     const url = `/${kind}/${row.slug || row.id}`;
     DETAIL_ROUTES.push(url);
-    PAGE_DATA[url] = { [key]: row };
+    // approved reviews of this safari / stay (also used for its star rating in the schema)
+    const reviews = (live.reviews || []).filter((r) => r.item_type === key && String(r.item_id) === String(row.id));
+    PAGE_DATA[url] = { [key]: row, reviews, reviewsKey: `${key}:${row.id}` };
   }
 }
 
