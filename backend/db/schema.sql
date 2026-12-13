@@ -150,3 +150,16 @@ CREATE TABLE IF NOT EXISTS scheduled_runs (
   last_key VARCHAR(40) NOT NULL DEFAULT '',
   ran_at   DATETIME NULL
 );
+
+-- Recent wildlife sightings shown on /sightings (also created at backend startup).
+CREATE TABLE IF NOT EXISTS sightings (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  title       VARCHAR(120) NOT NULL,
+  seen_on     DATE NOT NULL,
+  time_of_day VARCHAR(10) NOT NULL DEFAULT 'morning',
+  area        VARCHAR(80) NULL,
+  note        TEXT NULL,
+  image       VARCHAR(255) NULL,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_seen_on (seen_on)
+) CHARACTER SET utf8mb4;

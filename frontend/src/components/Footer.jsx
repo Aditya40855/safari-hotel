@@ -65,6 +65,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/sightings" className="hover:text-saffron-700 transition-colors">
+                Recent Leopard Sightings
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/jawai-guide/leopard-safari-guide"
                 className="hover:text-saffron-700 transition-colors"
@@ -82,10 +87,10 @@ export default function Footer() {
             </li>
             <li>
               <Link
-                to="/jawai-guide/safari-pricing-guide"
+                to="/jawai-guide/jawai-safari-price-2026-27"
                 className="hover:text-saffron-700 transition-colors"
               >
-                Jawai Safari Cost &amp; Budget
+                Jawai Safari Price 2026–27
               </Link>
             </li>
             <li>

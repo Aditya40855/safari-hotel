@@ -128,6 +128,11 @@ export default function SafariBudgetGuide() {
           Jawai Safari Cost & Budget Guide (2025)
         </h1>
           <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <p className="mt-3 rounded-xl bg-saffron-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-saffron-400/40">
+            Looking for this season's prices? See{" "}
+            <Link to="/jawai-guide/jawai-safari-price-2026-27" className="font-semibold text-saffron-700 underline">Jawai safari price 2026–27</Link>{" "}
+            for per-jeep rates, stay prices and full trip budgets.
+          </p>
         <div className="flex flex-wrap gap-6 mb-6 text-gray-700 font-semibold text-sm md:text-base">
           <div>Planned by a Jawai-based team</div>
           <div>Local Jawai leopard tracking experts</div>

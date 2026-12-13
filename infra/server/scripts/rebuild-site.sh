@@ -8,7 +8,7 @@
 #
 # Runs as the jawai user (same owner as the site files):
 #   /etc/cron.d/jawai-rebuild:  */5 * * * * jawai /usr/local/bin/jawai-rebuild-site
-#     -> rebuilds only if /api/safaris or /api/hotels changed since the last build
+#     -> rebuilds only if /api/safaris, /api/hotels or /api/sightings changed since the last build
 #   jawai-rebuild-site --force   (used by deploys: always rebuild and publish)
 #
 # (Paths can be overridden with environment variables, for testing.)
@@ -56,9 +56,9 @@ The live site is unchanged. Log: $STATE/last-build.log"
 }
 
 # 1. Did the listings change? (local API, not through Cloudflare)
-listings=$(curl -fsS --max-time 20 "$API/safaris" && curl -fsS --max-time 20 "$API/hotels") || {
+listings=$(curl -fsS --max-time 20 "$API/safaris" && curl -fsS --max-time 20 "$API/hotels" && curl -fsS --max-time 20 "$API/sightings") || {
   # backend down: the watchdog reports that; a forced deploy build still needs the data
-  [ "$FORCE" = 1 ] && fail "Could not read safaris/stays from the backend." || exit 0
+  [ "$FORCE" = 1 ] && fail "Could not read safaris/stays/sightings from the backend." || exit 0
 }
 hash=$(printf "%s" "$listings" | sha256sum | cut -d' ' -f1)
 if [ "$FORCE" = 0 ] && [ "$hash" = "$(cat "$STATE/listings.sha" 2>/dev/null)" ]; then
@@ -71,7 +71,7 @@ cd "$REPO/frontend" || fail "Missing $REPO/frontend"
 if ! SITEMAP_API="$API" npm run build >"$STATE/last-build.log" 2>&1; then
   fail "The build stopped with an error."
 fi
-grep -q "could not load" "$STATE/last-build.log" && fail "The build could not load the safaris/stays, so it was not published."
+grep -q "could not load" "$STATE/last-build.log" && fail "The build could not load the safaris/stays/sightings, so it was not published."
 pages=$(find dist -name index.html | wc -l)
 [ "$pages" -ge "$MIN_PAGES" ] || fail "Only $pages pages were built (expected $MIN_PAGES or more)."
 

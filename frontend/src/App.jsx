@@ -35,6 +35,9 @@ const HowToReachJawai = lazy(() => import("./pages/jawai-guide/HowToReachJawai")
 const JawaiItinerary = lazy(() => import("./pages/jawai-guide/JawaiItinerary"));
 const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExpectJawaiSafari"));
 const About = lazy(() => import("./pages/About"));
+const Sightings = lazy(() => import("./pages/Sightings"));
+const JawaiSafariPrice2026 = lazy(() => import("./pages/jawai-guide/JawaiSafariPrice2026"));
+const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
 const JawaiSafariRoutesExplained = lazy(() => import("./pages/jawai-guide/JawaiSafariRoutesExplained"));
 const JawaiSafariCostForFamilies = lazy(() => import("./pages/jawai-guide/JawaiSafariCostForFamilies"));
 const IsJawaiSafariWorthIt = lazy(() => import("./pages/jawai-guide/IsJawaiSafariWorthIt"));
@@ -219,6 +222,8 @@ export default function App() {
             <Route path="/signup" element={<Signup />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/about" element={<About />} />
+            <Route path="/sightings" element={<Sightings />} />
+            <Route path="/jawai-guide/jawai-safari-price-2026-27" element={<JawaiSafariPrice2026 />} />
             <Route path="/hotels" element={<Hotels />} /> 
             <Route path="/hotels/:id" element={<HotelDetail />} />
             <Route path="/safaris" element={<Safaris />} />
@@ -230,6 +235,7 @@ export default function App() {
             <Route path="/bookings" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="/admin/bookings" element={<RequireAuth><AdminBookings /></RequireAuth>} />
             <Route path="/admin/inventory" element={<RequireAuth><AdminInventory /></RequireAuth>} />
+            <Route path="/admin/sightings" element={<RequireAuth><AdminSightings /></RequireAuth>} />
             <Route path="/admin/hotels/new" element={<RequireAuth><AdminAddHotel /></RequireAuth>} />
             <Route path="/admin/safaris/new" element={<RequireAuth><AdminAddSafari /></RequireAuth>} />
             <Route path="/admin/hotels/:id/edit" element={<RequireAuth><AdminAddHotel key="edit-hotel" /></RequireAuth>} />

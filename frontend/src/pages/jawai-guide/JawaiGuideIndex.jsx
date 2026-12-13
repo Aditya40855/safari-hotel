@@ -309,6 +309,12 @@ export default function JawaiGuideIndex() {
                 "position": 16,
                 "url": "https://www.jawaiunfiltered.com/jawai-guide/is-jawai-safari-worth-it",
                 "name": "Is Jawai Safari Worth It?"
+              },
+              {
+                "@type": "ListItem",
+                "position": 17,
+                "url": "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-price-2026-27",
+                "name": "Jawai Safari Price 2026-27"
               }
             ]
           })}

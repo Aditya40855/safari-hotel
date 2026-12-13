@@ -405,6 +405,24 @@ export async function deleteSafari(id) {
   return changes(fetchJson(`/admin/safaris/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
+// Recent sightings (public list; admins add / remove)
+export async function getSightings() {
+  return publicGet("/sightings", { list: true });
+}
+
+export async function adminCreateSighting(payload) {
+  clearPublicCache();
+  return changes(fetchJson("/admin/sightings", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }));
+}
+
+export async function adminDeleteSighting(id) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/sightings/${encodeURIComponent(id)}`, { method: "DELETE" }));
+}
+
 // ==========================================
 // 8. REVIEWS
 // ==========================================

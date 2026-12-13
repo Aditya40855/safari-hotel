@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 export const GUIDES = [
+  { cat: "plan", icon: Wallet, title: "Jawai Safari Price 2026–27", description: "Per-jeep safari prices, stay rates per night, add-ons and full trip budgets for couples, families and groups this season.", link: "/jawai-guide/jawai-safari-price-2026-27", anchor: "See Jawai safari prices for 2026–27" },
   { cat: "plan", icon: MapPin, title: "How to Reach Jawai", description: "Train, flight and road options to Jawai, travel times from Udaipur, Jodhpur and Ahmedabad, and pickup.", link: "/jawai-guide/how-to-reach-jawai", anchor: "See how to reach Jawai" },
   { cat: "plan", icon: CalendarRange, title: "Jawai 2-Day Itinerary", description: "A simple 2-day plan with an evening and a morning leopard safari, a village visit and an optional third day.", link: "/jawai-guide/jawai-2-day-itinerary", anchor: "Plan your days with the Jawai 2-day itinerary" },
   { cat: "exp", icon: ClipboardList, title: "Your First Jawai Safari: What to Expect", description: "How a Jawai leopard safari works, what to wear and carry, safety rules and your chances of a sighting.", link: "/jawai-guide/what-to-expect-on-jawai-safari", anchor: "Read what to expect on your first Jawai safari" },

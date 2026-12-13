@@ -185,6 +185,20 @@ async function ensureSchema() {
         ran_at   DATETIME NULL
       )`);
 
+    // Recent wildlife sightings, posted by admins, shown on /sightings.
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS sightings (
+        id          INT AUTO_INCREMENT PRIMARY KEY,
+        title       VARCHAR(120) NOT NULL,
+        seen_on     DATE NOT NULL,
+        time_of_day VARCHAR(10) NOT NULL DEFAULT 'morning',
+        area        VARCHAR(80) NULL,
+        note        TEXT NULL,
+        image       VARCHAR(255) NULL,
+        created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_seen_on (seen_on)
+      ) CHARACTER SET utf8mb4`);
+
     const [reviewsCheck] = await db.pool.execute(`SHOW TABLES LIKE 'reviews'`);
     if (reviewsCheck.length === 0) {
       console.log("⚠️ Table 'reviews' missing. Creating it...");
@@ -1322,6 +1336,67 @@ for (const table of ["safaris", "hotels"]) {
     }
   });
 }
+
+// ---------------------------------------------------------------------------
+// Recent sightings: a short log of what guests saw, newest first. Anyone can
+// read it; only admins add or remove entries.
+// ---------------------------------------------------------------------------
+const SIGHTING_TIMES = ["morning", "evening", "other"];
+const SIGHTING_COLUMNS = "id, title, DATE_FORMAT(seen_on, '%Y-%m-%d') AS seen_on, time_of_day, area, note, image";
+
+app.get("/api/sightings", async (req, res) => {
+  try {
+    const cached = myCache.get("sightings_all");
+    if (cached) return res.json(cached);
+    const r = await db.query(`SELECT ${SIGHTING_COLUMNS} FROM sightings ORDER BY seen_on DESC, id DESC LIMIT 60`);
+    myCache.set("sightings_all", r.rows);
+    res.json(r.rows);
+  } catch (err) {
+    console.error("❌ Sightings list failed:", err);
+    res.status(500).json({ error: "Could not load sightings" });
+  }
+});
+
+app.post("/api/admin/sightings", requireAdmin, async (req, res) => {
+  const clean = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const title = clean(req.body.title, 120);
+  const seenOn = clean(req.body.seen_on, 10);
+  const timeOfDay = SIGHTING_TIMES.includes(req.body.time_of_day) ? req.body.time_of_day : "morning";
+  const area = clean(req.body.area, 80) || null;
+  const note = clean(req.body.note, 1000) || null;
+  const image = clean(req.body.image, 255);
+  if (title.length < 3) return res.status(400).json({ error: "Please write what was seen (at least 3 letters)" });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(seenOn) || Number.isNaN(Date.parse(seenOn))) {
+    return res.status(400).json({ error: "Please pick the date of the sighting" });
+  }
+  if (Date.parse(seenOn) > Date.now() + 36 * 3600 * 1000) {
+    return res.status(400).json({ error: "The date cannot be in the future" });
+  }
+  // Only photos uploaded through /api/upload (stored on our own server).
+  if (image && !/^\/uploads\/[\w.-]+$/.test(image)) return res.status(400).json({ error: "Invalid photo" });
+  try {
+    const r = await db.query(
+      "INSERT INTO sightings (title, seen_on, time_of_day, area, note, image) VALUES (?, ?, ?, ?, ?, ?)",
+      [title, seenOn, timeOfDay, area, note, image || null]
+    );
+    myCache.del("sightings_all");
+    res.status(201).json({ id: r.rows.insertId });
+  } catch (err) {
+    console.error("❌ Add sighting failed:", err);
+    res.status(500).json({ error: "Could not save the sighting" });
+  }
+});
+
+app.delete("/api/admin/sightings/:id", requireAdmin, async (req, res) => {
+  try {
+    await db.query("DELETE FROM sightings WHERE id = ?", [req.params.id]);
+    myCache.del("sightings_all");
+    res.json({ success: true });
+  } catch (err) {
+    console.error("❌ Delete sighting failed:", err);
+    res.status(500).json({ error: "Could not delete the sighting" });
+  }
+});
 
 app.delete("/api/admin/hotels/:id", requireAdmin, async (req, res) => {
   try {
