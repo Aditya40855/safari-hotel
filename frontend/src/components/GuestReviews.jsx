@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Camera, Star, X, MessageSquareQuote, ExternalLink } from "lucide-react";
-import { getReviews, createReview, uploadReviewPhoto, getSafaris, getHotels } from "../lib/api";
+import { getReviews, createReview, uploadReviewPhoto, getSafaris, getHotels, getReviewInvite } from "../lib/api";
 import { resolveImageSrc } from "./SafeImage";
 import { GOOGLE_REVIEW_URL } from "../lib/contact";
 
@@ -83,11 +83,15 @@ function ReviewCard({ r, showItem }) {
 
 const inputCls = "mt-1 block w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-stone-900 outline-none focus:border-saffron-500 focus:ring-2 focus:ring-saffron-400/40";
 
-function ReviewForm({ type, itemId, onDone }) {
-  const [form, setForm] = useState({
-    name: "", email: "", rating: 0, comment: "", visit_month: "",
-    target: type && itemId ? `${type}:${itemId}` : "general:0", consent: false, website: "",
-  });
+// `invite`: the guest came from our "How was your safari?" email. Their
+// details are filled in and the review counts as a verified guest's.
+function ReviewForm({ type, itemId, invite, onDone }) {
+  const [form, setForm] = useState(() => ({
+    name: invite?.name || "", email: invite?.email || "",
+    rating: invite?.stars || 0, comment: "", visit_month: invite?.visit_month || "",
+    target: invite?.item_id ? `${invite.item_type}:${invite.item_id}` : type && itemId ? `${type}:${itemId}` : "general:0",
+    consent: false, website: "",
+  }));
   const [images, setImages] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -147,7 +151,7 @@ function ReviewForm({ type, itemId, onDone }) {
       const res = await createReview({
         name: form.name, email: form.email, rating: form.rating, comment: form.comment,
         visit_month: form.visit_month, item_type, item_id: Number(item_id), images,
-        consent: form.consent, website: form.website,
+        consent: form.consent, website: form.website, invite: invite?.token,
       });
       onDone({ verified: Boolean(res?.verified), comment: form.comment });
     } catch (err) {
@@ -159,6 +163,15 @@ function ReviewForm({ type, itemId, onDone }) {
 
   return (
     <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200/70 sm:p-6" noValidate>
+      {invite && (
+        <p className="flex items-start gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <BadgeCheck size={18} className="mt-0.5 shrink-0" />
+          <span>
+            Hi {String(invite.name || "").split(" ")[0] || "there"}, thank you for joining us
+            {invite.item_name ? ` for the ${invite.item_name}` : ""}. We have filled in your details, and your review will carry the Verified guest badge.
+          </span>
+        </p>
+      )}
       <div>
         <p className="text-sm font-semibold text-stone-900">Your rating *</p>
         <div className="mt-1 flex gap-1" onMouseLeave={() => setHover(0)}>
@@ -273,6 +286,27 @@ export default function GuestReviews({
   const [showAll, setShowAll] = useState(false);
   const [writing, setWriting] = useState(false);
   const [done, setDone] = useState(null);
+  const [invite, setInvite] = useState(null);
+
+  // Personal link from the review request email: /?review=<token>&stars=5
+  useEffect(() => {
+    if (type || typeof window === "undefined") return;
+    const q = new URLSearchParams(window.location.search);
+    const token = q.get("review");
+    if (!token) return;
+    const stars = Number(q.get("stars"));
+    getReviewInvite(token)
+      .then((data) => {
+        setInvite({ ...data, token, stars: stars >= 1 && stars <= 5 ? stars : 0 });
+        setWriting(true);
+      })
+      .catch(() => setWriting(true)) // old or broken link: still let them write one
+      .finally(() => {
+        // keep the token out of shared or bookmarked links
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+        setTimeout(() => document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+      });
+  }, [type, headingId]);
 
   useEffect(() => {
     let alive = true;
@@ -323,7 +357,7 @@ export default function GuestReviews({
 
       {(writing || done) && (
         <div className="mt-6">
-          {done ? <ThankYou result={done} /> : <ReviewForm type={type} itemId={itemId} onDone={(r) => { setDone(r); setWriting(false); }} />}
+          {done ? <ThankYou result={done} /> : <ReviewForm key={invite ? "invite" : "plain"} type={type} itemId={itemId} invite={invite} onDone={(r) => { setDone(r); setWriting(false); }} />}
         </div>
       )}
 

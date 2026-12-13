@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking } from "../../lib/api";
+import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking, adminSendReviewRequest } from "../../lib/api";
 import AdminNav from "./AdminNav";
 
 // Dates arrive as "2026-12-20". Compare them as text against today's local date.
@@ -27,6 +27,12 @@ function relative(v) {
   if (d === -1) return "Yesterday";
   return d > 0 ? `In ${d} days` : `${-d} days ago`;
 }
+// Today as "2026-12-20" in this browser's time zone.
+function todayYmd() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function bookedAgo(ts) {
   const t = new Date(ts).getTime();
   if (!t) return "";
@@ -175,6 +181,14 @@ export default function AdminBookings() {
     await run(b.id, () => setBookingPickup(b.id, answer.trim()), "Pickup time saved – email sent");
   }
 
+  // Guests are asked automatically the day after. This is for anyone else,
+  // e.g. guests from before the automatic email, or to ask again.
+  async function askReview(b) {
+    const again = b.review_request_sent_at ? "\n\nThey were already asked once. Only ask again if they said they would like to." : "";
+    if (!window.confirm(`Email ${b.name || "this guest"} (${b.email}) asking for a review of ${b.item_name || "their trip"}?${again}`)) return;
+    await run(b.id, () => adminSendReviewRequest(b.id), "Review request sent");
+  }
+
   async function run(id, action, okText) {
     setBusyId(id);
     try {
@@ -317,6 +331,7 @@ export default function AdminBookings() {
                     onConfirm={confirm}
                     onCancel={cancel}
                     onPickup={pickup}
+                    onAskReview={askReview}
                     onDelete={() => removeMany([b.id])}
                   />
                 ))}
@@ -346,7 +361,7 @@ export default function AdminBookings() {
   );
 }
 
-function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, busy, onConfirm, onCancel, onPickup, onDelete }) {
+function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, busy, onConfirm, onCancel, onPickup, onAskReview, onDelete }) {
   const isSafari = b.booking_type === "safari";
   const phone = phoneOf(b);
   const nights = nightsOf(b);
@@ -430,9 +445,16 @@ function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, bu
                     {b.pickup_time ? "Change pickup" : "Set pickup"}
                   </button>
                 )}
-                <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:text-red-700">Cancel booking</button>
+                {String(b.start_date) < todayYmd() && b.email ? (
+                  <button type="button" disabled={busy} onClick={() => onAskReview(b)} className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-100">
+                    ⭐ {b.review_request_sent_at ? "Ask for review again" : "Ask for review"}
+                  </button>
+                ) : (
+                  <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:text-red-700">Cancel booking</button>
+                )}
               </>
             )}
+            {b.review_request_sent_at && <span className="text-xs text-gray-500">Review asked {bookedAgo(b.review_request_sent_at)}</span>}
             <button type="button" disabled={busy} onClick={onDelete} className="ml-auto rounded-md px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">🗑 Delete</button>
           </div>
         </div>

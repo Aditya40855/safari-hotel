@@ -21,8 +21,10 @@ const {
   generateAdminBookingAlert,
   generateCancellationEmail,
   generateReminderEmail,
+  generateReviewRequestEmail,
   ADMIN_EMAIL
 } = require('./services/mailer');
+const crypto = require("crypto");
 const telegram = require('./services/telegram');
 const security = require('./services/security');
 const startDailyJobs = require('./jobs/daily');
@@ -163,7 +165,8 @@ async function ensureSchema() {
       { name: "amount", type: "INT" },
       { name: "pickup_time", type: "VARCHAR(40) NULL" },
       { name: "cancel_reason", type: "VARCHAR(300) NULL" },
-      { name: "reminder_sent_at", type: "DATETIME NULL" }
+      { name: "reminder_sent_at", type: "DATETIME NULL" },
+      { name: "review_request_sent_at", type: "DATETIME NULL" }
     ];
     for (const col of bookingCols) {
       const res = await db.query(`
@@ -1101,6 +1104,109 @@ app.patch("/api/bookings/:id/pickup", requireAdmin, async (req, res) => {
   } catch (err) { console.error("❌ Pickup update error:", err.message); res.status(500).json({ error: "Internal Server Error" }); }
 });
 
+// --- Review request, the day after ---
+// The day after a confirmed safari (or the day after check-out for a stay),
+// the guest gets one email asking for an honest review, with a personal link
+// that opens our review form already filled in. review_request_sent_at makes
+// sure it goes once. Not sent if they already wrote a review, or if the same
+// email was asked in the last 30 days (safari + stay on one trip = one email).
+// Turn it off with REVIEW_REQUESTS=off in backend.env.
+// GOOGLE_REVIEW_URL in backend.env adds a "Review us on Google" button.
+
+// Personal link token: "<booking id>.<signature>". Only our server can make
+// one, so it proves the person really booked with us.
+const inviteSig = (id) => crypto.createHmac("sha256", `${JWT_SECRET}:review-invite`).update(String(id)).digest("base64url").slice(0, 24);
+const inviteToken = (id) => `${id}.${inviteSig(id)}`;
+async function inviteBooking(token) {
+  const m = typeof token === "string" && token.match(/^(\d{1,10})\.([\w-]{24})$/);
+  if (!m) return null;
+  const a = Buffer.from(inviteSig(m[1])), b = Buffer.from(m[2]);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const r = await db.query(`${BOOKING_LIST_SQL} WHERE b.id = ? AND b.status = 'confirmed'`, [m[1]]);
+  return r.rows.length ? plainBooking(r.rows[0]) : null;
+}
+const reviewLink = (id) => `${telegram.SITE}/?review=${encodeURIComponent(inviteToken(id))}`;
+
+async function sendReviewRequest(b) {
+  const googleUrl = String(process.env.GOOGLE_REVIEW_URL || "").trim();
+  const subject = b.booking_type === "safari" ? "How was your Jawai safari?" : "How was your stay in Jawai?";
+  return sendNotification(b.email, subject,
+    generateReviewRequestEmail(b, { link: reviewLink(b.id), googleUrl: /^https:\/\//.test(googleUrl) ? googleUrl : "" }));
+}
+
+const [ASK_FROM, ASK_UNTIL] = String(process.env.REVIEW_REQUEST_HOURS || "10-20").split("-").map(Number);
+async function sendDueReviewRequests() {
+  if (String(process.env.REVIEW_REQUESTS || "").toLowerCase() === "off") return;
+  const hour = istHour();
+  if (!(hour >= ASK_FROM && hour < ASK_UNTIL)) return;
+  // Finished 1 to 3 days ago (the extra days catch up after a server restart).
+  const from = istDate(-3), until = istDate(-1);
+  const due = await db.query(
+    `${BOOKING_LIST_SQL} WHERE b.status = 'confirmed' AND b.review_request_sent_at IS NULL
+       AND b.email IS NOT NULL AND b.email <> ''
+       AND ((b.booking_type = 'safari' AND b.start_date BETWEEN ? AND ?)
+         OR (b.booking_type = 'hotel' AND COALESCE(b.end_date, b.start_date) BETWEEN ? AND ?))
+     ORDER BY b.id LIMIT 50`,
+    [from, until, from, until]
+  );
+  for (const row of due.rows) {
+    // Claim it first, so two runs can never both send.
+    const claim = await db.query("UPDATE bookings SET review_request_sent_at = NOW() WHERE id = ? AND review_request_sent_at IS NULL", [row.id]);
+    if (!claim.rows.affectedRows) continue;
+    const b = plainBooking(row);
+    const email = String(b.email).trim().toLowerCase();
+    const already = await db.query(
+      `SELECT (SELECT COUNT(*) FROM reviews WHERE LOWER(guest_email) = ? AND created_at >= ?) AS reviewed,
+              (SELECT COUNT(*) FROM bookings WHERE LOWER(email) = ? AND id <> ? AND review_request_sent_at >= NOW() - INTERVAL 30 DAY) AS asked`,
+      [email, row.created_at, email, row.id]
+    );
+    if (Number(already.rows[0].reviewed) || Number(already.rows[0].asked)) continue; // marked as done, nothing sent
+    const ok = await sendReviewRequest(b);
+    if (!ok) await db.query("UPDATE bookings SET review_request_sent_at = NULL WHERE id = ?", [row.id]); // try again next round
+  }
+}
+const runReviewRequests = () => sendDueReviewRequests().catch((e) => console.error("❌ Review request job error:", e.message));
+setTimeout(runReviewRequests, 2 * 60 * 1000);
+setInterval(runReviewRequests, 30 * 60 * 1000);
+
+// Admin: ask a past guest by hand (e.g. guests from before this email existed).
+app.post("/api/admin/bookings/:id/review-request", requireAdmin, async (req, res) => {
+  try {
+    const r = await db.query(`${BOOKING_LIST_SQL} WHERE b.id = ?`, [req.params.id]);
+    if (!r.rows.length) return res.status(404).json({ error: "Booking not found" });
+    const b = plainBooking(r.rows[0]);
+    if (b.status !== "confirmed") return res.status(400).json({ error: "Only confirmed bookings can be asked for a review" });
+    if (!b.email) return res.status(400).json({ error: "This booking has no email address" });
+    if (b.start_date > istDate(0)) return res.status(400).json({ error: "This booking has not happened yet" });
+    const ok = await sendReviewRequest(b);
+    if (!ok) return res.status(502).json({ error: "The email could not be sent. Please try again later." });
+    await db.query("UPDATE bookings SET review_request_sent_at = NOW() WHERE id = ?", [b.id]);
+    res.json({ ...b, review_request_sent_at: new Date().toISOString() });
+  } catch (err) {
+    console.error("❌ Review request failed:", err.message);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
+// The review form asks this to fill itself in from a personal link.
+app.get("/api/reviews/invite", async (req, res) => {
+  try {
+    const b = await inviteBooking(req.query.t);
+    if (!b) return res.status(404).json({ error: "This review link is not valid" });
+    res.set("Cache-Control", "no-store");
+    res.json({
+      name: b.name || "",
+      email: b.email || "",
+      item_type: b.booking_type === "hotel" ? "hotel" : "safari",
+      item_id: b.item_id,
+      item_name: b.item_name || null,
+      visit_month: String(b.start_date || "").slice(0, 7),
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+
 // --- Day-before safari reminders ---
 // Every 15 minutes between 10 AM and 9 PM (India time), email guests whose
 // confirmed safari is tomorrow. reminder_sent_at makes sure it goes once.
@@ -1266,12 +1372,15 @@ app.post("/api/reviews", async (req, res) => {
       const exists = await db.query(`SELECT id FROM ${itemType === "safari" ? "safaris" : "hotels"} WHERE id = ?`, [itemId]);
       if (!exists.rows.length) return res.status(400).json({ error: "Please choose what you are reviewing" });
     }
-    // Verified guest: a confirmed booking under this email that has already happened.
+    // Verified guest: a confirmed booking under this email that has already
+    // happened, or a valid personal link from our review request email
+    // (they may have typed a different email this time).
     const booked = await db.query(
       "SELECT id FROM bookings WHERE LOWER(email) = ? AND status = 'confirmed' AND start_date <= ? LIMIT 1",
       [email, istDate(0)]
     );
-    const verified = booked.rows.length > 0 ? 1 : 0;
+    const invited = await inviteBooking(b.invite);
+    const verified = booked.rows.length > 0 || invited ? 1 : 0;
     // Logged-in visitors: link the review to their account.
     let userId = null;
     const token = (req.headers.authorization || "").split(" ")[1];

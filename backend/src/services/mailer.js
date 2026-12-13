@@ -438,6 +438,45 @@ const generateReminderEmail = (b) => {
   });
 };
 
+// Sent once, the day after a safari or check-out: asks for an honest review.
+// `link` opens the review form on our website already filled in (name, email,
+// what they did, month). Each star in the email opens it with that rating.
+// Everyone gets the same email whatever they might think, and the Google
+// button (if GOOGLE_REVIEW_URL is set) is offered to every guest, never only
+// to happy ones: Google does not allow picking who is asked.
+const generateReviewRequestEmail = (b, { link, googleUrl = '' }) => {
+  const first = esc(String(b.name || 'there').split(' ')[0]);
+  const isSafari = b.booking_type === 'safari';
+  const what = esc(b.item_name || (isSafari ? 'safari' : 'stay'));
+  const when = formatDate(isSafari ? b.start_date : (b.end_date || b.start_date), { day: 'numeric', month: 'long' });
+  const star = (n) => `<a href="${esc(`${link}&stars=${n}`)}" target="_blank" title="${n} star${n > 1 ? 's' : ''}" style="display:inline-block;padding:0 3px;font-size:36px;line-height:40px;color:${C.gold};text-decoration:none;">&#9733;</a>`;
+  const stars = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.accentSoft};border-radius:14px;">
+      <tr><td align="center" style="padding:18px 10px 16px;">
+        <div style="font-family:${SANS};font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:${C.accent};">Tap a star to rate us</div>
+        <div style="margin-top:6px;white-space:nowrap;">${[1, 2, 3, 4, 5].map(star).join('')}</div>
+        <div style="font-family:${SANS};font-size:12px;line-height:16px;color:${C.muted};margin-top:2px;">1 = poor &nbsp;·&nbsp; 5 = wonderful</div>
+      </td></tr>
+    </table>`;
+  return layout({
+    preheader: `How was ${isSafari ? 'your safari' : 'your stay'} in Jawai? Two minutes, one honest review.`,
+    chipHtml: chip('&#128006;&nbsp; Thank you for visiting', C.accent, C.accentSoft),
+    title: isSafari ? 'How was your safari?' : 'How was your stay?',
+    body: `
+      ${p(`Hi ${first},`, 'font-weight:700;')}
+      ${p(`Thank you for joining us for your <strong>${what}</strong> on ${esc(when)}. We hope Jawai was kind to you.`)}
+      ${p(`Would you tell other travellers how it went? Good or not so good, an honest review helps them plan, and it tells us what to keep and what to fix.`)}
+      ${stars}
+      ${gap(18)}
+      ${button(link, 'Write my review', { bg: C.ink })}
+      ${googleUrl ? button(googleUrl, 'Review us on Google', { bg: '#ffffff', color: C.ink, border: C.line }) : ''}
+      ${gap(8)}
+      ${p(`It takes about two minutes. You can add up to 3 photos. Only your first name and initial are shown, never your email. Because you booked with us, your review gets a <strong>Verified guest</strong> badge.`, `font-size:14px;line-height:21px;color:${C.muted};`)}
+      ${p(`If something went wrong, just reply to this email and it comes straight to us. This is the only time we will ask for a review.`, `font-size:14px;line-height:21px;color:${C.muted};`)}
+      ${p(`Thank you,<br/>Team Jawai Unfiltered`, `font-size:14px;line-height:21px;color:${C.muted};margin:0;`)}`,
+  });
+};
+
 // Alert to us for every new request, with one-tap call / WhatsApp to the guest.
 const generateAdminBookingAlert = (b) => {
   const phone = String(b.contact || '').replace(/\D/g, '').slice(-10);
@@ -514,5 +553,6 @@ module.exports = {
   generateAdminBookingAlert,
   generateCancellationEmail,
   generateReminderEmail,
+  generateReviewRequestEmail,
   ADMIN_EMAIL,
 };
