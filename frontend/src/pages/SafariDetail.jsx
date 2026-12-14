@@ -9,6 +9,7 @@ import { API_BASE } from '../lib/api';
 import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
 import { Helmet } from "react-helmet-async";
+import NotFound from "./NotFound";
 import { metaDescription } from "../lib/seoText";
 import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
@@ -35,7 +36,9 @@ export default function SafariDetail() {
       .catch((err) => {
         console.error("Failed to load safari:", err);
         // keep the pre-built copy if a refresh fails
-        if (mounted && !initialItem("safari", id)) setError("Could not load safari details.");
+        if (!mounted || initialItem("safari", id)) return;
+        if (err?.status === 404 || /not found/i.test(err?.message || "")) setSafari(null);
+        else setError("Could not load safari details.");
       })
       .finally(() => mounted && setLoading(false));
 
@@ -44,7 +47,7 @@ export default function SafariDetail() {
 
   if (loading) return <div className="p-12 text-center text-gray-500">Loading safari details…</div>;
   if (error) return <div className="max-w-3xl mx-auto p-6 text-red-600">{error}</div>;
-  if (!safari) return <div className="max-w-3xl mx-auto p-6">Safari not found</div>;
+  if (!safari) return <NotFound what="safari" />;
 
   const discount = Number(safari.discount_percent || safari.discount || 0);
   const finalPrice =
@@ -281,7 +284,7 @@ export default function SafariDetail() {
         </div>
 
         <div className="mt-6 prose text-gray-700 leading-relaxed">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">About this experience</h3>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">About this experience</h2>
           <p>{safari.description || "No description provided."}</p>
         </div>
       </div>

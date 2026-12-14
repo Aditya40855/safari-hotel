@@ -35,6 +35,7 @@ const HowToReachJawai = lazy(() => import("./pages/jawai-guide/HowToReachJawai")
 const JawaiItinerary = lazy(() => import("./pages/jawai-guide/JawaiItinerary"));
 const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExpectJawaiSafari"));
 const About = lazy(() => import("./pages/About"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 const Sightings = lazy(() => import("./pages/Sightings"));
 const JawaiSafariPrice2026 = lazy(() => import("./pages/jawai-guide/JawaiSafariPrice2026"));
 const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
@@ -250,6 +251,8 @@ export default function App() {
   path="/admin/booking-requests"
   element={<RequireAuth><AdminBookingRequests /></RequireAuth>}
 />
+            {/* Anything else: a real "not found" page (nginx sends HTTP 404 too). */}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </main>

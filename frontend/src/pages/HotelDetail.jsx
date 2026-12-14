@@ -9,6 +9,7 @@ import GuestReviews from "../components/GuestReviews";
 import SEO from "../components/SEO"; 
 import SafeImage from "@/components/SafeImage";
 import Price from "../components/Price";
+import NotFound from "./NotFound";
 
 
 export default function HotelDetail() {
@@ -30,7 +31,9 @@ export default function HotelDetail() {
       .catch((err) => {
         console.error("hotel load error", err);
         // keep the pre-built copy if a refresh fails
-        if (mounted && !initialItem("hotel", id)) setError("Could not load hotel");
+        if (!mounted || initialItem("hotel", id)) return;
+        if (err?.status === 404 || /not found/i.test(err?.message || "")) setHotel(null);
+        else setError("Could not load hotel");
       })
       .finally(() => { if (mounted) setLoading(false); });
 
@@ -39,7 +42,7 @@ export default function HotelDetail() {
 
   if (loading) return <div className="p-6">Loading…</div>;
   if (error) return <div className="p-6 text-red-600">{error}</div>;
-  if (!hotel) return <div className="p-6">Not found</div>;
+  if (!hotel) return <NotFound what="stay" />;
 
   // --- SMART IMAGE URL FIX ---
   let mainImg = hotel.images && hotel.images[0];
@@ -137,9 +140,9 @@ export default function HotelDetail() {
           </div>
 
           <div className="mt-6 border-t pt-4">
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+            <h2 className="text-sm font-semibold mb-3 flex items-center gap-2">
                🔒 Secure Booking
-            </h3>
+            </h2>
             {/* Inline Widget */}
             <BookingWidget itemId={hotel.id} itemName={hotel.name} type="hotel" pricePerNight={
               hotel.discount_percent
