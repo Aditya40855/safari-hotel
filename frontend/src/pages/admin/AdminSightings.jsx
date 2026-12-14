@@ -9,7 +9,7 @@ import { getSightings, adminCreateSighting, adminDeleteSighting } from "../../li
 
 const inputCls = "mt-1 block w-full rounded border px-3 py-2 outline-none focus:ring-2 focus:ring-orange-500";
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
-const EMPTY = { title: "", seen_on: "", time_of_day: "morning", area: "", note: "", image: "" };
+const EMPTY = { title: "", seen_on: "", time_of_day: "morning", area: "", note: "", image: "", leopard: true };
 const TIMES = { morning: "Morning safari", evening: "Evening safari", other: "Other" };
 
 export default function AdminSightings() {
@@ -29,7 +29,7 @@ export default function AdminSightings() {
   }, []);
   useEffect(load, [load]);
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   async function submit(e) {
     e.preventDefault();
@@ -67,6 +67,17 @@ export default function AdminSightings() {
         <Link to="/sightings" className="text-sm font-semibold text-orange-700 underline">View public page</Link>
       </div>
 
+      <details className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+        <summary className="cursor-pointer font-semibold">Tips: posts that Google and guests love</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Post after every safari day, including days with no leopard ("No leopard today, two hyenas near the dam"). Honest misses make the sighting rate believable.</li>
+          <li>Write 2–3 real sentences: who was seen, where, for how long, what it did. Use different words each day.</li>
+          <li>Add your own photo (a phone photo is fine). Never use photos from the internet.</li>
+          <li>Fill in the area (e.g. Perwa, Kothar, near Jawai Dam): month pages show where leopards were seen most.</li>
+        </ul>
+        <p className="mt-2">Each post appears on the home page, the safari pages, /sightings and that month's page within about 5 minutes.</p>
+      </details>
+
       <form onSubmit={submit} className="space-y-4 rounded-lg border bg-white p-4 shadow-sm">
         <label className="block text-sm font-medium">
           What was seen *
@@ -89,8 +100,13 @@ export default function AdminSightings() {
             <input className={inputCls} value={form.area} onChange={set("area")} maxLength={80} placeholder="e.g. near Jawai Dam" />
           </label>
         </div>
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" className="h-4 w-4 accent-orange-600" checked={form.leopard} onChange={set("leopard")} />
+          A leopard was seen on this safari
+          <span className="font-normal text-gray-500">(untick for "no leopard today" posts; used for the sighting rate)</span>
+        </label>
         <label className="block text-sm font-medium">
-          Short note (optional)
+          Short note (2–3 sentences recommended)
           <textarea className={inputCls} rows={3} value={form.note} onChange={set("note")} maxLength={1000}
             placeholder="What happened, how long it stayed, light, behaviour…" />
         </label>
@@ -126,7 +142,7 @@ export default function AdminSightings() {
               {s.image && <img src={resolveImageSrc(s.image)} alt="" className="h-14 w-20 shrink-0 rounded object-cover" />}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{s.title}</p>
-                <p className="text-xs text-gray-500">{s.seen_on} · {TIMES[s.time_of_day] || s.time_of_day}{s.area ? ` · ${s.area}` : ""}</p>
+                <p className="text-xs text-gray-500">{s.seen_on} · {TIMES[s.time_of_day] || s.time_of_day}{s.area ? ` · ${s.area}` : ""}{s.leopard === false ? " · no leopard" : " · 🐆"}</p>
               </div>
               <button type="button" onClick={() => remove(s)}
                 className="shrink-0 rounded border border-red-200 px-2 py-1 text-xs font-semibold text-red-600">Delete</button>

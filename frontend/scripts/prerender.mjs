@@ -74,16 +74,34 @@ async function liveRows(kind) {
 }
 const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews") };
 
+// Sightings grouped by month ("2026-12" -> posts), newest month first.
+const sightingMonths = new Map();
+for (const s of live.sightings || []) {
+  const k = String(s.seen_on || "").slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(k)) continue;
+  if (!sightingMonths.has(k)) sightingMonths.set(k, []);
+  sightingMonths.get(k).push(s);
+}
+const MONTH_KEYS = [...sightingMonths.keys()].sort().reverse();
+// Enough recent posts for the "latest" strip and the sighting rate (last 30 safari days).
+const recentSightings = (live.sightings || []).slice(0, 40);
+
 // Data baked into specific pages, so their cards (and photos) are in the HTML.
 const PAGE_DATA = {
   "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
   "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
-  "/sightings": live.sightings ? { sightings: live.sightings } : null,
-  // Homepage shows the first 4 of each, and the newest guest reviews
+  "/sightings": live.sightings
+    ? { sightings: live.sightings.slice(0, 60), sightingMonths: MONTH_KEYS.map((k) => [k, sightingMonths.get(k).length]) }
+    : null,
+  // Homepage shows the first 4 of each, the newest guest reviews and sightings
   "/": live.safaris && live.hotels
-    ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all" }
+    ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings }
     : null,
 };
+
+// One page per month with sightings: /sightings/2026-12
+const MONTH_ROUTES = MONTH_KEYS.map((k) => `/sightings/${k}`);
+for (const k of MONTH_KEYS) PAGE_DATA[`/sightings/${k}`] = { sightings: sightingMonths.get(k) };
 
 // Each safari / stay gets its own pre-built page with its data baked in, so
 // Google sees the full page (heading, text, price, schema) without JavaScript.
@@ -95,7 +113,7 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
     DETAIL_ROUTES.push(url);
     // approved reviews of this safari / stay (also used for its star rating in the schema)
     const reviews = (live.reviews || []).filter((r) => r.item_type === key && String(r.item_id) === String(row.id));
-    PAGE_DATA[url] = { [key]: row, reviews, reviewsKey: `${key}:${row.id}` };
+    PAGE_DATA[url] = { [key]: row, reviews, reviewsKey: `${key}:${row.id}`, ...(key === "safari" ? { sightings: recentSightings } : {}) };
   }
 }
 
@@ -133,11 +151,12 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
   for (const row of live[kind] || []) PAGE_IMAGES[`/${kind}/${row.slug || row.id}`] = imageList(row.images);
 }
 PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image)).filter(Boolean).slice(0, 20);
+for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(k).map((s) => absImage(s.image)).filter(Boolean).slice(0, 50);
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
-for (const url of [...ROUTES, ...DETAIL_ROUTES]) {
+for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES]) {
   globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
   const { html, helmet } = await render(url);
   globalThis.__JU_DATA__ = undefined;
@@ -190,10 +209,11 @@ function priority(url) {
   if (["/safaris", "/hotels", "/price-calculator", "/jawai-guide"].includes(url)) return "0.9";
   if (url.startsWith("/safaris/") || url.startsWith("/hotels/") || url.startsWith("/jawai-guide/")) return "0.8";
   if (url === "/legal") return "0.3";
+  if (url.startsWith("/sightings/")) return "0.6";
   return "0.7";
 }
 
-const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES];
+const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES, ...MONTH_ROUTES];
 const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const xml =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
@@ -206,6 +226,52 @@ const xml =
   `\n</urlset>\n`;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), xml);
 console.log(`sitemap.xml: ${urls.length} URLs`);
+
+// ---------------------------------------------------------------------------
+// /sightings/feed.xml: RSS feed of the newest sightings. Feed readers and
+// Google (it can be added in Search Console as a sitemap) pick up new posts
+// from it quickly. Each item links to its month page.
+// ---------------------------------------------------------------------------
+if (live.sightings) {
+  const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  // "2026-12-14" -> "Mon, 14 Dec 2026 12:00:00 +0530" (RFC 822, India time)
+  const rfc822 = (ymd) => {
+    const [y, m, d] = String(ymd).split("-").map(Number);
+    const day = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+    return `${day}, ${String(d).padStart(2, "0")} ${MONTH_NAMES[m - 1]} ${y} 12:00:00 +0530`;
+  };
+  const TIMES = { morning: "Morning safari", evening: "Evening safari" };
+  const items = live.sightings.slice(0, 30).map((s) => {
+    const link = `${SITE}/sightings/${String(s.seen_on).slice(0, 7)}#s-${s.id}`;
+    const desc = [TIMES[s.time_of_day], s.area, s.note].filter(Boolean).join(" · ");
+    const img = absImage(s.image);
+    return `    <item>
+      <title>${xmlEscape(s.title)}</title>
+      <link>${xmlEscape(link)}</link>
+      <guid isPermaLink="false">jawai-sighting-${s.id}</guid>
+      <pubDate>${rfc822(s.seen_on)}</pubDate>
+      <description>${xmlEscape(desc)}</description>${img ? `
+      <enclosure url="${xmlEscape(img)}" type="image/${img.endsWith(".png") ? "png" : img.match(/\.jpe?g$/) ? "jpeg" : "webp"}" length="0"/>` : ""}
+    </item>`;
+  });
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Jawai leopard sightings | Jawai Unfiltered</title>
+    <link>${SITE}/sightings</link>
+    <atom:link href="${SITE}/sightings/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Leopard and wildlife sightings from our Jawai safaris, posted by our local team.</description>
+    <language>en-in</language>${live.sightings[0] ? `
+    <lastBuildDate>${rfc822(live.sightings[0].seen_on)}</lastBuildDate>` : ""}
+${items.join("\n")}
+  </channel>
+</rss>
+`;
+  fs.mkdirSync(path.join(dist, "sightings"), { recursive: true });
+  fs.writeFileSync(path.join(dist, "sightings", "feed.xml"), feed);
+  console.log(`sightings/feed.xml: ${items.length} items`);
+}
 
 // Fingerprints and the list of changed pages, for the rebuild script
 // (saved only after publishing; IndexNow is told about the changed pages only).

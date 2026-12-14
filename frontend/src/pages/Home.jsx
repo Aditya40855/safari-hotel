@@ -5,6 +5,7 @@ import { getSafaris, getHotels } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
 import GuestReviews from "../components/GuestReviews";
+import { LatestSightings } from "../components/Sightings";
 import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
 import {
@@ -570,6 +571,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ======================= LATEST SIGHTINGS ======================= */}
+      {/* Fresh, dated posts from Admin > Sightings (hidden until the first one) */}
+      <LatestSightings headingId="home-sightings" className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= GUEST REVIEWS ======================= */}
       <div className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
