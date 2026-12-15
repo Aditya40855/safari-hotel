@@ -1,47 +1,51 @@
 // /sightings: a log of recent wildlife sightings on our safaris, posted by the
 // team from the admin panel (/admin/sightings). The list is baked into the
 // pre-built page (scripts/prerender.mjs), so Google sees fresh dated content.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
-import { CalendarDays, MapPin, Sunrise, Sunset, Binoculars } from "lucide-react";
+import { CalendarDays, Rss } from "lucide-react";
 import { getSightings } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import { resolveImageSrc } from "../components/SafeImage";
 import { SafariLinks } from "../components/GuidePage";
+import { SightingCard, SightingRate } from "../components/Sightings";
+import {
+  SITE, niceDate, monthKey, monthLabel, monthUrl, byMonth, sightingRate, rateSentence, imageSchema,
+} from "../lib/sightings";
 
-const SITE = "https://www.jawaiunfiltered.com";
 const PAGE_URL = `${SITE}/sightings`;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-// "2026-12-10" -> "10 December 2026" (no Intl, so server and browser match)
-const niceDate = (ymd) => {
-  const [y, m, d] = String(ymd || "").split("-").map(Number);
-  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : "";
-};
-const monthYear = (ymd) => niceDate(ymd).replace(/^\d+ /, "");
-const TIME = {
-  morning: { label: "Morning safari", Icon: Sunrise },
-  evening: { label: "Evening safari", Icon: Sunset },
-  other: { label: "Sighting", Icon: Binoculars },
-};
+const SHOW_LATEST = 15;
 
 const TITLE = "Recent Leopard Sightings in Jawai | Jawai Unfiltered";
 const DESCRIPTION =
-  "Latest leopard and wildlife sightings from our Jawai safaris, posted by our local team with dates and photos. See what guests are seeing this season.";
+  "Latest leopard and wildlife sightings from our Jawai safaris, posted by our local team with dates, places and photos, plus how often leopards are seen.";
 
 export default function Sightings() {
   const [prebuilt] = useState(() => initialData("sightings"));
+  const [prebuiltMonths] = useState(() => initialData("sightingMonths"));
   const [items, setItems] = useState(prebuilt || []);
+  const [months, setMonths] = useState(prebuiltMonths || []);
   const [loading, setLoading] = useState(!prebuilt);
 
   useEffect(() => {
     getSightings()
-      .then((rows) => Array.isArray(rows) && setItems(rows))
+      .then((rows) => {
+        if (!Array.isArray(rows)) return;
+        setItems(rows);
+        setMonths(byMonth(rows).map(([k, list]) => [k, list.length]));
+      })
       .catch(() => {}) // keep the pre-built list
       .finally(() => setLoading(false));
   }, []);
 
   const latest = items[0]?.seen_on;
+  const rate = useMemo(() => sightingRate(items), [items]);
+  const shown = items.slice(0, SHOW_LATEST);
+  const chances = rate
+    ? `${rateSentence(rate)} No sighting of a wild animal can ever be promised, but taking one morning and one evening safari gives you the best chance, because leopards are most active in the first and last light.`
+    : "Jawai has one of the highest leopard sighting rates in India, because the leopards live on open granite hills rather than in thick forest. No sighting of a wild animal can ever be promised, but taking one morning and one evening safari gives you the best chance.";
+
   const schema = [
     {
       "@context": "https://schema.org",
@@ -53,6 +57,16 @@ export default function Sightings() {
       ...(latest ? { dateModified: latest } : {}),
       publisher: { "@id": `${SITE}/#business` },
       about: { "@type": "Place", name: "Jawai, Pali district, Rajasthan, India" },
+      ...(shown.some((s) => s.image) ? { image: shown.filter((s) => s.image).slice(0, 10).map((s) => imageSchema(s, `${SITE}${monthUrl(monthKey(s.seen_on))}`)) } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [{
+        "@type": "Question",
+        name: "What are the chances of seeing a leopard in Jawai?",
+        acceptedAnswer: { "@type": "Answer", text: chances },
+      }],
     },
     {
       "@context": "https://schema.org",
@@ -74,6 +88,7 @@ export default function Sightings() {
         <meta property="og:title" content={TITLE} />
         <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:url" content={PAGE_URL} />
+        <link rel="alternate" type="application/rss+xml" title="Jawai sightings" href={`${SITE}/sightings/feed.xml`} />
         {items[0]?.image && <meta property="og:image" content={resolveImageSrc(items[0].image)} />}
         {schema.map((s, i) => (
           <script key={i} type="application/ld+json">{JSON.stringify(s)}</script>
@@ -103,42 +118,41 @@ export default function Sightings() {
         </p>
       </header>
 
+      <SightingRate rate={rate} className="mb-8" />
+
       <section aria-labelledby="log-heading">
-        <h2 id="log-heading" className="mb-4 font-display text-2xl font-semibold text-stone-900">
-          {latest ? `Sightings log, ${monthYear(latest)}` : "Sightings log"}
-        </h2>
+        <h2 id="log-heading" className="mb-4 font-display text-2xl font-semibold text-stone-900">Latest sightings</h2>
         {items.length === 0 ? (
           <p className="rounded-2xl bg-white p-5 text-stone-600 ring-1 ring-stone-200/70">
             {loading ? "Loading the latest sightings…" : "New sightings are posted here after our safaris. Check back soon, or ask us on WhatsApp what was seen this week."}
           </p>
         ) : (
           <ol className="space-y-4">
-            {items.map((s) => {
-              const t = TIME[s.time_of_day] || TIME.other;
-              return (
-                <li key={s.id} className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/70 sm:flex">
-                  {s.image && (
-                    <img
-                      src={resolveImageSrc(s.image)}
-                      alt={`${s.title}, Jawai, ${niceDate(s.seen_on)}`}
-                      loading="lazy"
-                      className="h-52 w-full object-cover sm:h-auto sm:w-56 sm:shrink-0"
-                    />
-                  )}
-                  <div className="p-4 sm:p-5">
-                    <h3 className="font-display text-lg font-semibold text-stone-900">{s.title}</h3>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
-                      <time dateTime={s.seen_on}>{niceDate(s.seen_on)}</time>
-                      <span className="inline-flex items-center gap-1"><t.Icon size={14} aria-hidden="true" /> {t.label}</span>
-                      {s.area && <span className="inline-flex items-center gap-1"><MapPin size={14} aria-hidden="true" /> {s.area}</span>}
-                    </p>
-                    {s.note && <p className="mt-2 whitespace-pre-line text-stone-700">{s.note}</p>}
-                  </div>
-                </li>
-              );
-            })}
+            {shown.map((sg) => <SightingCard key={sg.id} s={sg} />)}
           </ol>
         )}
+      </section>
+
+      {months.length > 0 && (
+        <section aria-labelledby="archive-heading" className="mt-12">
+          <h2 id="archive-heading" className="font-display text-2xl font-semibold text-stone-900">Sightings by month</h2>
+          <p className="mt-1 text-stone-600">Every post, kept month by month: a record of what Jawai is like through the seasons.</p>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {months.map(([k, n]) => (
+              <li key={k}>
+                <Link to={monthUrl(k)} className="flex items-center justify-between rounded-xl bg-white px-4 py-3 ring-1 ring-stone-200/70 hover:ring-saffron-500">
+                  <span className="font-semibold text-stone-900">{monthLabel(k)}</span>
+                  <span className="text-sm text-stone-500">{n} post{n === 1 ? "" : "s"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-12 space-y-3" aria-labelledby="chances-heading">
+        <h2 id="chances-heading" className="font-display text-2xl font-semibold text-stone-900">What are the chances of seeing a leopard in Jawai?</h2>
+        <p>{chances}</p>
       </section>
 
       <section className="mt-12 space-y-3">
@@ -156,6 +170,11 @@ export default function Sightings() {
           <li>Stay quiet and seated during a sighting; leopards stay longer when the jeep is calm. More in <Link to="/jawai-guide/what-to-expect-on-jawai-safari" className="font-medium text-saffron-700 underline">what to expect on a Jawai safari</Link>.</li>
         </ul>
       </section>
+
+      <p className="mt-8 flex items-center gap-1.5 text-sm text-stone-500">
+        <Rss size={14} aria-hidden="true" />
+        <a href="/sightings/feed.xml" className="underline">Follow new sightings (RSS feed)</a>
+      </p>
 
       <SafariLinks />
     </article>

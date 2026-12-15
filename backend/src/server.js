@@ -221,6 +221,11 @@ async function ensureSchema() {
         created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_seen_on (seen_on)
       ) CHARACTER SET utf8mb4`);
+    // "Was a leopard seen?" for the sighting rate ("leopard seen on 23 of our
+    // last 30 safari days"). Posts like "No leopard today, two hyenas" use 0.
+    const leopardCol = await db.query(`SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_NAME='sightings' AND COLUMN_NAME='leopard' AND TABLE_SCHEMA=DATABASE()`);
+    if (!leopardCol.rows.length) await db.query("ALTER TABLE sightings ADD COLUMN leopard TINYINT(1) NOT NULL DEFAULT 1");
 
     const [reviewsCheck] = await db.pool.execute(`SHOW TABLES LIKE 'reviews'`);
     if (reviewsCheck.length === 0) {
@@ -1814,15 +1819,38 @@ for (const table of ["safaris", "hotels"]) {
 // read it; only admins add or remove entries.
 // ---------------------------------------------------------------------------
 const SIGHTING_TIMES = ["morning", "evening", "other"];
-const SIGHTING_COLUMNS = "id, title, DATE_FORMAT(seen_on, '%Y-%m-%d') AS seen_on, time_of_day, area, note, image";
+const SIGHTING_COLUMNS = "id, title, DATE_FORMAT(seen_on, '%Y-%m-%d') AS seen_on, time_of_day, area, note, image, leopard";
+// "Leopard mother with 2 cubs!" -> "leopard-mother-with-2-cubs"
+const fileSlug = (v, max = 50) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "")
+  .replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max).replace(/-+$/, "");
+
+// Give a sighting photo a name that says what it shows (Google Images reads
+// file names): /uploads/opt-123.webp -> /uploads/leopard-mother-jawai-perwa-2026-12-14-7.webp
+async function nameSightingPhoto(image, { id, title, area, seenOn }) {
+  const m = /^\/uploads\/([\w.-]+?)(\.\w+)$/.exec(image || "");
+  if (!m) return image;
+  const name = [fileSlug(title), "jawai", fileSlug(area, 30), seenOn, id].filter(Boolean).join("-") + m[2].toLowerCase();
+  const from = path.join(UPLOAD_DIR, m[1] + m[2]);
+  const to = path.join(UPLOAD_DIR, name);
+  try {
+    if (from === to) return image;
+    await fs.promises.rename(from, to);
+    return `/uploads/${name}`;
+  } catch (e) {
+    console.warn("Could not rename sighting photo:", e.message);
+    return image; // keep the original name, the photo still works
+  }
+}
 
 app.get("/api/sightings", async (req, res) => {
   try {
     const cached = myCache.get("sightings_all");
     if (cached) return res.json(cached);
-    const r = await db.query(`SELECT ${SIGHTING_COLUMNS} FROM sightings ORDER BY seen_on DESC, id DESC LIMIT 60`);
-    myCache.set("sightings_all", r.rows);
-    res.json(r.rows);
+    // All of them: the month archive pages (/sightings/2026-12) are built from this.
+    const r = await db.query(`SELECT ${SIGHTING_COLUMNS} FROM sightings ORDER BY seen_on DESC, id DESC LIMIT 2000`);
+    const rows = r.rows.map((x) => ({ ...x, leopard: Boolean(Number(x.leopard)) }));
+    myCache.set("sightings_all", rows);
+    res.json(rows);
   } catch (err) {
     console.error("❌ Sightings list failed:", err);
     res.status(500).json({ error: "Could not load sightings" });
@@ -1837,6 +1865,7 @@ app.post("/api/admin/sightings", requireAdmin, async (req, res) => {
   const area = clean(req.body.area, 80) || null;
   const note = clean(req.body.note, 1000) || null;
   const image = clean(req.body.image, 255);
+  const leopard = req.body.leopard === false || req.body.leopard === 0 || req.body.leopard === "0" ? 0 : 1;
   if (title.length < 3) return res.status(400).json({ error: "Please write what was seen (at least 3 letters)" });
   if (!/^\d{4}-\d{2}-\d{2}$/.test(seenOn) || Number.isNaN(Date.parse(seenOn))) {
     return res.status(400).json({ error: "Please pick the date of the sighting" });
@@ -1848,9 +1877,13 @@ app.post("/api/admin/sightings", requireAdmin, async (req, res) => {
   if (image && !/^\/uploads\/[\w.-]+$/.test(image)) return res.status(400).json({ error: "Invalid photo" });
   try {
     const r = await db.query(
-      "INSERT INTO sightings (title, seen_on, time_of_day, area, note, image) VALUES (?, ?, ?, ?, ?, ?)",
-      [title, seenOn, timeOfDay, area, note, image || null]
+      "INSERT INTO sightings (title, seen_on, time_of_day, area, note, image, leopard) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [title, seenOn, timeOfDay, area, note, image || null, leopard]
     );
+    if (image) {
+      const named = await nameSightingPhoto(image, { id: r.rows.insertId, title, area, seenOn });
+      if (named !== image) await db.query("UPDATE sightings SET image = ? WHERE id = ?", [named, r.rows.insertId]);
+    }
     myCache.del("sightings_all");
     res.status(201).json({ id: r.rows.insertId });
   } catch (err) {

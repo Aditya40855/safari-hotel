@@ -10,6 +10,8 @@ import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
 import { Helmet } from "react-helmet-async";
 import { metaDescription } from "../lib/seoText";
+import { LatestSightings } from "../components/Sightings";
+import { timeOfSafari } from "../lib/sightings";
 import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
 
@@ -310,6 +312,16 @@ export default function SafariDetail() {
             onBooked={() => navigate("/bookings")}
           />
         </div>
+      </div>
+
+      {/* Recent sightings on this kind of safari (morning / evening) */}
+      <div className="col-span-1 mt-10 md:col-span-2">
+        <LatestSightings
+          key={safari.id}
+          title={timeOfSafari(safariName) ? `Recently seen on ${timeOfSafari(safariName)} safaris` : "Recently seen in Jawai"}
+          timeOfDay={timeOfSafari(safariName)}
+          headingId="safari-sightings"
+        />
       </div>
 
       {/* --- REVIEWS SECTION (Full Width at Bottom) --- */}
