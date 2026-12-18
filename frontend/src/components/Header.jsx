@@ -112,9 +112,9 @@ export default function Header() {
             </div>
             <Link
               to="/price-calculator"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-saffron-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-saffron-600/25 hover:bg-saffron-500 transition"
+              className="ju-btn hidden sm:inline-flex items-center gap-1.5 rounded-full bg-saffron-600 px-4 py-2.5 text-base text-white shadow-md shadow-saffron-600/25 hover:bg-saffron-500 transition"
             >
-              <Calculator size={16} /> Plan safari
+              <Calculator size={16} /> <span>Plan <em>safari</em></span>
             </Link>
             <button
               onClick={() => setOpen((v) => !v)}
@@ -162,8 +162,8 @@ export default function Header() {
               )}
             </ul>
 
-            <Link to="/price-calculator" className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-saffron-600 py-4 font-bold text-white">
-              <Calculator size={18} /> Plan my safari
+            <Link to="/price-calculator" className="ju-btn mt-3 flex items-center justify-center gap-2 rounded-2xl bg-saffron-600 py-4 text-lg text-white">
+              <Calculator size={18} /> <span>Plan my <em>safari</em></span>
             </Link>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <a href={wa()} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3.5 font-semibold text-white">

@@ -33,9 +33,9 @@ export default function HomeGallery({ className = "" }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="home-gallery" className="font-display text-3xl font-semibold text-stone-900 md:text-4xl">From our gallery</h2>
-          <p className="mt-2 max-w-2xl text-stone-600">Real photos and videos from our safaris in Jawai: no stock pictures.</p>
+          <p className="ju-sub mt-2 max-w-2xl text-lg text-stone-600 md:text-xl">Real photos and videos from our safaris in Jawai: no stock pictures.</p>
         </div>
-        <Link to="/gallery" className="hidden items-center gap-1.5 font-semibold text-saffron-700 hover:underline sm:inline-flex">
+        <Link to="/gallery" className="ju-btn hidden items-center gap-1.5 text-base text-saffron-700 hover:underline sm:inline-flex">
           Open the gallery <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
@@ -67,10 +67,10 @@ export default function HomeGallery({ className = "" }) {
       </ul>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-        <Link to="/gallery" className="inline-flex items-center justify-center gap-2 rounded-full bg-stone-900 px-5 py-3 font-semibold text-white transition hover:bg-stone-700">
+        <Link to="/gallery" className="ju-btn inline-flex items-center justify-center gap-2 rounded-full bg-stone-900 px-5 py-3 text-lg text-white transition hover:bg-stone-700">
           <Camera size={18} aria-hidden="true" /> Photos{counts[0] ? ` (${counts[0]})` : ""}
         </Link>
-        <Link to="/gallery/videos" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100">
+        <Link to="/gallery/videos" className="ju-btn inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-lg text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100">
           <Clapperboard size={18} aria-hidden="true" /> Videos{counts[1] ? ` (${counts[1]})` : ""}
         </Link>
       </div>

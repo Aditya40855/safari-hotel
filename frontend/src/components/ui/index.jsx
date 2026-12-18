@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import "@fontsource-variable/fraunces";
+// Fraunces' real italic: the flowing accent words in headings and buttons.
+import "@fontsource-variable/fraunces/wght-italic.css";
 import { ArrowUpRight, ChevronDown, Clock, MapPin, MessageCircle, Phone, Calculator, BedDouble } from "lucide-react";
 import SafeImage from "@/components/SafeImage";
 import Price from "@/components/Price";
@@ -89,7 +91,7 @@ export function SectionHeading({ eyebrow, title, sub, action, center = false }) 
       <div className="max-w-2xl">
         {eyebrow && <span className="text-xs font-bold uppercase tracking-[0.2em] text-saffron-700">{eyebrow}</span>}
         <h2 className="mt-2 font-display text-3xl md:text-4xl font-semibold tracking-tight text-stone-900">{title}</h2>
-        {sub && <p className="mt-2 text-stone-500 md:text-lg">{sub}</p>}
+        {sub && <p className="ju-sub mt-2 text-lg text-stone-600 md:text-xl">{sub}</p>}
       </div>
       {action}
     </div>

@@ -6,6 +6,8 @@ import {
   MessageCircle, Phone, RotateCcw, Moon, ShieldCheck, Sparkles, BedDouble, Compass, Gift, ClipboardCheck,
 } from "lucide-react";
 import "@fontsource-variable/fraunces";
+// Fraunces' real italic: the flowing accent words in headings and buttons.
+import "@fontsource-variable/fraunces/wght-italic.css";
 import JawaiScene from "@/components/home/JawaiScene";
 import { calculatePrice, createBookingRequest } from "@/lib/api";
 import { wa, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
