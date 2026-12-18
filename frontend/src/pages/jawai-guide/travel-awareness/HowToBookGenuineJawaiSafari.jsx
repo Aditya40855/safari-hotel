@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import "../../../lib/fonts.js";
 const FAQS = [
   {
     q: "How do I know if my Jawai safari booking is genuine?",
@@ -132,7 +133,7 @@ const HowToBookGenuineJawaiSafari = () => {
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             How to Book a Genuine Jawai Safari
           </h1>
-          <p className="text-lg text-gray-600 mb-6">
+          <p className="ju-lead text-xl text-gray-600 mb-6">
             First time in Jawai? Here’s how to book your leopard safari with confidence—no scams, no confusion.
           </p>
           <div className="flex flex-wrap justify-center gap-4 text-sm text-green-700 underline">
@@ -311,9 +312,9 @@ const HowToBookGenuineJawaiSafari = () => {
         <div className="flex flex-col gap-4 items-center">
           <Link
             to="/price-calculator"
-            className="inline-block bg-green-700 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-800 transition"
+            className="inline-block bg-green-700 text-white px-6 py-2 rounded-lg ju-btn hover:bg-green-800 transition"
           >
-            Check Jawai Safari Price Calculator
+            Check the <em>safari price</em> calculator
           </Link>
           <Link
             to="/jawai-guide/travel-awareness/jawai-safari-safety"

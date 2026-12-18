@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../../lib/fonts.js";
 export default function CommonMistakesBookingJawaiSafari() {
   const faqs = [
     {
@@ -87,7 +88,7 @@ export default function CommonMistakesBookingJawaiSafari() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
           Common Mistakes Tourists Make While Booking Jawai Safari
         </h1>
-        <p className="mt-4 text-lg text-gray-600">
+        <p className="ju-lead mt-4 text-xl text-gray-600">
           Jawai Safari is a beautiful and safe wildlife experience. Most disappointing
           trips happen not because of the safari itself, but due to booking mistakes.
           This guide explains what usually goes wrong — and how to avoid it.

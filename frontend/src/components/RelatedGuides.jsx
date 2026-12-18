@@ -50,15 +50,15 @@ export function RelatedGuides({ path }) {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
             to="/jawai-guide"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-sand-100 px-5 py-3 text-sm font-bold text-stone-800 hover:bg-sand-200"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-sand-100 px-5 py-3 text-base ju-btn text-stone-800 hover:bg-sand-200"
           >
-            <BookOpen size={16} aria-hidden="true" /> All {GUIDES.length} Jawai guides
+            <BookOpen size={16} aria-hidden="true" /> <span>All {GUIDES.length} <em>Jawai guides</em></span>
           </Link>
           <Link
             to="/price-calculator"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-saffron-600 px-5 py-3 text-sm font-bold text-white hover:bg-saffron-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-saffron-600 px-5 py-3 text-base ju-btn text-white hover:bg-saffron-700"
           >
-            <Calculator size={16} aria-hidden="true" /> Estimate your Jawai trip cost <ArrowRight size={16} aria-hidden="true" />
+            <Calculator size={16} aria-hidden="true" /> <span>Estimate your <em>trip cost</em></span> <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </div>

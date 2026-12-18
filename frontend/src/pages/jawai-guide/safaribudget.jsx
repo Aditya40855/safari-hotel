@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import "../../lib/fonts.js";
 export default function SafariBudgetGuide() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">

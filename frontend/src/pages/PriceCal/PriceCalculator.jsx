@@ -6,6 +6,8 @@ import {
   MessageCircle, Phone, RotateCcw, Moon, ShieldCheck, Sparkles, BedDouble, Compass, Gift, ClipboardCheck,
 } from "lucide-react";
 import "@fontsource-variable/fraunces";
+// Fraunces' real italic: the flowing accent words in headings and buttons.
+import "@fontsource-variable/fraunces/wght-italic.css";
 import JawaiScene from "@/components/home/JawaiScene";
 import { calculatePrice, createBookingRequest } from "@/lib/api";
 import { wa, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
@@ -243,7 +245,7 @@ export default function PriceCalculator() {
           <h1 className="ju-lift mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl font-semibold tracking-tight" style={{ animationDelay: "0.1s" }}>
             Plan your Jawai trip <em className="italic font-normal text-saffron-400">in a minute</em>
           </h1>
-          <p className="ju-rise mx-auto mt-3 max-w-2xl text-sm sm:text-lg text-white/75" style={{ animationDelay: "0.2s" }}>
+          <p className="ju-lead ju-rise mx-auto mt-3 max-w-2xl text-base sm:text-xl text-white/80" style={{ animationDelay: "0.2s" }}>
             Pick what you like and watch your price update. No payment, no sign-up.
           </p>
         </div>
@@ -308,7 +310,7 @@ export default function PriceCalculator() {
                     type="button"
                     onClick={() => go(step - 1)}
                     disabled={step === 0}
-                    className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-semibold text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50 disabled:invisible"
+                    className="inline-flex items-center gap-2 rounded-2xl px-5 py-3 ju-btn text-stone-600 ring-1 ring-stone-200 transition hover:bg-stone-50 disabled:invisible"
                   >
                     <ArrowLeft size={18} /> Back
                   </button>
@@ -317,7 +319,7 @@ export default function PriceCalculator() {
                       type="button"
                       onClick={() => go(step + 1)}
                       disabled={!canNext}
-                      className="inline-flex items-center gap-2 rounded-2xl bg-dusk-900 px-7 py-3 font-semibold text-white shadow-lg transition hover:bg-dusk-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:shadow-none"
+                      className="inline-flex items-center gap-2 rounded-2xl bg-dusk-900 px-7 py-3 ju-btn text-white shadow-lg transition hover:bg-dusk-800 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:shadow-none"
                     >
                       {nextLabel} <ArrowRight size={18} />
                     </button>
@@ -326,9 +328,9 @@ export default function PriceCalculator() {
                       type="submit"
                       form="trip-form"
                       disabled={sending}
-                      className="inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-3 font-bold text-dusk-950 shadow-lg shadow-saffron-500/30 transition hover:bg-saffron-400 active:scale-[0.98] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-3 ju-btn text-dusk-950 shadow-lg shadow-saffron-500/30 transition hover:bg-saffron-400 active:scale-[0.98] disabled:opacity-60"
                     >
-                      <Send size={18} /> {sending ? "Sending…" : "Send my plan"}
+                      <Send size={18} /> {sending ? "Sending…" : <span>Send my <em>plan</em></span>}
                     </button>
                   )}
                 </div>
@@ -752,9 +754,9 @@ function Review({
           <button
             type="button"
             onClick={() => onApply(plan)}
-            className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98]"
+            className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-emerald-700 px-4 py-2.5 text-base ju-btn text-white transition hover:bg-emerald-800 active:scale-[0.98]"
           >
-            <Check size={16} /> Use this plan
+            <Check size={16} /> <span>Use this <em>plan</em></span>
           </button>
         </div>
       )}
@@ -825,13 +827,13 @@ function Review({
         </div>
         {sendError && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{sendError}</p>}
         <div className="mt-4 flex flex-col gap-2 sm:hidden">
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3 font-semibold text-white">
-            <MessageCircle size={18} /> Or send on WhatsApp
+          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3 ju-btn text-white">
+            <MessageCircle size={18} /> <span>Or send on <em>WhatsApp</em></span>
           </a>
         </div>
         <div className="mt-4 hidden items-center gap-3 sm:flex">
-          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 font-semibold text-white transition hover:brightness-105">
-            <MessageCircle size={18} /> Send on WhatsApp instead
+          <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 ju-btn text-white transition hover:brightness-105">
+            <MessageCircle size={18} /> <span>Send on <em>WhatsApp</em> instead</span>
           </a>
         </div>
       </form>
@@ -906,7 +908,7 @@ function TripCard({ stay, safari, guests, nights, extras, budget, range, loading
         <a href={PHONE_TEL} className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-stone-100 py-2.5 text-sm font-semibold text-stone-700 hover:bg-stone-200">
           <Phone size={15} /> Call us
         </a>
-        <a href={wa("Hi! I'm planning a Jawai trip and have a question.")} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#15803d] py-2.5 text-sm font-semibold text-white">
+        <a href={wa("Hi! I'm planning a Jawai trip and have a question.")} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#15803d] py-2.5 text-base ju-btn text-white">
           <MessageCircle size={15} /> WhatsApp
         </a>
       </div>
@@ -928,8 +930,8 @@ function Success({ name, lines, onRestart }) {
       </p>
       <p className="mt-1 text-sm text-stone-500">No payment taken · no obligation</p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-        <a href={wa(lines)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 font-semibold text-white">
-          <MessageCircle size={18} /> Chat on WhatsApp now
+        <a href={wa(lines)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 ju-btn text-white">
+          <MessageCircle size={18} /> <span>Chat on <em>WhatsApp</em> now</span>
         </a>
         <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-100 px-5 py-3 font-semibold text-stone-700">
           <Phone size={18} /> {PHONE_DISPLAY}

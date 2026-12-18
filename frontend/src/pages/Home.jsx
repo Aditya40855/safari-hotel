@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "@fontsource-variable/fraunces";
+// Fraunces' real italic: the flowing accent words in headings and buttons.
+import "@fontsource-variable/fraunces/wght-italic.css";
 import { getSafaris, getHotels } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
@@ -22,7 +24,6 @@ import {
   MessageCircle,
   Mountain,
   Phone,
-  Search,
   ShieldCheck,
   Sunrise,
   Tent,
@@ -61,68 +62,9 @@ function useReveal(rootRef) {
   }, [rootRef]);
 }
 
-/* ---------------------------------------------------------------
-   Search card (safari / stay, all in Jawai)
----------------------------------------------------------------- */
-function BookingCard() {
-  const navigate = useNavigate();
-  const [tab, setTab] = useState("safari");
-
-  const submit = (e) => {
-    e.preventDefault();
-    navigate(tab === "safari" ? "/safaris" : "/hotels");
-  };
-
-  const tabs = [
-    { id: "safari", label: "Jeep safari", icon: CarFront },
-    { id: "hotel", label: "Stays", icon: BedDouble },
-  ];
-
-  return (
-    <form
-      onSubmit={submit}
-      className="rounded-3xl bg-white/95 backdrop-blur-xl p-3 sm:p-4 shadow-[0_30px_80px_-20px_rgba(30,12,24,0.45)] ring-1 ring-black/5"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-        <div role="tablist" aria-label="What are you looking for" className="grid grid-cols-2 gap-1 rounded-2xl bg-sand-100 p-1 lg:w-[300px] shrink-0">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all ${
-                tab === id ? "bg-dusk-900 text-white shadow-md" : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              <Icon size={16} /> {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex h-14 flex-1 items-center gap-3 rounded-2xl border border-sand-200 bg-white px-4">
-          <MapPin size={18} className="shrink-0 text-saffron-700" />
-          <div className="min-w-0 leading-tight">
-            <p className="font-semibold text-stone-900">Jawai, Rajasthan</p>
-            <p className="truncate text-xs text-stone-500">Leopard hills · Pali district</p>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          className="h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-8 text-base font-bold text-dusk-950 shadow-lg shadow-saffron-500/30 hover:bg-saffron-400 active:scale-[0.98] transition"
-        >
-          <Search size={18} /> Search
-        </button>
-      </div>
-    </form>
-  );
-}
-
 function ListingRow({ loading, items, type, emptyText }) {
   return (
-    <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+    <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
       {loading ? (
         [1, 2, 3, 4].map((i) => <CardSkeleton key={i} />)
       ) : items.length ? (
@@ -156,10 +98,10 @@ function MobileBookingBar() {
     >
       <div className="flex h-14 items-stretch gap-1.5 rounded-2xl bg-dusk-900/95 p-1.5 shadow-2xl backdrop-blur ring-1 ring-white/10">
         <Link
-          to="/price-calculator"
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-saffron-600 text-sm font-bold text-white active:scale-[0.98]"
+          to="/safaris"
+          className="ju-btn flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-saffron-600 text-base text-white active:scale-[0.98]"
         >
-          <Calculator size={16} /> Plan safari
+          <CarFront size={16} /> <span>Book my <em>safari</em></span>
         </Link>
         <a
           href={wa("Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.")}
@@ -367,7 +309,7 @@ export default function Home() {
             <br className="hidden sm:block" /> the <em className="italic font-normal text-saffron-400">granite hills</em>
           </h1>
           <p
-            className="ju-rise mx-auto mt-5 max-w-2xl text-base sm:text-lg text-white/75"
+            className="ju-rise ju-lead mx-auto mt-5 max-w-2xl text-lg sm:text-xl text-white/80"
             style={{ animationDelay: "0.24s" }}
           >
             Private jeep safaris with local trackers and handpicked stays around Jawai Bandh — planned with people who live here.
@@ -375,20 +317,20 @@ export default function Home() {
           <div className="ju-rise mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3" style={{ animationDelay: "0.36s" }}>
             <Link
               to="/price-calculator"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-base font-bold text-dusk-950 shadow-[0_15px_40px_-10px_rgba(239,143,53,0.8)] hover:bg-saffron-400 active:scale-[0.98] transition"
+              className="ju-btn hidden sm:inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-lg text-dusk-950 shadow-[0_15px_40px_-10px_rgba(239,143,53,0.8)] hover:bg-saffron-400 active:scale-[0.98] transition"
             >
-              <Calculator size={18} /> Plan my safari
+              <Calculator size={18} /> <span>Plan my <em>safari</em></span>
             </Link>
             <a
               href={wa("Hello Jawai Unfiltered, I want to plan a Jawai Leopard Safari. Please guide me.")}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 text-base font-semibold text-white backdrop-blur hover:bg-white/20 transition"
+              className="ju-btn inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 text-lg text-white backdrop-blur hover:bg-white/20 transition"
             >
-              <MessageCircle size={18} /> Talk to a local expert
+              <MessageCircle size={18} /> <span>Talk to a <em className="text-saffron-400">local expert</em></span>
             </a>
           </div>
-          <ul className="ju-rise mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/70" style={{ animationDelay: "0.48s" }}>
+          <ul className="ju-rise ju-sub mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm sm:text-base text-white/80" style={{ animationDelay: "0.48s" }}>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Free trip planning</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Private jeeps</li>
             <li className="inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-saffron-400" /> Jawai-based team</li>
@@ -402,11 +344,6 @@ export default function Home() {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#150b12]" />
       </section>
 
-      {/* booking card overlapping the hero */}
-      <div className="relative z-20 mx-auto -mt-10 sm:-mt-12 max-w-5xl px-4">
-        <BookingCard />
-      </div>
-
       {/* ======================= TRENDING SAFARIS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <SectionHeading
@@ -414,13 +351,17 @@ export default function Home() {
           title="Trending safaris"
           sub="Morning and evening drives through leopard country."
           action={
-            <Link to="/safaris" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700 hover:gap-2.5 transition-all">
+            <Link to="/safaris" className="ju-btn inline-flex items-center gap-1.5 text-base text-saffron-700 hover:gap-2.5 transition-all">
               View all safaris <ArrowRight size={16} />
             </Link>
           }
         />
         <ListingRow loading={loading} items={safaris} type="safari" emptyText="Safaris will appear here soon." />
       </section>
+
+      {/* ======================= GALLERY ======================= */}
+      {/* Photos & videos from Admin > Gallery (hidden until the first one) */}
+      <HomeGallery className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= PLANNER BAND ======================= */}
       <section
@@ -440,15 +381,15 @@ export default function Home() {
               <h2 id="jawai-safari-calculator-heading" className="mt-3 font-display text-3xl md:text-5xl font-semibold leading-tight">
                 Your Jawai trip, <em className="italic font-normal text-saffron-400">priced in a minute</em>
               </h2>
-              <p className="mt-4 max-w-lg text-white/70">
+              <p className="ju-lead mt-4 max-w-lg text-lg text-white/75">
                 Pick a stay, a safari and your group. See an estimate straight away — then our team confirms dates and slots with you.
               </p>
               <Link
                 to="/price-calculator"
                 aria-label="Calculate Jawai Safari Price"
-                className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 font-bold text-dusk-950 hover:bg-saffron-400 active:scale-[0.98] transition"
+                className="ju-btn mt-8 inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-lg text-dusk-950 hover:bg-saffron-400 active:scale-[0.98] transition"
               >
-                <Calculator size={18} /> Calculate my trip <ArrowRight size={18} />
+                <Calculator size={18} /> <span>Calculate my <em>trip</em></span> <ArrowRight size={18} />
               </Link>
             </div>
             <ol className="grid gap-3">
@@ -475,10 +416,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ======================= GALLERY ======================= */}
-      {/* Photos & videos from Admin > Gallery (hidden until the first one) */}
-      <HomeGallery className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
-
       {/* ======================= PREMIUM STAYS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <SectionHeading
@@ -486,7 +423,7 @@ export default function Home() {
           title="Premium stays"
           sub="Handpicked camps and heritage stays close to the safari trails."
           action={
-            <Link to="/hotels" className="inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700 hover:gap-2.5 transition-all">
+            <Link to="/hotels" className="ju-btn inline-flex items-center gap-1.5 text-base text-saffron-700 hover:gap-2.5 transition-all">
               View all stays <ArrowRight size={16} />
             </Link>
           }
@@ -515,7 +452,7 @@ export default function Home() {
               </span>
               <h3 className="mt-4 sm:mt-5 font-display text-lg sm:text-xl font-semibold leading-snug">{title}</h3>
               <p className="mt-1.5 flex-1 text-[13px] sm:text-sm text-stone-500">{text}</p>
-              <span className="mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-saffron-700">
+              <span className="ju-btn mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-base text-saffron-700">
                 Ask us <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
               </span>
             </a>
@@ -591,19 +528,19 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-dusk-900 via-dusk-800 to-[#7a3448] text-center text-white">
           <div className="relative z-10 px-6 pt-14 pb-[210px] md:pb-[390px]">
             <h2 className="font-display text-3xl md:text-5xl font-semibold tracking-tight">Ready for the hills?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/70">Tell us your dates and we'll suggest the right safari slots and stays for your group.</p>
+            <p className="ju-lead mx-auto mt-3 max-w-xl text-lg text-white/75">Tell us your dates and we'll suggest the right safari slots and stays for your group.</p>
             <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
               <a
                 href={wa("Hello Jawai Unfiltered, I want to check safari availability for Jawai.")}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-7 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
+                className="ju-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-7 py-4 text-lg text-white hover:brightness-105 active:scale-[0.98] transition"
               >
-                <MessageCircle size={18} /> Check availability
+                <MessageCircle size={18} /> <span>Check <em>availability</em></span>
               </a>
               <a
                 href={`tel:+${WA_NUMBER}`}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 font-semibold text-white hover:bg-white/20 transition"
+                className="ju-btn inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-7 py-4 text-lg text-white hover:bg-white/20 transition"
               >
                 <Phone size={18} /> Call +91 77425 40855
               </a>

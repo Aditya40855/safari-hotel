@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { ShieldCheck, FileText, RefreshCcw, Truck, Mail } from 'lucide-react';
 import SEO from '../components/SEO';
 
+import "../lib/fonts.js";
 const LegalPages = () => {
   const [activeTab, setActiveTab] = useState('terms');
   // /legal#refund (or #privacy, #shipping) opens that policy directly.

@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../lib/fonts.js";
 export default function JawaiSafariRoutesExplained() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 leading-relaxed text-gray-800">
@@ -166,7 +167,7 @@ export default function JawaiSafariRoutesExplained() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-emerald-700">
           Jawai Wildlife Safari Routes Explained
         </h1>
-        <p className="text-lg text-gray-600 max-w-3xl">
+        <p className="ju-lead text-xl text-gray-600 max-w-3xl">
           A complete on-ground explanation of how Jawai wildlife safaris work —
           including safari timings, route types, terrain coverage, and what
           travelers actually experience during a real Jawai safari.

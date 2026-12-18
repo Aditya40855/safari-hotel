@@ -146,11 +146,11 @@ export default function Contact() {
             </div>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition">
-                <Send size={18} /> Send on WhatsApp
+              <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 ju-btn text-white hover:brightness-105 active:scale-[0.98] transition">
+                <Send size={18} /> <span>Send on <em>WhatsApp</em></span>
               </button>
-              <a href={mailHref} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-sand-100 px-6 py-4 font-semibold text-stone-700 hover:bg-sand-200 transition">
-                <Mail size={18} /> Send by email
+              <a href={mailHref} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-sand-100 px-6 py-4 ju-btn text-stone-700 hover:bg-sand-200 transition">
+                <Mail size={18} /> <span>Send by <em>email</em></span>
               </a>
             </div>
           </form>
@@ -165,7 +165,7 @@ export default function Contact() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20 hover:bg-white/20"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-base ju-btn ring-1 ring-white/20 hover:bg-white/20"
               >
                 Open in Maps <ArrowRight size={14} />
               </a>

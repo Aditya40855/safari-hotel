@@ -4,6 +4,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import "../../../lib/fonts.js";
 export default function DriverAndFamilyFacilitiesInJawai() {
   return (
     <>
@@ -114,7 +115,7 @@ export default function DriverAndFamilyFacilitiesInJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
           What Happens to Drivers & Family Members During Jawai Safari?
         </h1>
-        <p className="text-lg text-gray-600 max-w-3xl">
+        <p className="ju-lead text-xl text-gray-600 max-w-3xl">
           Many travelers arrive in Jawai with drivers, elderly parents, children,
           or family members who may not wish to join the safari. This guide
           explains what usually happens during safari hours — and how thoughtful

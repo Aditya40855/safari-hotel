@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import "../../lib/fonts.js";
 export default function JawaiVsOtherSafaris() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
@@ -388,9 +389,9 @@ export default function JawaiVsOtherSafaris() {
         </p>
         <Link
           to="/price-calculator"
-          className="inline-block bg-green-700 text-white px-6 py-3 rounded-md font-semibold hover:bg-green-800 transition"
+          className="inline-block bg-green-700 text-white px-6 py-3 rounded-md ju-btn hover:bg-green-800 transition"
         >
-          Calculate Jawai Safari Cost
+          Calculate your <em>safari cost</em>
         </Link>
       </section>
 

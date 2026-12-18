@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { FaUsers, FaChild, FaUserFriends, FaWalking, FaShieldAlt, FaUtensils, FaClock, FaRegSmile } from "react-icons/fa";
 
+import "../../lib/fonts.js";
 export default function JawaiSafariCostForFamilies() {
   // FAQ data for visible accordion
   const faqs = [

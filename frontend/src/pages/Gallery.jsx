@@ -19,6 +19,7 @@ import {
   PAGE_SIZE, categoryCounts, fmtDuration, galleryAlt, isVideo, itemPath, photoSchema, videoSchema,
 } from "../lib/gallery";
 
+import "../lib/fonts.js";
 const PAGES = {
   photo: {
     path: "/gallery",
@@ -214,7 +215,7 @@ export default function Gallery({ kind = "photo" }) {
 
       <header className="max-w-3xl">
         <h1 className="font-display text-3xl font-semibold leading-tight text-stone-900 sm:text-4xl">{page.h1}</h1>
-        <p className="mt-3 text-lg text-stone-600">{page.intro}</p>
+        <p className="ju-lead mt-3 text-xl text-stone-600">{page.intro}</p>
       </header>
 
       <div className="mt-6 flex flex-wrap gap-2" role="navigation" aria-label="Photos or videos">
@@ -268,7 +269,7 @@ export default function Gallery({ kind = "photo" }) {
                 <button
                   type="button"
                   onClick={() => setShown((n) => n + PAGE_SIZE)}
-                  className="rounded-full bg-white px-6 py-3 font-semibold text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100"
+                  className="rounded-full bg-white px-6 py-3 ju-btn text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100"
                 >
                   Show more ({filtered.length - shown} left)
                 </button>
@@ -285,11 +286,11 @@ export default function Gallery({ kind = "photo" }) {
           trackers know these hills.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 font-semibold text-white transition hover:bg-saffron-700">
-            View safaris
+          <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 ju-btn text-white transition hover:bg-saffron-700">
+            View <em>safaris</em>
           </Link>
-          <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/20">
-            Recent sightings
+          <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 ju-btn text-white ring-1 ring-white/30 transition hover:bg-white/20">
+            Recent <em>sightings</em>
           </Link>
         </div>
       </section>

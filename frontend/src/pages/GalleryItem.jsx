@@ -15,6 +15,7 @@ import {
   shareLink, videoSchema, youtubeEmbed,
 } from "../lib/gallery";
 
+import "../lib/fonts.js";
 function Player({ it }) {
   const [playing, setPlaying] = useState(false);
   const poster = resolveImageSrc(it.image_large || it.image);
@@ -164,7 +165,7 @@ export default function GalleryItem({ kind = "photo" }) {
         )}
         <figcaption className="mx-auto mt-5 max-w-3xl">
           <h1 className="font-display text-2xl font-semibold leading-tight text-stone-900 sm:text-3xl">{it.title}</h1>
-          {it.caption && <p className="mt-2 text-lg text-stone-600">{it.caption}</p>}
+          {it.caption && <p className="ju-lead mt-2 text-xl text-stone-600">{it.caption}</p>}
           <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-stone-500">
             {CATEGORY_LABEL[it.category] && <span>{CATEGORY_LABEL[it.category]}</span>}
             {it.taken_on && <span className="inline-flex items-center gap-1"><CalendarDays size={14} aria-hidden="true" /> {niceDate(it.taken_on)}</span>}
@@ -218,8 +219,8 @@ export default function GalleryItem({ kind = "photo" }) {
         <h2 className="font-display text-xl font-semibold sm:text-2xl">Want to see this in person?</h2>
         <p className="mx-auto mt-2 max-w-xl text-white/75">Taken on our own safaris in Jawai. Our trackers know where the leopards rest.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 font-semibold text-white transition hover:bg-saffron-700">View safaris</Link>
-          <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/20">Recent sightings</Link>
+          <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 ju-btn text-white transition hover:bg-saffron-700">View <em>safaris</em></Link>
+          <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 ju-btn text-white ring-1 ring-white/30 transition hover:bg-white/20">Recent <em>sightings</em></Link>
         </div>
       </section>
     </article>

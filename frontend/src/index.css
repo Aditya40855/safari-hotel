@@ -217,3 +217,30 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   Headline font for buttons and short sub-lines, to match the headings
+   ("Where leopards rule the granite hills").
+   .ju-btn   buttons and button-like links; an <em> inside is the italic,
+             coloured accent word: "Talk to a <em>local expert</em>"
+   .ju-sub   short lines under headings and small highlights, in italic
+   .ju-lead  intro paragraphs, upright
+   ------------------------------------------------------------------ */
+.ju-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.ju-btn em {
+  font-style: italic;
+  font-weight: 500;
+}
+.ju-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+}
+.ju-lead {
+  font-family: var(--font-display);
+  font-weight: 400;
+}

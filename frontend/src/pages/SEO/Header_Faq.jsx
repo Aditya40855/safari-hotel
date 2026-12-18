@@ -637,7 +637,7 @@ const FAQPage = () => {
 
         {results.length === 0 ? (
           <EmptyState icon={Search} title="No matching questions" text="Try a different word — or just ask us on WhatsApp.">
-            <button onClick={() => { setQuery(""); setTopic(""); }} className="rounded-2xl bg-dusk-900 px-6 py-3 font-semibold text-white">
+            <button onClick={() => { setQuery(""); setTopic(""); }} className="rounded-2xl bg-dusk-900 px-6 py-3 ju-btn text-white">
               Show all questions
             </button>
           </EmptyState>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Helmet } from "react-helmet-async";
 
+import "../../lib/fonts.js";
 /**
  * JawaiSafariPriceCalculatorGuide.jsx
  * Long-form authority + conversion-focused guide page
@@ -624,9 +625,9 @@ export default function JawaiSafariPriceCalculatorGuide() {
           </p>
           <a
             href="/price-calculator"
-            className="inline-block bg-saffron-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-saffron-700 transition"
+            className="inline-block bg-saffron-600 text-white px-8 py-3 rounded-xl ju-btn hover:bg-saffron-700 transition"
           >
-            Calculate Jawai Safari Cost
+            Calculate your <em>safari cost</em>
           </a>
         </section>
       </article>

@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../lib/fonts.js";
 export default function JawaiSafariPackage() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">

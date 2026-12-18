@@ -15,6 +15,7 @@ import { timeOfSafari } from "../lib/sightings";
 import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
 
+import "../lib/fonts.js";
 export default function SafariDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -279,7 +280,7 @@ export default function SafariDetail() {
             <div className="text-xl font-black text-stone-900">{rupees(finalPrice)} <span className="text-sm font-semibold text-stone-500">/ jeep</span></div>
             <div className="text-xs text-stone-500">Up to {JEEP_SEATS} people · free cancellation</div>
           </div>
-          <button type="button" onClick={scrollToBooking} className="shrink-0 rounded-xl bg-saffron-600 px-5 py-3 text-sm font-bold text-white shadow-md">Book now</button>
+          <button type="button" onClick={scrollToBooking} className="shrink-0 rounded-xl bg-saffron-600 px-5 py-3 text-base ju-btn text-white shadow-md">Book <em>now</em></button>
         </div>
 
         <div className="mt-6 prose text-gray-700 leading-relaxed">
