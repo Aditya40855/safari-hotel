@@ -360,7 +360,7 @@ export default function JawaiGuideIndex() {
             <ul className="ju-noscroll flex gap-2 overflow-x-auto">
               {JUMPS.map((j) => (
                 <li key={j.href} className="shrink-0">
-                  <a href={j.href} className="inline-block rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-stone-600 ring-1 ring-stone-200 hover:text-stone-900 hover:ring-saffron-400 transition">
+                  <a href={j.href} className="inline-block rounded-full bg-white px-4 py-2.5 text-base ju-btn text-stone-600 ring-1 ring-stone-200 hover:text-stone-900 hover:ring-saffron-400 transition">
                     {j.label}
                   </a>
                 </li>
@@ -554,7 +554,7 @@ export default function JawaiGuideIndex() {
               ))}
             </div>
             <div className="mt-6 flex justify-center">
-              <Link to="/faq" className="inline-flex items-center gap-2 rounded-2xl bg-dusk-900 px-6 py-3.5 font-semibold text-white hover:bg-dusk-800">
+              <Link to="/faq" className="inline-flex items-center gap-2 rounded-2xl bg-dusk-900 px-6 py-3.5 ju-btn text-white hover:bg-dusk-800">
                 Show more questions <ArrowRight size={16} />
               </Link>
             </div>

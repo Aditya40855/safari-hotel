@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 
+import "../../lib/fonts.js";
 export default function JawaiPhotography() {
   const images = [
     {
@@ -301,7 +302,7 @@ export default function JawaiPhotography() {
           <h1 className="text-3xl md:text-4xl font-bold mb-4 text-green-700">
             Jawai Photography Guide: Landscapes, Wildlife & Light
           </h1>
-          <p className="text-gray-700 text-lg leading-relaxed max-w-3xl">
+          <p className="ju-lead text-gray-700 text-xl leading-relaxed max-w-3xl">
             Jawai is a visual narrative of granite hills, roaming wildlife, pastoral
             life, and constantly shifting light. This guide explores Jawai as a
             photography landscape rather than a single-subject destination.

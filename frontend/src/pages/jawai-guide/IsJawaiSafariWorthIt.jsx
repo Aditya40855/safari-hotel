@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../lib/fonts.js";
 export default function IsJawaiSafariWorthIt() {
   const faqItems = [
     {
@@ -235,8 +236,8 @@ export default function IsJawaiSafariWorthIt() {
                <Link to="/price-calculator" className="bg-emerald-700 text-white font-black px-8 py-4 rounded-2xl text-center hover:bg-emerald-600 transition transform hover:scale-105">
                  Estimate My Safari Plan →
                </Link>
-               <Link to="/jawai-guide/safari-pricing-guide" className="bg-white/10 text-white border border-white/20 font-bold px-8 py-4 rounded-2xl text-center hover:bg-white/20 transition">
-                 View the Safari Cost Guide
+               <Link to="/jawai-guide/safari-pricing-guide" className="bg-white/10 text-white border border-white/20 ju-btn px-8 py-4 rounded-2xl text-center hover:bg-white/20 transition">
+                 View the <em>safari cost</em> guide
                </Link>
             </div>
           </div>

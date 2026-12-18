@@ -57,7 +57,7 @@ export function PageHero({ eyebrow, eyebrowIcon: EyebrowIcon, title, accent, sub
           {title} {accent && <em className="italic font-normal text-saffron-400">{accent}</em>}
         </h1>
         {sub && (
-          <p className="ju-rise mx-auto mt-3 sm:mt-4 max-w-2xl text-[15px] leading-relaxed sm:text-lg text-white/75" style={{ animationDelay: "0.2s" }}>
+          <p className="ju-lead ju-rise mx-auto mt-3 sm:mt-4 max-w-2xl text-[17px] leading-relaxed sm:text-xl text-white/80" style={{ animationDelay: "0.2s" }}>
             {sub}
           </p>
         )}
@@ -231,11 +231,11 @@ export function StaysComingSoon({ className = "", headingLevel = "h3" }) {
           href={wa("Hello Jawai Unfiltered, I want to book a stay in Jawai.")}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#15803d] px-6 py-3 font-bold text-white"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#15803d] px-6 py-3 ju-btn text-white"
         >
-          <MessageCircle size={18} aria-hidden="true" /> Book a stay on WhatsApp
+          <MessageCircle size={18} aria-hidden="true" /> <span>Book a stay on <em>WhatsApp</em></span>
         </a>
-        <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-full bg-sand-100 px-6 py-3 font-bold text-stone-800">
+        <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-full bg-sand-100 px-6 py-3 ju-btn text-stone-800">
           <Phone size={18} aria-hidden="true" /> Call us
         </a>
       </div>
@@ -317,19 +317,19 @@ export function CTABand({ title = "Ready for the hills?", text = "Tell us your d
               href={wa(message)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 font-bold text-white hover:brightness-105 active:scale-[0.98] transition"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 ju-btn text-white hover:brightness-105 active:scale-[0.98] transition"
             >
-              <MessageCircle size={18} /> WhatsApp us
+              <MessageCircle size={18} /> <span><em>WhatsApp</em> us</span>
             </a>
             <Link
               to="/price-calculator"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-6 py-4 font-bold text-dusk-950 hover:bg-saffron-400 active:scale-[0.98] transition"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-6 py-4 ju-btn text-dusk-950 hover:bg-saffron-400 active:scale-[0.98] transition"
             >
-              <Calculator size={18} /> Plan my trip
+              <Calculator size={18} /> <span>Plan my <em>trip</em></span>
             </Link>
             <a
               href={PHONE_TEL}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-4 font-semibold hover:bg-white/20 transition"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-6 py-4 ju-btn hover:bg-white/20 transition"
             >
               <Phone size={18} /> Call
             </a>

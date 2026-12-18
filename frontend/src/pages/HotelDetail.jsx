@@ -11,6 +11,7 @@ import SafeImage from "@/components/SafeImage";
 import Price from "../components/Price";
 
 
+import "../lib/fonts.js";
 export default function HotelDetail() {
   const { id } = useParams();
   // Pre-built pages carry this stay in the HTML (see scripts/prerender.mjs).
@@ -131,8 +132,8 @@ export default function HotelDetail() {
             </div>
 
             <button onClick={() => setBookOpen(true)}
-                    className="bg-saffron-600 text-white px-6 py-2 rounded hover:bg-saffron-700 transition font-bold shadow-md">
-              Book Now
+                    className="bg-saffron-600 text-white px-6 py-2 rounded hover:bg-saffron-700 transition ju-btn shadow-md">
+              Book <em>now</em>
             </button>
           </div>
 

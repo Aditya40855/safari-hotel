@@ -250,18 +250,18 @@ export default function CelebrationConcierge() {
             {/* desktop nav */}
             <div className="mt-8 hidden md:flex gap-3">
               {step > 0 && (
-                <button onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1 rounded-2xl bg-sand-100 px-5 py-4 font-semibold text-stone-700">
+                <button onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1 rounded-2xl bg-sand-100 px-5 py-4 ju-btn text-stone-700">
                   <ChevronLeft size={18} /> Back
                 </button>
               )}
               <button
                 onClick={next}
                 disabled={!canNext}
-                className={`flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 font-bold transition disabled:opacity-40 ${
+                className={`flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 ju-btn transition disabled:opacity-40 ${
                   step === 2 ? "bg-[#15803d] text-white" : "bg-dusk-900 text-white hover:bg-dusk-800"
                 }`}
               >
-                {step === 2 ? <><MessageCircle size={19} /> Plan it with us on WhatsApp</> : <>Continue <ChevronRight size={18} /></>}
+                {step === 2 ? <><MessageCircle size={19} /> <span>Plan it with us on <em>WhatsApp</em></span></> : <>Continue <ChevronRight size={18} /></>}
               </button>
             </div>
           </div>

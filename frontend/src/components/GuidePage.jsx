@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CalendarDays } from "lucide-react";
 
+import "../lib/fonts.js";
 const SITE = "https://www.jawaiunfiltered.com";
 const BUSINESS = { "@id": `${SITE}/#business` };
 
@@ -105,7 +106,7 @@ export default function GuidePage({
         <p className="mt-3 flex items-center gap-1.5 text-sm text-stone-500">
           <CalendarDays size={15} aria-hidden="true" /> Last updated: {updated} · Jawai Unfiltered local team
         </p>
-        {intro && <p className="mt-4 text-lg text-stone-600">{intro}</p>}
+        {intro && <p className="ju-lead mt-4 text-xl text-stone-600">{intro}</p>}
       </header>
 
       {answer && (

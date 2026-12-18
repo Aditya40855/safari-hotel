@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../lib/fonts.js";
 export default function BestTimeToVisitJawai() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -232,8 +233,8 @@ export default function BestTimeToVisitJawai() {
           <p className="text-gray-700 mb-4">
             Safari costs, stay prices, and leopard activity vary significantly by season. Use our calculator to estimate a realistic Jawai safari budget based on your travel month.
           </p>
-          <Link to="/price-calculator" className="inline-block bg-green-700 text-white px-6 py-3 rounded-md font-semibold hover:bg-green-800">
-            Calculate Jawai Safari Cost
+          <Link to="/price-calculator" className="inline-block bg-green-700 text-white px-6 py-3 rounded-md ju-btn hover:bg-green-800">
+            Calculate your <em>safari cost</em>
           </Link>
         </section>
 

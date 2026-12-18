@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
+import "../../../lib/fonts.js";
 export default function JawaiSafariPriceVsExperience() {
   return (
     <article className="bg-white min-h-screen font-sans antialiased text-slate-800">

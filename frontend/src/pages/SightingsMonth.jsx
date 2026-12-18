@@ -107,7 +107,7 @@ export default function SightingsMonth() {
         </h1>
         {items.length > 0 && (
           <>
-            <p className="mt-4 text-lg text-stone-600">
+            <p className="ju-lead mt-4 text-xl text-stone-600">
               {items.length} post{items.length === 1 ? "" : "s"} from our safaris in {label}, from {niceDate(items[items.length - 1].seen_on)} to {niceDate(items[0].seen_on)}. {summary}
             </p>
             <p className="mt-2 text-sm text-stone-500">Written by our team after each drive. Photos are our own.</p>

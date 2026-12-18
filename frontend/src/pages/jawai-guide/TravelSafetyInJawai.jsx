@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
+import "../../lib/fonts.js";
 export default function TravelSafetyInJawai() {
   return (
     <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
@@ -28,7 +29,7 @@ export default function TravelSafetyInJawai() {
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
           Travel Safety in Jawai: What First‑Time Visitors Should Know
         </h1>
-        <p className="text-lg text-gray-600 max-w-3xl">
+        <p className="ju-lead text-xl text-gray-600 max-w-3xl">
           Jawai is a unique leopard safari landscape, not a fenced national park. This guide is designed to help travelers understand how Jawai safaris work in real life, what to expect, what to verify before booking, and how to avoid common mistakes — without fear, exaggeration, or marketing hype.
         </p>
       </header>

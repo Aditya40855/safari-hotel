@@ -89,11 +89,11 @@ export default function ListingExplorer({ type, items, loading, error, onRetry, 
         </div>
       ) : error ? (
         <EmptyState icon={RefreshCw} title="We couldn't load this right now" text="Please check your connection and try again.">
-          <button onClick={onRetry} className="rounded-2xl bg-dusk-900 px-6 py-3 font-semibold text-white">Try again</button>
+          <button onClick={onRetry} className="rounded-2xl bg-dusk-900 px-6 py-3 ju-btn text-white">Try again</button>
         </EmptyState>
       ) : results.length === 0 ? (
         <EmptyState icon={SearchX} title={`No ${label}s match`} text="Try another budget, or ask us and we'll find one for you.">
-          <button onClick={() => setParams(new URLSearchParams(), { replace: true })} className="rounded-2xl bg-dusk-900 px-6 py-3 font-semibold text-white">
+          <button onClick={() => setParams(new URLSearchParams(), { replace: true })} className="rounded-2xl bg-dusk-900 px-6 py-3 ju-btn text-white">
             Clear filters
           </button>
         </EmptyState>

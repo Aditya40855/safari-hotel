@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../lib/fonts.js";
 export default function JawaiSafariVsRanthamboreVsGir() {
   return (
     <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
@@ -166,7 +167,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
         Jawai Safari vs Ranthambore vs Gir – Which Safari Is Right for You?
       </h1>
 
-      <p className="text-base md:text-lg italic text-gray-600 mb-6">
+      <p className="ju-sub text-lg md:text-xl text-gray-600 mb-6">
         Three iconic safaris. Three completely different emotions. Choose the one that matches how you want to feel in the wild.
       </p>
 

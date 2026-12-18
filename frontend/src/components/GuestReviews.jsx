@@ -243,7 +243,7 @@ function ReviewForm({ type, itemId, invite, onDone }) {
       </label>
       {error && <p className="text-sm font-medium text-red-600" role="alert">{error}</p>}
       <button type="submit" disabled={sending || uploading}
-        className="rounded-xl bg-saffron-600 px-6 py-3 font-semibold text-white hover:bg-saffron-700 disabled:opacity-60">
+        className="rounded-xl bg-saffron-600 px-6 py-3 ju-btn text-white hover:bg-saffron-700 disabled:opacity-60">
         {sending ? "Sending…" : "Send my review"}
       </button>
     </form>
@@ -264,11 +264,11 @@ function ThankYou({ result }) {
           <p className="text-sm text-stone-600">It helps other travellers a lot if you also share it on Google:</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={() => navigator.clipboard?.writeText(result.comment).then(() => setCopied(true)).catch(() => {})}
-              className="rounded-xl border border-stone-300 px-4 py-2.5 text-sm font-semibold text-stone-800">
+              className="rounded-xl border border-stone-300 px-4 py-2.5 text-base ju-btn text-stone-800">
               {copied ? "Copied ✓" : "Copy my review"}
             </button>
             <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white">
+              className="inline-flex items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2.5 text-base ju-btn text-white">
               Post it on Google <ExternalLink size={15} />
             </a>
           </div>
@@ -336,8 +336,8 @@ export default function GuestReviews({
         </div>
         {!writing && !done && (
           <button type="button" onClick={() => setWriting(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-saffron-600 px-5 py-3 font-semibold text-white hover:bg-saffron-700">
-            <MessageSquareQuote size={18} /> Write a review
+            className="inline-flex items-center gap-2 rounded-xl bg-saffron-600 px-5 py-3 ju-btn text-white hover:bg-saffron-700">
+            <MessageSquareQuote size={18} /> <span>Write a <em>review</em></span>
           </button>
         )}
       </div>

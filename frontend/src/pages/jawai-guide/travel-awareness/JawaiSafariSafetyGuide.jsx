@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
+import "../../../lib/fonts.js";
 const JawaiSafariSafetyGuide = () => {
   // Advanced Combined Schema Graph for 100% SEO Indexing
   const seoSchema = {
@@ -379,9 +380,9 @@ const JawaiSafariSafetyGuide = () => {
           </p>
           <Link
             to="/jawai-guide/jawai-safari-price-calculator"
-            className="inline-block px-6 py-3 bg-white text-emerald-900 font-bold rounded-lg hover:bg-emerald-50 transition-colors"
+            className="inline-block px-6 py-3 bg-white text-emerald-900 ju-btn rounded-lg hover:bg-emerald-50 transition-colors"
           >
-            Explore Safe Safari Calculator →
+            Plan a <em>safe safari</em> →
           </Link>
         </section>
         

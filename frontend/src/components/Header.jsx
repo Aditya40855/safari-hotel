@@ -22,9 +22,9 @@ const NAV = [
 
 function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2" aria-label="Jawai Unfiltered home">
+    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="Jawai Unfiltered home">
       <JuMark className="h-9 w-9" />
-      <span className="font-display text-lg font-semibold tracking-tight text-stone-900">
+      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-tight text-stone-900">
         Jawai <span className="text-saffron-700">Unfiltered</span>
       </span>
     </Link>
@@ -67,7 +67,7 @@ export default function Header() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-stone-200/70 bg-white/90 backdrop-blur-md" role="banner">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo />
 
           <nav aria-label="Primary navigation" className="hidden lg:block">
@@ -78,7 +78,7 @@ export default function Header() {
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `relative whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition xl:px-3.5 ${
+                      `relative whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold transition xl:px-3 ${
                         isActive ? "bg-sand-100 text-saffron-700" : "text-stone-600 hover:text-stone-900"
                       }`
                     }
@@ -90,8 +90,8 @@ export default function Header() {
               ))}
               {user?.is_admin && (
                 <li>
-                  <Link to="/admin/bookings" rel="nofollow" className="rounded-full px-3.5 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50">
-                    Admin
+                  <Link to="/admin/bookings" rel="nofollow" title="Admin" aria-label="Admin" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 xl:px-3">
+                    <Shield size={17} aria-hidden="true" />
                   </Link>
                 </li>
               )}
@@ -101,20 +101,23 @@ export default function Header() {
           <div className="flex items-center gap-2">
             <div className="hidden lg:flex items-center gap-2">
               {token ? (
-                <button onClick={handleLogout} className="rounded-full px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">
-                  Logout
+                <button onClick={handleLogout} title="Logout" aria-label="Logout" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 xl:px-4">
+                  <LogOut size={16} aria-hidden="true" className="xl:hidden" /> <span className="hidden xl:inline">Logout</span>
                 </button>
               ) : (
-                <Link to="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100">
+                <Link to="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 xl:px-4">
                   Login
                 </Link>
               )}
             </div>
+            {/* One line, never squeezed: a square icon button on small laptops
+                (1024-1279 px, where the menu is longest), full label elsewhere. */}
             <Link
               to="/price-calculator"
-              className="ju-btn hidden sm:inline-flex items-center gap-1.5 rounded-full bg-saffron-600 px-4 py-2.5 text-base text-white shadow-md shadow-saffron-600/25 hover:bg-saffron-500 transition"
+              aria-label="Plan safari"
+              className="ju-btn hidden sm:inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-saffron-600 px-4 text-base text-white shadow-md shadow-saffron-600/25 hover:bg-saffron-500 transition lg:w-11 lg:px-0 xl:w-auto xl:px-4"
             >
-              <Calculator size={16} /> <span>Plan <em>safari</em></span>
+              <Calculator size={16} aria-hidden="true" /> <span className="lg:hidden xl:inline">Plan <em>safari</em></span>
             </Link>
             <button
               onClick={() => setOpen((v) => !v)}

@@ -105,7 +105,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
           <WhatsAppIcon /> Get a faster reply on WhatsApp
         </a>
         {onBooked && (
-          <button type="button" onClick={onBooked} className="w-full rounded-xl border border-sand-200 py-3 text-sm font-bold text-stone-800">Done</button>
+          <button type="button" onClick={onBooked} className="w-full rounded-xl border border-sand-200 py-3 text-base ju-btn text-stone-800">Done</button>
         )}
         <p className="text-xs text-stone-500">Booking ID #{done.id}. Can't see the email? Check your spam folder.</p>
       </div>
@@ -167,7 +167,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
 
       {error && <div className="text-sm text-red-600" role="alert">{error}</div>}
 
-      <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base font-bold text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
+      <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base ju-btn text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
         {loading ? "Sending…" : `Request booking · ${rupees(total)}`}
       </button>
 
