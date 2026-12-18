@@ -38,6 +38,7 @@ const About = lazy(() => import("./pages/About"));
 const Sightings = lazy(() => import("./pages/Sightings"));
 const SightingsMonth = lazy(() => import("./pages/SightingsMonth"));
 const Gallery = lazy(() => import("./pages/Gallery"));
+const GalleryItem = lazy(() => import("./pages/GalleryItem"));
 const JawaiSafariPrice2026 = lazy(() => import("./pages/jawai-guide/JawaiSafariPrice2026"));
 const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
 const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
@@ -232,6 +233,8 @@ export default function App() {
             <Route path="/sightings/:month" element={<SightingsMonth />} />
             <Route path="/gallery" element={<Gallery kind="photo" />} />
             <Route path="/gallery/videos" element={<Gallery kind="video" />} />
+            <Route path="/gallery/photo/:slug" element={<GalleryItem kind="photo" />} />
+            <Route path="/gallery/video/:slug" element={<GalleryItem kind="video" />} />
             <Route path="/jawai-guide/jawai-safari-price-2026-27" element={<JawaiSafariPrice2026 />} />
             <Route path="/hotels" element={<Hotels />} /> 
             <Route path="/hotels/:id" element={<HotelDetail />} />

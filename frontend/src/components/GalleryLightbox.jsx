@@ -5,14 +5,15 @@
 // - Videos load only here, when someone opens them: our MP4 plays in the
 //   browser's own player, YouTube videos in YouTube's privacy-mode player.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X, CalendarDays } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, CalendarDays, Share2, Check } from "lucide-react";
 import { resolveImageSrc } from "./SafeImage";
-import { niceDate } from "../lib/sightings";
-import { CATEGORY_LABEL, galleryAlt, isVideo, youtubeEmbed } from "../lib/gallery";
+import { niceDate, SITE } from "../lib/sightings";
+import { CATEGORY_LABEL, galleryAlt, isVideo, itemPath, shareLink, youtubeEmbed } from "../lib/gallery";
 
 export default function GalleryLightbox({ items, index, onIndex, onClose }) {
   const item = items[index];
   const [sharp, setSharp] = useState(false); // large photo finished loading
+  const [copied, setCopied] = useState(false);
   const closeRef = useRef(null);
   const touch = useRef(null);
   const count = items.length;
@@ -43,6 +44,7 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
   // Start the next and previous photos downloading now.
   useEffect(() => {
     setSharp(false);
+    setCopied(false);
     for (const step of [1, -1]) {
       const n = items[(index + step + count) % count];
       if (n && !isVideo(n) && n.image_large) {
@@ -77,9 +79,18 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
       {/* top bar */}
       <div className="flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
         <p className="text-sm tabular-nums text-white/70" aria-live="polite">{index + 1} / {count}</p>
-        <button ref={closeRef} type="button" onClick={onClose} className={btn} aria-label="Close">
-          <X size={22} />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={async () => { if ((await shareLink(`${SITE}${itemPath(item)}`, item.title)) === "copied") setCopied(true); }}
+            className={`${btn} w-auto gap-1.5 px-4 text-sm font-semibold`}
+          >
+            {copied ? <><Check size={17} /> Link copied</> : <><Share2 size={17} /> Share</>}
+          </button>
+          <button ref={closeRef} type="button" onClick={onClose} className={btn} aria-label="Close">
+            <X size={22} />
+          </button>
+        </div>
       </div>
 
       {/* media */}

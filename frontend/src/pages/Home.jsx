@@ -6,6 +6,7 @@ import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
 import GuestReviews from "../components/GuestReviews";
 import { LatestSightings } from "../components/Sightings";
+import HomeGallery from "../components/HomeGallery";
 import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
 import {
@@ -473,6 +474,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ======================= GALLERY ======================= */}
+      {/* Photos & videos from Admin > Gallery (hidden until the first one) */}
+      <HomeGallery className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= PREMIUM STAYS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">

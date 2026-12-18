@@ -29,6 +29,37 @@ export const isoDuration = (s) => {
 };
 
 export const isVideo = (it) => it?.kind === "video";
+
+// Every photo / video has its own page (what Google Images and video search
+// link to): /gallery/photo/12-leopard-on-perwa-rocks, /gallery/video/15-cubs-playing
+const urlSlug = (v) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "")
+  .replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
+export const itemPath = (it) => `/gallery/${isVideo(it) ? "video" : "photo"}/${it.id}${urlSlug(it.title) ? `-${urlSlug(it.title)}` : ""}`;
+export const idFromSlug = (slug) => {
+  const m = /^(\d+)/.exec(String(slug || ""));
+  return m ? Number(m[1]) : null;
+};
+
+// Same subject first, then the rest; never the item itself.
+export function relatedItems(list, it, n = 6) {
+  const others = (list || []).filter((x) => x.id !== it.id && x.kind === it.kind);
+  return [...others.filter((x) => x.category === it.category), ...others.filter((x) => x.category !== it.category)].slice(0, n);
+}
+
+// Share a page link: the phone's share sheet (WhatsApp, Instagram…) or,
+// on a computer, copy the link. Returns "shared" | "copied" | "".
+export async function shareLink(url, title) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+      return "shared";
+    }
+    await navigator.clipboard.writeText(url);
+    return "copied";
+  } catch {
+    return "";
+  }
+}
 export const itemDate = (it) => it?.taken_on || it?.created || "";
 
 // Alt text for Google Images and screen readers.
@@ -47,11 +78,11 @@ export const youtubeEmbed = (id) =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
 
 // schema.org data so Google can show the photos / videos in search.
-export const photoSchema = (it, pageUrl) => ({
+export const photoSchema = (it) => ({
   "@type": "ImageObject",
   contentUrl: absUrl(it.image_large || it.image),
   thumbnailUrl: absUrl(it.image),
-  url: `${pageUrl}#g-${it.id}`,
+  url: `${SITE}${itemPath(it)}`,
   name: it.title,
   caption: galleryAlt(it),
   ...(it.taken_on ? { dateCreated: it.taken_on } : {}),
@@ -62,7 +93,7 @@ export const photoSchema = (it, pageUrl) => ({
   copyrightNotice: "© Jawai Unfiltered",
 });
 
-export const videoSchema = (it, pageUrl) => ({
+export const videoSchema = (it) => ({
   "@type": "VideoObject",
   name: it.title,
   description: it.caption || `${it.title}, filmed on safari in Jawai, Rajasthan.`,
@@ -70,8 +101,9 @@ export const videoSchema = (it, pageUrl) => ({
   uploadDate: `${it.created || it.taken_on}T09:00:00+05:30`,
   ...(it.duration ? { duration: isoDuration(it.duration) } : {}),
   ...(it.youtube_id
-    ? { embedUrl: `https://www.youtube.com/embed/${it.youtube_id}`, url: `https://www.youtube.com/watch?v=${it.youtube_id}` }
-    : { contentUrl: absUrl(it.video), url: `${pageUrl}#g-${it.id}` }),
+    ? { embedUrl: `https://www.youtube.com/embed/${it.youtube_id}` }
+    : { contentUrl: absUrl(it.video) }),
+  url: `${SITE}${itemPath(it)}`,
   contentLocation: { "@type": "Place", name: "Jawai, Pali district, Rajasthan, India" },
   creator: { "@type": "Organization", name: "Jawai Unfiltered", url: SITE },
 });

@@ -72,6 +72,8 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
   fs.mkdirSync(TMP_DIR, { recursive: true });
   const rel = (file) => `/uploads/gallery/${path.basename(file)}`;
   const out = (name) => path.join(OUT_DIR, name);
+  // Recreated before every save, in case the folder was removed while running.
+  const ensureDirs = () => Promise.all([fs.promises.mkdir(OUT_DIR, { recursive: true }), fs.promises.mkdir(TMP_DIR, { recursive: true })]);
   const forget = () => myCache.del(CACHE_KEY);
 
   // ---- schema ---------------------------------------------------------------
@@ -106,7 +108,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
 
   // ---- uploads --------------------------------------------------------------
   const tmpName = (file) => `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname || "").toLowerCase().slice(0, 6)}`;
-  const storage = multer.diskStorage({ destination: TMP_DIR, filename: (req, file, cb) => cb(null, tmpName(file)) });
+  const storage = multer.diskStorage({ destination: (req, file, cb) => fs.mkdir(TMP_DIR, { recursive: true }, (e) => cb(e, TMP_DIR)), filename: (req, file, cb) => cb(null, tmpName(file)) });
   const photoUpload = multer({
     storage, limits: { fileSize: PHOTO_MAX, files: 1 },
     fileFilter: (req, f, cb) => (/^image\//.test(f.mimetype) ? cb(null, true) : cb(Object.assign(new Error("Please choose a photo (JPG, PNG, WebP or HEIC)"), { status: 400 }))),
@@ -139,6 +141,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
 
   // Two WebP sizes from any image. Returns paths + the large size's pixels.
   async function writeImages(input, name) {
+    await ensureDirs();
     const img = () => sharp(input, { failOn: "none" }).rotate();
     const large = await img().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 80, effort: 5, smartSubsample: true }).toFile(out(`${name}-1600.webp`));
@@ -165,6 +168,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
     const mp4 = out(`${name}.mp4`);
     const frame = path.join(TMP_DIR, `${id}-poster.jpg`);
     try {
+      await ensureDirs();
       const src = await probe(input);
       if (!src.width) throw new Error("This file has no video picture.");
       // Longest side at most 1280 px; H.264 + AAC plays everywhere; +faststart

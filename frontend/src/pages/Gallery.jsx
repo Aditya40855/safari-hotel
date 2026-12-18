@@ -16,7 +16,7 @@ import { resolveImageSrc } from "../components/SafeImage";
 import GalleryLightbox from "../components/GalleryLightbox";
 import { SITE } from "../lib/sightings";
 import {
-  PAGE_SIZE, categoryCounts, fmtDuration, galleryAlt, isVideo, photoSchema, videoSchema,
+  PAGE_SIZE, categoryCounts, fmtDuration, galleryAlt, isVideo, itemPath, photoSchema, videoSchema,
 } from "../lib/gallery";
 
 const PAGES = {
@@ -44,8 +44,12 @@ function Tile({ it, index, onOpen, wide }) {
   return (
     <li id={`g-${it.id}`} className={`group relative scroll-mt-24 ${wide ? "sm:col-span-2 sm:row-span-2" : ""}`}>
       <a
-        href={`#g-${it.id}`}
-        onClick={(e) => { e.preventDefault(); onOpen(index); }}
+        href={itemPath(it)}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab: open its page
+          e.preventDefault();
+          onOpen(index);
+        }}
         aria-label={label}
         className={`relative block overflow-hidden rounded-xl bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-saffron-600 ${video ? "aspect-video" : wide ? "aspect-[4/3] sm:h-full sm:aspect-auto" : "aspect-[4/3]"}`}
       >
@@ -91,7 +95,7 @@ export default function Gallery({ kind = "photo" }) {
   const [prebuilt] = useState(() => initialData("gallery"));
   const [prebuiltCounts] = useState(() => initialData("galleryCounts"));
   const [all, setAll] = useState(null); // every item, once fetched
-  const [loading, setLoading] = useState(!prebuilt);
+  const [loading, setLoading] = useState(true); // until the fresh list arrives
   const [category, setCategory] = useState("all");
   const [shown, setShown] = useState(PAGE_SIZE);
   const [open, setOpen] = useState(-1); // lightbox index
@@ -114,15 +118,16 @@ export default function Gallery({ kind = "photo" }) {
   const filtered = useMemo(() => (category === "all" ? items : items.filter((it) => it.category === category)), [items, category]);
   const visible = filtered.slice(0, shown);
 
-  // Lightbox in the address bar (#g-12): shareable links, and the phone's
-  // Back button closes it instead of leaving the page.
+  // While the viewer is open the address bar shows that photo's own page
+  // (/gallery/photo/12-…), so a copied or shared link opens the photo, and
+  // the phone's Back button closes the viewer instead of leaving the gallery.
   const openAt = useCallback((i) => {
     const it = filtered[i];
     if (!it) return;
     setOpen(i);
-    const hash = `#g-${it.id}`;
-    if (window.history.state?.juLightbox) window.history.replaceState({ ...window.history.state, juLightbox: true }, "", hash);
-    else window.history.pushState({ ...(window.history.state || {}), juLightbox: true }, "", hash);
+    const url = itemPath(it);
+    if (window.history.state?.juLightbox) window.history.replaceState({ ...window.history.state, juLightbox: true }, "", url);
+    else window.history.pushState({ ...(window.history.state || {}), juLightbox: true }, "", url);
   }, [filtered]);
   const close = useCallback(() => {
     if (window.history.state?.juLightbox) window.history.back();
@@ -133,16 +138,6 @@ export default function Gallery({ kind = "photo" }) {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-  // Opened from a shared link (/gallery#g-12)?
-  useEffect(() => {
-    const m = /^#g-(\d+)$/.exec(window.location.hash);
-    if (!m || open >= 0) return;
-    const i = items.findIndex((it) => String(it.id) === m[1]);
-    if (i < 0) return;
-    if (i >= shown) setShown(i + 1);
-    setCategory("all");
-    setOpen(i);
-  }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickCategory = (c) => { setCategory(c); setShown(PAGE_SIZE); };
 
@@ -159,8 +154,8 @@ export default function Gallery({ kind = "photo" }) {
       about: { "@type": "Place", name: "Jawai, Pali district, Rajasthan, India" },
       ...(items.length
         ? kind === "photo"
-          ? { image: items.slice(0, 30).map((it) => photoSchema(it, pageUrl)) }
-          : { hasPart: items.slice(0, 30).map((it) => videoSchema(it, pageUrl)) }
+          ? { image: items.slice(0, 30).map((it) => photoSchema(it)) }
+          : { hasPart: items.slice(0, 30).map((it) => videoSchema(it)) }
         : {}),
     },
     {
