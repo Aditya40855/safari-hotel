@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "@fontsource-variable/fraunces";
 import { getSafaris, getHotels } from "../lib/api";
 import { initialData } from "../lib/initialData";
@@ -22,7 +22,6 @@ import {
   MessageCircle,
   Mountain,
   Phone,
-  Search,
   ShieldCheck,
   Sunrise,
   Tent,
@@ -61,68 +60,9 @@ function useReveal(rootRef) {
   }, [rootRef]);
 }
 
-/* ---------------------------------------------------------------
-   Search card (safari / stay, all in Jawai)
----------------------------------------------------------------- */
-function BookingCard() {
-  const navigate = useNavigate();
-  const [tab, setTab] = useState("safari");
-
-  const submit = (e) => {
-    e.preventDefault();
-    navigate(tab === "safari" ? "/safaris" : "/hotels");
-  };
-
-  const tabs = [
-    { id: "safari", label: "Jeep safari", icon: CarFront },
-    { id: "hotel", label: "Stays", icon: BedDouble },
-  ];
-
-  return (
-    <form
-      onSubmit={submit}
-      className="rounded-3xl bg-white/95 backdrop-blur-xl p-3 sm:p-4 shadow-[0_30px_80px_-20px_rgba(30,12,24,0.45)] ring-1 ring-black/5"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-        <div role="tablist" aria-label="What are you looking for" className="grid grid-cols-2 gap-1 rounded-2xl bg-sand-100 p-1 lg:w-[300px] shrink-0">
-          {tabs.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-              className={`flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold transition-all ${
-                tab === id ? "bg-dusk-900 text-white shadow-md" : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              <Icon size={16} /> {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex h-14 flex-1 items-center gap-3 rounded-2xl border border-sand-200 bg-white px-4">
-          <MapPin size={18} className="shrink-0 text-saffron-700" />
-          <div className="min-w-0 leading-tight">
-            <p className="font-semibold text-stone-900">Jawai, Rajasthan</p>
-            <p className="truncate text-xs text-stone-500">Leopard hills · Pali district</p>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          className="h-14 inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-8 text-base font-bold text-dusk-950 shadow-lg shadow-saffron-500/30 hover:bg-saffron-400 active:scale-[0.98] transition"
-        >
-          <Search size={18} /> Search
-        </button>
-      </div>
-    </form>
-  );
-}
-
 function ListingRow({ loading, items, type, emptyText }) {
   return (
-    <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
+    <div className="ju-noscroll -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 lg:grid-cols-4">
       {loading ? (
         [1, 2, 3, 4].map((i) => <CardSkeleton key={i} />)
       ) : items.length ? (
@@ -156,10 +96,10 @@ function MobileBookingBar() {
     >
       <div className="flex h-14 items-stretch gap-1.5 rounded-2xl bg-dusk-900/95 p-1.5 shadow-2xl backdrop-blur ring-1 ring-white/10">
         <Link
-          to="/price-calculator"
+          to="/safaris"
           className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-saffron-600 text-sm font-bold text-white active:scale-[0.98]"
         >
-          <Calculator size={16} /> Plan safari
+          <CarFront size={16} /> Book my safari
         </Link>
         <a
           href={wa("Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.")}
@@ -375,7 +315,7 @@ export default function Home() {
           <div className="ju-rise mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3" style={{ animationDelay: "0.36s" }}>
             <Link
               to="/price-calculator"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-base font-bold text-dusk-950 shadow-[0_15px_40px_-10px_rgba(239,143,53,0.8)] hover:bg-saffron-400 active:scale-[0.98] transition"
+              className="hidden sm:inline-flex items-center justify-center gap-2 rounded-2xl bg-saffron-500 px-7 py-4 text-base font-bold text-dusk-950 shadow-[0_15px_40px_-10px_rgba(239,143,53,0.8)] hover:bg-saffron-400 active:scale-[0.98] transition"
             >
               <Calculator size={18} /> Plan my safari
             </Link>
@@ -402,11 +342,6 @@ export default function Home() {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#150b12]" />
       </section>
 
-      {/* booking card overlapping the hero */}
-      <div className="relative z-20 mx-auto -mt-10 sm:-mt-12 max-w-5xl px-4">
-        <BookingCard />
-      </div>
-
       {/* ======================= TRENDING SAFARIS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
         <SectionHeading
@@ -421,6 +356,10 @@ export default function Home() {
         />
         <ListingRow loading={loading} items={safaris} type="safari" emptyText="Safaris will appear here soon." />
       </section>
+
+      {/* ======================= GALLERY ======================= */}
+      {/* Photos & videos from Admin > Gallery (hidden until the first one) */}
+      <HomeGallery className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= PLANNER BAND ======================= */}
       <section
@@ -474,10 +413,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      {/* ======================= GALLERY ======================= */}
-      {/* Photos & videos from Admin > Gallery (hidden until the first one) */}
-      <HomeGallery className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= PREMIUM STAYS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">

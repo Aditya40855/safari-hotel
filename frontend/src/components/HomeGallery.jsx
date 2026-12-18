@@ -40,7 +40,7 @@ export default function HomeGallery({ className = "" }) {
         </Link>
       </div>
 
-      <ul className="ju-noscroll -mx-4 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0">
+      <ul className="ju-noscroll -mx-4 mt-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0">
         {shown.map((it, i) => (
           <li key={it.id} className={`w-[72%] shrink-0 snap-start sm:w-auto ${i >= 4 ? "sm:hidden lg:block" : ""}`}>
             <Link to={itemPath(it)} className="group relative block overflow-hidden rounded-2xl bg-stone-200">
