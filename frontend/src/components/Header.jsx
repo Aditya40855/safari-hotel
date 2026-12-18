@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import JuMark from "./JuMark";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Info, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
+  Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Info, Images, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
 } from "lucide-react";
 import { getAuthToken, setAuthToken } from "../lib/api";
 import { wa, PHONE_TEL } from "../lib/contact";
@@ -13,6 +13,7 @@ const NAV = [
   { to: "/safaris", label: "Safaris", icon: CarFront },
   { to: "/jawai-guide", label: "Jawai Guide", icon: BookOpen },
   { to: "/hotels", label: "Stays", icon: BedDouble },
+  { to: "/gallery", label: "Gallery", icon: Images },
   { to: "/celebrate", label: "Celebrate", icon: PartyPopper, dot: true },
   { to: "/faq", label: "FAQ", icon: HelpCircle },
   { to: "/about", label: "About", icon: Info, wide: true }, // top bar only on wide screens; always in the menu and footer

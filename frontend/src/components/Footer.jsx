@@ -70,6 +70,11 @@ export default function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/gallery" className="hover:text-saffron-700 transition-colors">
+                Photo &amp; Video Gallery
+              </Link>
+            </li>
+            <li>
               <Link
                 to="/jawai-guide/leopard-safari-guide"
                 className="hover:text-saffron-700 transition-colors"

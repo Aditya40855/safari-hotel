@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
 export const ROUTES = [
-  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal", "/sightings",
+  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal", "/sightings", "/gallery", "/gallery/videos",
   "/jawai-guide",
   "/jawai-guide/leopard-safari-guide",
   "/jawai-guide/best-time-to-visit",
@@ -72,7 +72,7 @@ async function liveRows(kind) {
     return null;
   }
 }
-const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews") };
+const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews"), gallery: await liveRows("gallery") };
 
 // Sightings grouped by month ("2026-12" -> posts), newest month first.
 const sightingMonths = new Map();
@@ -98,6 +98,16 @@ const PAGE_DATA = {
     ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings }
     : null,
 };
+
+// Gallery: /gallery gets the photos, /gallery/videos the videos, both with
+// the counts for the Photos / Videos buttons.
+const galleryPhotos = (live.gallery || []).filter((g) => g.kind === "photo");
+const galleryVideos = (live.gallery || []).filter((g) => g.kind === "video");
+if (live.gallery) {
+  const galleryCounts = [galleryPhotos.length, galleryVideos.length];
+  PAGE_DATA["/gallery"] = { gallery: galleryPhotos.slice(0, 400), galleryCounts };
+  PAGE_DATA["/gallery/videos"] = { gallery: galleryVideos.slice(0, 400), galleryCounts };
+}
 
 // One page per month with sightings: /sightings/2026-12
 const MONTH_ROUTES = MONTH_KEYS.map((k) => `/sightings/${k}`);
@@ -151,6 +161,7 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
   for (const row of live[kind] || []) PAGE_IMAGES[`/${kind}/${row.slug || row.id}`] = imageList(row.images);
 }
 PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image)).filter(Boolean).slice(0, 20);
+PAGE_IMAGES["/gallery"] = galleryPhotos.map((g) => absImage(g.image_large || g.image)).filter(Boolean).slice(0, 1000);
 for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(k).map((s) => absImage(s.image)).filter(Boolean).slice(0, 50);
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
@@ -214,13 +225,27 @@ function priority(url) {
 }
 
 const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES, ...MONTH_ROUTES];
-const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const xmlEscape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Video sitemap entry: lets Google show our videos in video search.
+function videoTag(g) {
+  const thumb = absImage(g.image_large || g.image);
+  const where = g.youtube_id
+    ? `<video:player_loc>https://www.youtube.com/embed/${xmlEscape(g.youtube_id)}</video:player_loc>`
+    : `<video:content_loc>${xmlEscape(absImage(g.video))}</video:content_loc>`;
+  if (!thumb || (!g.youtube_id && !g.video)) return "";
+  const desc = g.caption || `${g.title}, filmed on safari in Jawai, Rajasthan.`;
+  return `\n    <video:video><video:thumbnail_loc>${xmlEscape(thumb)}</video:thumbnail_loc><video:title>${xmlEscape(g.title)}</video:title>` +
+    `<video:description>${xmlEscape(desc.slice(0, 2000))}</video:description>${where}` +
+    (g.duration ? `<video:duration>${Math.round(g.duration)}</video:duration>` : "") +
+    `<video:publication_date>${xmlEscape(g.created || g.taken_on)}T09:00:00+05:30</video:publication_date></video:video>`;
+}
 const xml =
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n` +
   urls
     .map((u) => {
       const images = (PAGE_IMAGES[u] || []).map((src) => `\n    <image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`).join("");
-      return `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${nextState[u]?.lastmod || today}</lastmod>\n    <priority>${priority(u)}</priority>${images}\n  </url>`;
+      const videos = u === "/gallery/videos" ? galleryVideos.map(videoTag).join("") : "";
+      return `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${nextState[u]?.lastmod || today}</lastmod>\n    <priority>${priority(u)}</priority>${images}${videos}\n  </url>`;
     })
     .join("\n") +
   `\n</urlset>\n`;
