@@ -1892,6 +1892,9 @@ app.post("/api/admin/sightings", requireAdmin, async (req, res) => {
   }
 });
 
+// Photo & video gallery (/api/gallery, /api/admin/gallery/...): see gallery.js
+app.use("/api", require("./gallery")({ db, requireAdmin, myCache, UPLOAD_DIR }));
+
 app.delete("/api/admin/sightings/:id", requireAdmin, async (req, res) => {
   try {
     await db.query("DELETE FROM sightings WHERE id = ?", [req.params.id]);

@@ -423,6 +423,56 @@ export async function adminDeleteSighting(id) {
   return changes(fetchJson(`/admin/sightings/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
+// Photo & video gallery (public list; admins add / edit / remove)
+export async function getGallery() {
+  return publicGet("/gallery", { list: true });
+}
+
+export async function adminGetGallery() {
+  return fetchJson("/admin/gallery", { method: "GET" });
+}
+
+// kind: "photo" | "video". fields: { title, caption, category, taken_on, featured }.
+// onProgress(0..1) while the file uploads. Returns { abort, promise }.
+export function adminUploadGallery(kind, file, fields = {}, onProgress) {
+  const xhr = new XMLHttpRequest();
+  const promise = new Promise((resolve, reject) => {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "") form.append(k, String(v));
+    form.append("file", file); // last, so the fields arrive first
+    xhr.open("POST", `${API_BASE}/admin/gallery/${kind === "video" ? "video" : "photo"}`);
+    const token = getAuthToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    xhr.onload = () => {
+      let json = {};
+      try { json = JSON.parse(xhr.responseText || "{}"); } catch { /* not JSON */ }
+      clearPublicCache();
+      if (xhr.status >= 200 && xhr.status < 300) resolve(json);
+      else reject(new Error(json.error || (xhr.status === 413 ? "File is too large" : `Upload failed (${xhr.status || "network"})`)));
+    };
+    xhr.onerror = () => reject(new Error("Network problem: the upload did not finish. Please try again."));
+    xhr.onabort = () => reject(Object.assign(new Error("Cancelled"), { cancelled: true }));
+    xhr.send(form);
+  });
+  return { abort: () => xhr.abort(), promise };
+}
+
+export async function adminAddGalleryYoutube(payload) {
+  clearPublicCache();
+  return changes(fetchJson("/admin/gallery/youtube", { method: "POST", body: JSON.stringify(payload) }));
+}
+
+export async function adminUpdateGallery(id, patch) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/gallery/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }));
+}
+
+export async function adminDeleteGallery(id) {
+  clearPublicCache();
+  return changes(fetchJson(`/admin/gallery/${encodeURIComponent(id)}`, { method: "DELETE" }));
+}
+
 // ==========================================
 // 8. REVIEWS
 // ==========================================

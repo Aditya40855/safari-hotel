@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
 export const ROUTES = [
-  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal", "/sightings",
+  "/", "/safaris", "/hotels", "/price-calculator", "/celebrate", "/faq", "/contact", "/about", "/legal", "/sightings", "/gallery", "/gallery/videos",
   "/jawai-guide",
   "/jawai-guide/leopard-safari-guide",
   "/jawai-guide/best-time-to-visit",
@@ -72,7 +72,7 @@ async function liveRows(kind) {
     return null;
   }
 }
-const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews") };
+const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews"), gallery: await liveRows("gallery") };
 
 // Sightings grouped by month ("2026-12" -> posts), newest month first.
 const sightingMonths = new Map();
@@ -87,6 +87,8 @@ const MONTH_KEYS = [...sightingMonths.keys()].sort().reverse();
 const recentSightings = (live.sightings || []).slice(0, 40);
 
 // Data baked into specific pages, so their cards (and photos) are in the HTML.
+const galleryPhotos = (live.gallery || []).filter((g) => g.kind === "photo");
+const galleryVideos = (live.gallery || []).filter((g) => g.kind === "video");
 const PAGE_DATA = {
   "/safaris": live.safaris?.length ? { safaris: live.safaris } : null,
   "/hotels": live.hotels ? { hotels: live.hotels } : null, // an empty list shows "coming soon"
@@ -95,9 +97,33 @@ const PAGE_DATA = {
     : null,
   // Homepage shows the first 4 of each, the newest guest reviews and sightings
   "/": live.safaris && live.hotels
-    ? { safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings }
+    ? {
+      safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings,
+      ...(live.gallery ? { gallery: live.gallery.slice(0, 8), galleryCounts: [galleryPhotos.length, galleryVideos.length] } : {}),
+    }
     : null,
 };
+
+// Gallery: /gallery gets the photos, /gallery/videos the videos, both with
+// the counts for the Photos / Videos buttons.
+// Every photo / video also gets its own page (what Google Images and video
+// search link to). Keep galleryPath in step with itemPath in src/lib/gallery.js.
+const gallerySlug = (v) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "")
+  .replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
+const galleryPath = (g) => `/gallery/${g.kind === "video" ? "video" : "photo"}/${g.id}${gallerySlug(g.title) ? `-${gallerySlug(g.title)}` : ""}`;
+const GALLERY_ROUTES = [];
+if (live.gallery) {
+  const galleryCounts = [galleryPhotos.length, galleryVideos.length];
+  PAGE_DATA["/gallery"] = { gallery: galleryPhotos.slice(0, 400), galleryCounts };
+  PAGE_DATA["/gallery/videos"] = { gallery: galleryVideos.slice(0, 400), galleryCounts };
+  for (const g of live.gallery) {
+    const url = galleryPath(g);
+    GALLERY_ROUTES.push(url);
+    const others = live.gallery.filter((x) => x.id !== g.id && x.kind === g.kind);
+    const related = [...others.filter((x) => x.category === g.category), ...others.filter((x) => x.category !== g.category)].slice(0, 6);
+    PAGE_DATA[url] = { gallery: [g, ...related], galleryCounts };
+  }
+}
 
 // One page per month with sightings: /sightings/2026-12
 const MONTH_ROUTES = MONTH_KEYS.map((k) => `/sightings/${k}`);
@@ -151,12 +177,18 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
   for (const row of live[kind] || []) PAGE_IMAGES[`/${kind}/${row.slug || row.id}`] = imageList(row.images);
 }
 PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image)).filter(Boolean).slice(0, 20);
+PAGE_IMAGES["/gallery"] = galleryPhotos.map((g) => absImage(g.image_large || g.image)).filter(Boolean).slice(0, 1000);
+const GALLERY_VIDEO = {};
+for (const g of live.gallery || []) {
+  if (g.kind === "video") GALLERY_VIDEO[galleryPath(g)] = g;
+  else PAGE_IMAGES[galleryPath(g)] = [absImage(g.image_large || g.image)].filter(Boolean);
+}
 for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(k).map((s) => absImage(s.image)).filter(Boolean).slice(0, 50);
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 let ok = 0;
-for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES]) {
+for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES]) {
   globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
   const { html, helmet } = await render(url);
   globalThis.__JU_DATA__ = undefined;
@@ -210,17 +242,32 @@ function priority(url) {
   if (url.startsWith("/safaris/") || url.startsWith("/hotels/") || url.startsWith("/jawai-guide/")) return "0.8";
   if (url === "/legal") return "0.3";
   if (url.startsWith("/sightings/")) return "0.6";
+  if (url.startsWith("/gallery/photo/") || url.startsWith("/gallery/video/")) return "0.5";
   return "0.7";
 }
 
-const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES, ...MONTH_ROUTES];
-const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const urls = [...ROUTES.filter((u) => !NOT_IN_SITEMAP.has(u)), ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES];
+const xmlEscape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Video sitemap entry: lets Google show our videos in video search.
+function videoTag(g) {
+  const thumb = absImage(g.image_large || g.image);
+  const where = g.youtube_id
+    ? `<video:player_loc>https://www.youtube.com/embed/${xmlEscape(g.youtube_id)}</video:player_loc>`
+    : `<video:content_loc>${xmlEscape(absImage(g.video))}</video:content_loc>`;
+  if (!thumb || (!g.youtube_id && !g.video)) return "";
+  const desc = g.caption || `${g.title}, filmed on safari in Jawai, Rajasthan.`;
+  return `\n    <video:video><video:thumbnail_loc>${xmlEscape(thumb)}</video:thumbnail_loc><video:title>${xmlEscape(g.title)}</video:title>` +
+    `<video:description>${xmlEscape(desc.slice(0, 2000))}</video:description>${where}` +
+    (g.duration ? `<video:duration>${Math.round(g.duration)}</video:duration>` : "") +
+    `<video:publication_date>${xmlEscape(g.created || g.taken_on)}T09:00:00+05:30</video:publication_date></video:video>`;
+}
 const xml =
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n` +
   urls
     .map((u) => {
       const images = (PAGE_IMAGES[u] || []).map((src) => `\n    <image:image><image:loc>${xmlEscape(src)}</image:loc></image:image>`).join("");
-      return `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${nextState[u]?.lastmod || today}</lastmod>\n    <priority>${priority(u)}</priority>${images}\n  </url>`;
+      const videos = GALLERY_VIDEO[u] ? videoTag(GALLERY_VIDEO[u]) : ""; // on each video's own page
+      return `  <url>\n    <loc>${SITE}${u === "/" ? "/" : u}</loc>\n    <lastmod>${nextState[u]?.lastmod || today}</lastmod>\n    <priority>${priority(u)}</priority>${images}${videos}\n  </url>`;
     })
     .join("\n") +
   `\n</urlset>\n`;

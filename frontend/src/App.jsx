@@ -37,8 +37,11 @@ const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExp
 const About = lazy(() => import("./pages/About"));
 const Sightings = lazy(() => import("./pages/Sightings"));
 const SightingsMonth = lazy(() => import("./pages/SightingsMonth"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const GalleryItem = lazy(() => import("./pages/GalleryItem"));
 const JawaiSafariPrice2026 = lazy(() => import("./pages/jawai-guide/JawaiSafariPrice2026"));
 const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
+const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminEmail = lazy(() => import("./pages/admin/AdminEmail"));
 const AdminIndexing = lazy(() => import("./pages/admin/AdminIndexing"));
@@ -228,6 +231,10 @@ export default function App() {
             <Route path="/about" element={<About />} />
             <Route path="/sightings" element={<Sightings />} />
             <Route path="/sightings/:month" element={<SightingsMonth />} />
+            <Route path="/gallery" element={<Gallery kind="photo" />} />
+            <Route path="/gallery/videos" element={<Gallery kind="video" />} />
+            <Route path="/gallery/photo/:slug" element={<GalleryItem kind="photo" />} />
+            <Route path="/gallery/video/:slug" element={<GalleryItem kind="video" />} />
             <Route path="/jawai-guide/jawai-safari-price-2026-27" element={<JawaiSafariPrice2026 />} />
             <Route path="/hotels" element={<Hotels />} /> 
             <Route path="/hotels/:id" element={<HotelDetail />} />
@@ -241,6 +248,7 @@ export default function App() {
             <Route path="/admin/bookings" element={<RequireAuth><AdminBookings /></RequireAuth>} />
             <Route path="/admin/inventory" element={<RequireAuth><AdminInventory /></RequireAuth>} />
             <Route path="/admin/sightings" element={<RequireAuth><AdminSightings /></RequireAuth>} />
+            <Route path="/admin/gallery" element={<RequireAuth><AdminGallery /></RequireAuth>} />
             <Route path="/admin/reviews" element={<RequireAuth><AdminReviews /></RequireAuth>} />
             <Route path="/admin/email" element={<RequireAuth><AdminEmail /></RequireAuth>} />
             <Route path="/admin/indexing" element={<RequireAuth><AdminIndexing /></RequireAuth>} />
