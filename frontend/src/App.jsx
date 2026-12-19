@@ -45,6 +45,10 @@ const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminEmail = lazy(() => import("./pages/admin/AdminEmail"));
 const AdminIndexing = lazy(() => import("./pages/admin/AdminIndexing"));
+const AdminBills = lazy(() => import("./pages/admin/AdminBills"));
+const AdminBillEditor = lazy(() => import("./pages/admin/AdminBillEditor"));
+const AdminDriverSlips = lazy(() => import("./pages/admin/AdminDriverSlips"));
+const AdminSlipEditor = lazy(() => import("./pages/admin/AdminSlipEditor"));
 const JawaiSafariRoutesExplained = lazy(() => import("./pages/jawai-guide/JawaiSafariRoutesExplained"));
 const JawaiSafariCostForFamilies = lazy(() => import("./pages/jawai-guide/JawaiSafariCostForFamilies"));
 const IsJawaiSafariWorthIt = lazy(() => import("./pages/jawai-guide/IsJawaiSafariWorthIt"));
@@ -252,6 +256,12 @@ export default function App() {
             <Route path="/admin/reviews" element={<RequireAuth><AdminReviews /></RequireAuth>} />
             <Route path="/admin/email" element={<RequireAuth><AdminEmail /></RequireAuth>} />
             <Route path="/admin/indexing" element={<RequireAuth><AdminIndexing /></RequireAuth>} />
+            <Route path="/admin/bills" element={<RequireAuth><AdminBills /></RequireAuth>} />
+            <Route path="/admin/bills/new" element={<RequireAuth><AdminBillEditor key="new-bill" /></RequireAuth>} />
+            <Route path="/admin/bills/:id" element={<RequireAuth><AdminBillEditor key="edit-bill" /></RequireAuth>} />
+            <Route path="/admin/driver-slips" element={<RequireAuth><AdminDriverSlips /></RequireAuth>} />
+            <Route path="/admin/driver-slips/new" element={<RequireAuth><AdminSlipEditor key="new-slip" /></RequireAuth>} />
+            <Route path="/admin/driver-slips/:id" element={<RequireAuth><AdminSlipEditor key="edit-slip" /></RequireAuth>} />
             <Route path="/admin/hotels/new" element={<RequireAuth><AdminAddHotel /></RequireAuth>} />
             <Route path="/admin/safaris/new" element={<RequireAuth><AdminAddSafari /></RequireAuth>} />
             <Route path="/admin/hotels/:id/edit" element={<RequireAuth><AdminAddHotel key="edit-hotel" /></RequireAuth>} />

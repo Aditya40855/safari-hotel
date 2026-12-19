@@ -567,3 +567,22 @@ export async function uploadImage(file) {
   // This will return something like "/uploads/opt-123.webp"
   return data.url; 
 }
+// Admin > Bills and Admin > Driver slips (stored details; the PDFs are made in
+// the browser, see lib/billPdf.js)
+export const adminListBills = () => fetchJson("/admin/bills");
+export const adminGetBill = (id) => fetchJson(`/admin/bills/${encodeURIComponent(id)}`);
+export const adminSaveBill = (bill) =>
+  fetchJson(bill.id ? `/admin/bills/${encodeURIComponent(bill.id)}` : "/admin/bills", {
+    method: bill.id ? "PUT" : "POST",
+    body: JSON.stringify(bill),
+  });
+export const adminDeleteBill = (id) => fetchJson(`/admin/bills/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+export const adminListSlips = () => fetchJson("/admin/driver-slips");
+export const adminGetSlip = (id) => fetchJson(`/admin/driver-slips/${encodeURIComponent(id)}`);
+export const adminSaveSlip = (slip) =>
+  fetchJson(slip.id ? `/admin/driver-slips/${encodeURIComponent(slip.id)}` : "/admin/driver-slips", {
+    method: slip.id ? "PUT" : "POST",
+    body: JSON.stringify(slip),
+  });
+export const adminDeleteSlip = (id) => fetchJson(`/admin/driver-slips/${encodeURIComponent(id)}`, { method: "DELETE" });

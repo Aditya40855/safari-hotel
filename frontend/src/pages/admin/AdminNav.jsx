@@ -5,6 +5,8 @@ import { NavLink } from "react-router-dom";
 const TABS = [
   { to: "/admin/bookings", label: "Bookings" },
   { to: "/admin/booking-requests", label: "Trip plans" },
+  { to: "/admin/bills", label: "Bills" },
+  { to: "/admin/driver-slips", label: "Driver slips" },
   { to: "/admin/inventory", label: "Inventory" },
   { to: "/admin/sightings", label: "Sightings" },
   { to: "/admin/gallery", label: "Gallery" },

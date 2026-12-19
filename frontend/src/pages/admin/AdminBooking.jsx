@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking, adminSendReviewRequest } from "../../lib/api";
+import { Link } from "react-router-dom";
 import AdminNav from "./AdminNav";
 
 // Dates arrive as "2026-12-20". Compare them as text against today's local date.
@@ -452,6 +453,12 @@ function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, bu
                 ) : (
                   <button type="button" disabled={busy} onClick={() => onCancel(b)} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:text-red-700">Cancel booking</button>
                 )}
+              </>
+            )}
+            {b.status === "confirmed" && (
+              <>
+                <Link to={`/admin/bills/new?booking=${b.id}`} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50">🧾 Make bill</Link>
+                {isSafari && <Link to={`/admin/driver-slips/new?booking=${b.id}`} className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50">🚙 Driver slip</Link>}
               </>
             )}
             {b.review_request_sent_at && <span className="text-xs text-gray-500">Review asked {bookedAgo(b.review_request_sent_at)}</span>}
