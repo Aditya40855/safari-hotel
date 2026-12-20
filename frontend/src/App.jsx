@@ -45,7 +45,10 @@ const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
 const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminEmail = lazy(() => import("./pages/admin/AdminEmail"));
-const AdminIndexing = lazy(() => import("./pages/admin/AdminIndexing"));
+const AdminSearch = lazy(() => import("./pages/admin/AdminSearch"));
+const AdminTheme = lazy(() => import("./pages/admin/AdminTheme"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminBills = lazy(() => import("./pages/admin/AdminBills"));
 const AdminBillEditor = lazy(() => import("./pages/admin/AdminBillEditor"));
 const AdminDriverSlips = lazy(() => import("./pages/admin/AdminDriverSlips"));
@@ -123,10 +126,11 @@ export default function App() {
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
     <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip">
-      <Header />
+      {/* Admin screens have their own frame (pages/admin/AdminLayout.jsx). */}
+      {!isAdminPage && <Header />}
       
       {/* data-clarity-mask: Microsoft Clarity records no text on private pages */}
-      <main className="pt-20 flex-grow" data-clarity-mask={isPrivatePage ? "true" : undefined}>
+      <main className={`${isAdminPage ? "" : "pt-20"} flex-grow`} data-clarity-mask={isPrivatePage ? "true" : undefined}>
         <Suspense fallback={<Loading />}>
           <Routes>
             {/* Home and SEO pages load instantly */}
@@ -251,27 +255,30 @@ export default function App() {
             <Route path="/price-calculator" element={<PriceCalculator />} />
             {/* Protected routes */}
             <Route path="/bookings" element={<RequireAuth><Dashboard /></RequireAuth>} />
-            <Route path="/admin/bookings" element={<RequireAuth><AdminBookings /></RequireAuth>} />
-            <Route path="/admin/inventory" element={<RequireAuth><AdminInventory /></RequireAuth>} />
-            <Route path="/admin/sightings" element={<RequireAuth><AdminSightings /></RequireAuth>} />
-            <Route path="/admin/gallery" element={<RequireAuth><AdminGallery /></RequireAuth>} />
-            <Route path="/admin/reviews" element={<RequireAuth><AdminReviews /></RequireAuth>} />
-            <Route path="/admin/email" element={<RequireAuth><AdminEmail /></RequireAuth>} />
-            <Route path="/admin/indexing" element={<RequireAuth><AdminIndexing /></RequireAuth>} />
-            <Route path="/admin/bills" element={<RequireAuth><AdminBills /></RequireAuth>} />
-            <Route path="/admin/bills/new" element={<RequireAuth><AdminBillEditor key="new-bill" /></RequireAuth>} />
-            <Route path="/admin/bills/:id" element={<RequireAuth><AdminBillEditor key="edit-bill" /></RequireAuth>} />
-            <Route path="/admin/driver-slips" element={<RequireAuth><AdminDriverSlips /></RequireAuth>} />
-            <Route path="/admin/driver-slips/new" element={<RequireAuth><AdminSlipEditor key="new-slip" /></RequireAuth>} />
-            <Route path="/admin/driver-slips/:id" element={<RequireAuth><AdminSlipEditor key="edit-slip" /></RequireAuth>} />
-            <Route path="/admin/hotels/new" element={<RequireAuth><AdminAddHotel /></RequireAuth>} />
-            <Route path="/admin/safaris/new" element={<RequireAuth><AdminAddSafari /></RequireAuth>} />
-            <Route path="/admin/hotels/:id/edit" element={<RequireAuth><AdminAddHotel key="edit-hotel" /></RequireAuth>} />
-            <Route path="/admin/safaris/:id/edit" element={<RequireAuth><AdminAddSafari key="edit-safari" /></RequireAuth>} />
-            <Route
-  path="/admin/booking-requests"
-  element={<RequireAuth><AdminBookingRequests /></RequireAuth>}
-/>
+            {/* Admin: one frame (sidebar + phone menu) around every screen */}
+            <Route path="/admin" element={<RequireAuth><AdminLayout /></RequireAuth>}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="bookings" element={<AdminBookings />} />
+              <Route path="booking-requests" element={<AdminBookingRequests />} />
+              <Route path="bills" element={<AdminBills />} />
+              <Route path="bills/new" element={<AdminBillEditor key="new-bill" />} />
+              <Route path="bills/:id" element={<AdminBillEditor key="edit-bill" />} />
+              <Route path="driver-slips" element={<AdminDriverSlips />} />
+              <Route path="driver-slips/new" element={<AdminSlipEditor key="new-slip" />} />
+              <Route path="driver-slips/:id" element={<AdminSlipEditor key="edit-slip" />} />
+              <Route path="theme" element={<AdminTheme />} />
+              <Route path="inventory" element={<AdminInventory />} />
+              <Route path="hotels/new" element={<AdminAddHotel />} />
+              <Route path="safaris/new" element={<AdminAddSafari />} />
+              <Route path="hotels/:id/edit" element={<AdminAddHotel key="edit-hotel" />} />
+              <Route path="safaris/:id/edit" element={<AdminAddSafari key="edit-safari" />} />
+              <Route path="sightings" element={<AdminSightings />} />
+              <Route path="gallery" element={<AdminGallery />} />
+              <Route path="reviews" element={<AdminReviews />} />
+              <Route path="search" element={<AdminSearch />} />
+              <Route path="indexing" element={<Navigate to="/admin/search#indexing" replace />} />
+              <Route path="email" element={<AdminEmail />} />
+            </Route>
           </Routes>
         </Suspense>
       </main>

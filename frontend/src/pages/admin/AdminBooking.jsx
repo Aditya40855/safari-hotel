@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking, adminSendReviewRequest } from "../../lib/api";
 import { Link } from "react-router-dom";
-import AdminNav from "./AdminNav";
 
 // Dates arrive as "2026-12-20". Compare them as text against today's local date.
 const localDay = (offset = 0) => {
@@ -240,7 +239,6 @@ export default function AdminBookings() {
 
   return (
     <div className="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6">
-      <AdminNav />
 
       {/* Title row */}
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -260,7 +258,7 @@ export default function AdminBookings() {
       </div>
 
       {/* Search + filters */}
-      <div className="sticky top-0 z-10 -mx-3 mb-3 space-y-2 bg-sand-50/95 px-3 py-2 backdrop-blur sm:mx-0 sm:px-0">
+      <div className="sticky top-14 lg:top-0 z-10 -mx-3 mb-3 space-y-2 bg-stone-50/95 px-3 py-2 backdrop-blur sm:mx-0 sm:px-0">
         <input
           type="search"
           value={query}
@@ -344,7 +342,7 @@ export default function AdminBookings() {
 
       {/* Bulk delete bar */}
       {selecting && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-20 lg:left-64 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <span className="text-sm text-gray-600">{picked.size} selected</span>
             <button

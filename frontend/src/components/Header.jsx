@@ -90,7 +90,7 @@ export default function Header() {
               ))}
               {user?.is_admin && (
                 <li>
-                  <Link to="/admin/bookings" rel="nofollow" title="Admin" aria-label="Admin" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 xl:px-3">
+                  <Link to="/admin" rel="nofollow" title="Admin" aria-label="Admin" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 xl:px-3">
                     <Shield size={17} aria-hidden="true" />
                   </Link>
                 </li>
@@ -158,7 +158,7 @@ export default function Header() {
               ))}
               {user?.is_admin && (
                 <li>
-                  <Link to="/admin/bookings" rel="nofollow" className="flex items-center gap-3 rounded-2xl bg-white px-4 py-4 font-semibold text-rose-600 ring-1 ring-stone-200/70">
+                  <Link to="/admin" rel="nofollow" className="flex items-center gap-3 rounded-2xl bg-white px-4 py-4 font-semibold text-rose-600 ring-1 ring-stone-200/70">
                     <Shield size={19} /> Admin
                   </Link>
                 </li>

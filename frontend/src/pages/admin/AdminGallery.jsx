@@ -5,7 +5,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Camera, Clapperboard, Youtube, Star, Trash2, Pencil, Loader2, AlertTriangle, Check, X, Upload } from "lucide-react";
-import AdminNav from "./AdminNav";
 import { resolveImageSrc } from "../../components/SafeImage";
 import {
   adminGetGallery, adminUploadGallery, adminAddGalleryYoutube, adminUpdateGallery, adminDeleteGallery,
@@ -424,7 +423,6 @@ export default function AdminGallery() {
 
   return (
     <div className="mx-auto max-w-3xl p-3 sm:p-6">
-      <AdminNav />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold">Gallery</h1>
         <div className="flex gap-3 text-sm font-semibold text-orange-700">

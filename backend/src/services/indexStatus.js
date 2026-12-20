@@ -228,3 +228,7 @@ module.exports = function startIndexReport({ db, istDate, istHour }) {
     reportText,
   };
 };
+
+// Shared with services/searchPerformance.js (same key, same read-only scope).
+module.exports.config = config;
+module.exports.accessToken = accessToken;

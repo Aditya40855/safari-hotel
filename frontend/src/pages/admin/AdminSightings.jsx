@@ -2,7 +2,6 @@
 // first. The public page is rebuilt automatically within a few minutes.
 import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import AdminNav from "./AdminNav";
 import ImageUploader from "../../components/ImageUploader";
 import { resolveImageSrc } from "../../components/SafeImage";
 import { getSightings, adminCreateSighting, adminDeleteSighting } from "../../lib/api";
@@ -61,7 +60,6 @@ export default function AdminSightings() {
 
   return (
     <div className="mx-auto max-w-3xl p-3 sm:p-6">
-      <AdminNav />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold">Recent sightings</h1>
         <Link to="/sightings" className="text-sm font-semibold text-orange-700 underline">View public page</Link>

@@ -4,7 +4,6 @@ import {
   adminUpdateBookingRequestStatus,
   adminDeleteBookingRequest,
 } from "../../lib/api";
-import AdminNav from "./AdminNav";
 
 // Trip plans sent from the price calculator.
 // Field names come from mapBookingRequest() in backend/src/server.js.
@@ -146,7 +145,6 @@ export default function AdminBookingRequests() {
 
   return (
     <div className="mx-auto max-w-6xl px-3 pb-28 pt-4 sm:px-6 sm:pt-6">
-      <AdminNav />
 
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
@@ -284,7 +282,7 @@ export default function AdminBookingRequests() {
       )}
 
       {selecting && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-20 lg:left-64 border-t border-gray-200 bg-white/95 px-4 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <span className="text-sm text-gray-600">{picked.size} selected</span>
             <button

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Download, FileText, Loader2, MapPin, MessageCircle, Pencil, Plus, Search, Send, Trash2, Truck, Users } from "lucide-react";
-import AdminNav from "./AdminNav";
 import { adminDeleteSlip, adminListSlips } from "../../lib/api";
 import { SLOTS, fmtDate, fmtTime, todayYmd, digits, toTimeInput } from "../../lib/billing";
 import { downloadPdf, sharePdf, whatsappLink, slipMessage, loadPdfAssets } from "../../lib/billPdf";
@@ -82,7 +81,6 @@ export default function AdminDriverSlips() {
 
   return (
     <PageShell>
-      <AdminNav />
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
