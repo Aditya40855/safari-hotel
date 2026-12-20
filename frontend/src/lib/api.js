@@ -597,8 +597,9 @@ export const adminSearchSummary = () => fetchJson("/admin/search/summary");
 export const adminSearchPerformance = (days = 28, refresh) => fetchJson(`/admin/search/performance?days=${days}&${q(refresh)}`);
 export const adminSearchSitemaps = (refresh) => fetchJson(`/admin/search/sitemaps?${q(refresh)}`);
 
-// Home page theme: public (the home page) and Admin > Home theme.
-export const getSiteTheme = () => fetchJson("/site/theme", { skipAuth: true });
+// Site themes: public (every page: which theme each page group has today)
+// and Admin > Site themes.
+export const getSiteThemes = () => fetchJson("/site/themes", { skipAuth: true });
 export const adminListThemes = () => fetchJson("/admin/themes");
 export const adminSaveTheme = (t) =>
   fetchJson(t.id ? `/admin/themes/${encodeURIComponent(t.id)}` : "/admin/themes", {
@@ -608,3 +609,5 @@ export const adminSaveTheme = (t) =>
 export const adminPinTheme = (id, pinned) =>
   fetchJson(`/admin/themes/${encodeURIComponent(id)}/pin`, { method: "POST", body: JSON.stringify({ pinned }) });
 export const adminDeleteTheme = (id) => fetchJson(`/admin/themes/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const adminSetThemeActive = (id, active) =>
+  fetchJson(`/admin/themes/${encodeURIComponent(id)}/active`, { method: "POST", body: JSON.stringify({ active }) });

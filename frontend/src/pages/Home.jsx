@@ -13,8 +13,9 @@ import { LatestSightings } from "../components/Sightings";
 import HomeGallery from "../components/HomeGallery";
 import { ListingCard, CardSkeleton, SectionHeading, StaysComingSoon } from "@/components/ui";
 import JawaiScene from "@/components/home/JawaiScene";
-import { useHomeTheme, ThemeRibbon, ThemeEffect, ThemeFeature } from "@/components/home/HomeTheme";
-import { presetOf } from "../lib/homeThemes";
+import { ThemeFeature } from "@/components/home/HomeTheme";
+import { usePageTheme, DecorPart } from "@/components/theme/SiteTheme";
+import { coreOf } from "../themes/core";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -142,9 +143,11 @@ export default function Home() {
   // the whole site). The month line keeps the description current: the site
   // is rebuilt when a new month starts.
   const month = monthInfo();
-  // Festive / occasion look from Admin > Home theme (null: the normal page).
-  const theme = useHomeTheme();
-  const heroSky = theme ? presetOf(theme.preset).hero : null;
+  // The home page's theme from Admin > Site themes (null: the normal page).
+  // The strip and colours come from App; the sky, its decoration and the
+  // occasion card are drawn here.
+  const theme = usePageTheme();
+  const heroSky = theme ? coreOf(theme.preset).sky : null;
 
   useEffect(() => {
     async function loadData() {
@@ -176,10 +179,9 @@ export default function Home() {
         canonical="https://www.jawaiunfiltered.com/"
       />
 
-      {theme && <ThemeRibbon theme={theme} />}
-
       {/* ============================ HERO ============================ */}
       <section
+        data-ju-dark
         className="relative isolate overflow-hidden bg-gradient-to-b from-dusk-950 via-dusk-800 to-[#7a3448] pt-12 md:pt-16"
         style={heroSky ? { backgroundImage: heroSky } : undefined}
       >
@@ -239,11 +241,11 @@ export default function Home() {
         <JawaiScene className="absolute inset-x-0 bottom-0 h-[250px] sm:h-[380px] lg:h-[460px] w-full" />
         {/* fade into page */}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#150b12]" />
-        {theme && <ThemeEffect theme={theme} className="z-[5]" />}
+        {theme && <DecorPart part="hero" theme={theme} />}
       </section>
 
-      {/* ======================= OCCASION (Admin > Home theme) ======================= */}
-      {theme && <ThemeFeature theme={theme} className="mx-auto mt-12 max-w-5xl px-4 md:mt-16 md:px-6" />}
+      {/* ======================= OCCASION (Admin > Site themes) ======================= */}
+      {theme?.show_card && theme.headline && <ThemeFeature theme={theme} className="mx-auto mt-12 max-w-5xl px-4 md:mt-16 md:px-6" />}
 
       {/* ======================= TRENDING SAFARIS ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">

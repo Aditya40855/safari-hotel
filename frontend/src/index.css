@@ -163,24 +163,7 @@
   }
   .ju-dust-wrap { opacity: 0; }
   .ju-reveal { opacity: 1; transform: none; transition: none; }
-  .ju-fx { display: none; }
 }
-
-/* ---------- Home theme light effects (components/home/HomeTheme.jsx) ---------- */
-/* .ju-fx-col is as tall as the hero, so translateY(100%) carries a flake
-   from the top edge to the bottom edge. Transform / opacity only. */
-@keyframes ju-fx-fall { from { transform: translate3d(0, -12%, 0); } to { transform: translate3d(0, 100%, 0); } }
-@keyframes ju-fx-sway { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
-@keyframes ju-fx-spin { to { transform: rotate3d(1, 1, 0, 360deg); } }
-@keyframes ju-fx-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1); } }
-@keyframes ju-fx-bloom { 0% { opacity: 0; transform: scale(0.5); } 40% { opacity: 0.45; } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes ju-fx-kite { from { transform: translate(-14px, 6px) rotate(-8deg); } to { transform: translate(14px, -8px) rotate(8deg); } }
-.ju-fx-col { position: absolute; top: 0; bottom: 0; animation: ju-fx-fall linear infinite; will-change: transform; }
-.ju-fx-sway { animation: ju-fx-sway ease-in-out infinite; }
-.ju-fx-spin { animation: ju-fx-spin linear infinite; }
-.ju-fx-twinkle { animation: ju-fx-twinkle ease-in-out infinite; }
-.ju-fx-bloom { animation: ju-fx-bloom ease-in-out infinite; }
-.ju-fx-kite { animation: ju-fx-kite ease-in-out infinite alternate; transform-origin: 50% 0; }
 
 /* ---------- Shared page motion ---------- */
 @keyframes ju-lantern {

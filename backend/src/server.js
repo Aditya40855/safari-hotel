@@ -1898,7 +1898,7 @@ app.use("/api", require("./gallery")({ db, requireAdmin, myCache, UPLOAD_DIR }))
 // Guest bills and driver slips (/api/admin/bills, /api/admin/driver-slips): see bills.js
 app.use("/api", require("./bills")({ db, requireAdmin }));
 
-// Home page theme (public /api/site/theme, Admin > Home theme): see siteTheme.js
+// Site themes (public /api/site/themes, Admin > Themes): see siteTheme.js
 const siteTheme = require("./siteTheme")({ db, requireAdmin });
 app.use("/api", siteTheme.router);
 
@@ -1907,7 +1907,7 @@ const searchPerformance = require("./services/searchPerformance")({ requireAdmin
 app.use("/api", searchPerformance.router);
 
 // Admin home: today's safaris and what is waiting (/api/admin/overview)
-app.use("/api", require("./adminOverview")({ db, requireAdmin, liveTheme: siteTheme.liveTheme, searchSummary: searchPerformance.summary }));
+app.use("/api", require("./adminOverview")({ db, requireAdmin, themeSummary: siteTheme.liveSummary, searchSummary: searchPerformance.summary }));
 
 app.delete("/api/admin/sightings/:id", requireAdmin, async (req, res) => {
   try {

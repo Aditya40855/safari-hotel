@@ -232,7 +232,7 @@ export default function PriceCalculator() {
       </Helmet>
 
       {/* ---------- Hero ---------- */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-dusk-950 via-dusk-800 to-[#7a3448] text-white">
+      <section data-ju-dark className="relative isolate overflow-hidden bg-gradient-to-b from-dusk-950 via-dusk-800 to-[#7a3448] text-white">
         <div aria-hidden className="absolute inset-x-0 top-0 h-2/3">
           {STARS.map(([x, y], i) => (
             <span key={i} className="ju-star absolute h-[2px] w-[2px] rounded-full bg-white" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 5) * 0.7}s` }} />

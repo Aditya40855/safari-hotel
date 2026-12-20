@@ -73,22 +73,24 @@ async function liveRows(kind) {
     return null;
   }
 }
-// Home page theme (Admin > Home theme): an object, not a list. If it cannot
-// be loaded, none is baked in and the page asks for it in the browser (the
+// Site themes (Admin > Site themes): which theme each page group has today.
+// Baked into every page, so the strip and colours are in the HTML. If they
+// cannot be loaded, none are baked in and the pages ask in the browser (the
 // message must not say "could not load": rebuild-site.sh refuses to publish
 // a build that does, and a missing theme is no reason to hold back the site).
-async function liveTheme() {
+async function liveThemes() {
   try {
-    const res = await fetch(`${API}/site/theme`, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${API}/site/themes`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    return json && typeof json === "object" ? json.theme || null : null;
+    if (!json || typeof json !== "object" || !json.pages) throw new Error("unexpected answer");
+    return { pages: json.pages, themes: json.themes || {} };
   } catch (e) {
-    console.warn(`home theme not baked in (${e.message})`);
+    console.warn(`site themes not baked in (${e.message})`);
     return undefined;
   }
 }
-const homeTheme = await liveTheme();
+const siteThemes = await liveThemes();
 const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews"), gallery: await liveRows("gallery") };
 
 // Sightings grouped by month ("2026-12" -> posts), newest month first.
@@ -113,14 +115,10 @@ const PAGE_DATA = {
     ? { sightings: live.sightings.slice(0, 60), sightingMonths: MONTH_KEYS.map((k) => [k, sightingMonths.get(k).length]) }
     : null,
   // Homepage shows the first 4 of each, the newest guest reviews and sightings
-  // plus the live home theme (theme: null = the normal look)
-  "/": (live.safaris && live.hotels) || homeTheme !== undefined
+  "/": live.safaris && live.hotels
     ? {
-      ...(live.safaris && live.hotels ? {
-        safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings,
-        ...(live.gallery ? { gallery: live.gallery.slice(0, 8), galleryCounts: [galleryPhotos.length, galleryVideos.length] } : {}),
-      } : {}),
-      ...(homeTheme !== undefined ? { theme: homeTheme } : {}),
+      safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings,
+      ...(live.gallery ? { gallery: live.gallery.slice(0, 8), galleryCounts: [galleryPhotos.length, galleryVideos.length] } : {}),
     }
     : null,
 };
@@ -215,6 +213,12 @@ const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry
 const BUILD_MONTH = process.env.BUILD_MONTH || new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 7);
 globalThis.__JU_MONTH__ = BUILD_MONTH;
 const monthScript = `<script>window.__JU_MONTH__="${BUILD_MONTH}"</script>`;
+// Today's themes for every page group, the same in every page, so moving to
+// another page shows its theme at once. Each page's own strip is part of its
+// HTML (and so of its fingerprint); this list is not, or a theme on one page
+// would mark every page as changed.
+globalThis.__JU_THEMES__ = siteThemes;
+const themesScript = siteThemes ? `<script>window.__JU_THEMES__=${JSON.stringify(siteThemes).replace(/</g, "\\u003c")}</script>` : "";
 
 let ok = 0;
 for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES]) {
@@ -250,7 +254,7 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUT
   if (!head.includes('property="og:image"')) {
     page = page.replace("</head>", `    <meta property="og:image" content="${DEFAULT_SHARE_IMAGE}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${DEFAULT_SHARE_IMAGE}"/>\n  </head>`);
   }
-  page = page.replace("</head>", `    ${head}\n    ${monthScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
+  page = page.replace("</head>", `    ${head}\n    ${monthScript}${themesScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
   const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, page);

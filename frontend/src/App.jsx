@@ -8,6 +8,9 @@ import Footer from "./components/Footer";
 import RequireAuth from "./components/RequireAuth";
 import Loading from "./components/Loading";
 import ContactHub from './components/ContactHub'; // <--- Ensure this path is correct
+// Site themes (Admin > Site themes): strip, colours and decoration per page
+import { useSiteThemes, themeFor, PageThemeContext, ThemeStrip, FooterScene, DecorPart } from "./components/theme/SiteTheme";
+import { pageGroupOf, themeVars } from "./themes/core";
 const Home = lazy(() => import("./pages/Home"));
 const FAQPage = lazy(() => import("./pages/SEO/Header_Faq"));
 const LegalPages = lazy(() => import("./pages/LegalPages"));
@@ -122,15 +125,22 @@ export default function App() {
   // Admin pages are work screens: no marketing footer or floating chat buttons.
   const isAdminPage = location.pathname.startsWith("/admin");
   const isPrivatePage = /^\/(admin|login|signup|bookings)/.test(location.pathname);
+  // This page's theme (none on admin, login and account pages).
+  const themes = useSiteThemes();
+  const group = pageGroupOf(location.pathname);
+  const theme = themeFor(themes, group);
 
   return (
     /* Added 'relative' and 'overflow-x-hidden' to ensure fixed elements stay in view */
-    <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip">
+    <PageThemeContext.Provider value={theme}>
+    <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip" style={themeVars(theme)}>
       {/* Admin screens have their own frame (pages/admin/AdminLayout.jsx). */}
       {!isAdminPage && <Header />}
       
       {/* data-clarity-mask: Microsoft Clarity records no text on private pages */}
-      <main className={`${isAdminPage ? "" : "pt-20"} flex-grow`} data-clarity-mask={isPrivatePage ? "true" : undefined}>
+      <main className={`${isAdminPage ? "" : "pt-20"} relative flex-grow`} data-clarity-mask={isPrivatePage ? "true" : undefined}>
+        <ThemeStrip theme={theme} />
+        {group !== "home" && <DecorPart part="fx" theme={theme} />}
         <Suspense fallback={<Loading />}>
           <Routes>
             {/* Home and SEO pages load instantly */}
@@ -281,8 +291,11 @@ export default function App() {
             </Route>
           </Routes>
         </Suspense>
+        {/* margin sketches: on the home page, below the hero */}
+        {theme?.decor === "full" && <DecorPart part="gutters" theme={theme} />}
       </main>
 
+      {!hideFooter && !isAdminPage && <FooterScene theme={theme} />}
       {!hideFooter && !isAdminPage && <Footer />}
 
       {/* CRITICAL: ContactHub must be OUTSIDE Suspense/Routes.
@@ -291,5 +304,6 @@ export default function App() {
       {/* The price calculator has its own bottom bar with WhatsApp and Call. */}
       {!hideFooter && !isAdminPage && <ContactHub />}
     </div>
+    </PageThemeContext.Provider>
   );
 }

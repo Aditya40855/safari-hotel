@@ -9,8 +9,8 @@
 # Runs as the jawai user (same owner as the site files):
 #   /etc/cron.d/jawai-rebuild:  */5 * * * * jawai /usr/local/bin/jawai-rebuild-site
 #     -> rebuilds only if /api/safaris, /api/hotels, /api/sightings, /api/reviews (approved) or /api/gallery changed,
-#        or a new month started (month-aware page text), or the home theme changed
-#        (/api/site/theme: Admin > Home theme, including a scheduled theme starting or ending)
+#        or a new month started (month-aware page text), or the site themes changed
+#        (/api/site/themes: Admin > Site themes, including a scheduled theme starting or ending)
 #   jawai-rebuild-site --force   (used by deploys: always rebuild and publish)
 #
 # (Paths can be overridden with environment variables, for testing.)
@@ -66,9 +66,11 @@ listings=$(curl -fsS --max-time 20 "$API/safaris" && curl -fsS --max-time 20 "$A
 # text ("Jawai this month", safari timings), so the first run of a new month
 # rebuilds the whole site even if no listing changed.
 month=$(TZ=Asia/Kolkata date +%Y-%m)
-# The live home theme (Admin > Home theme). Optional: a backend without the
-# endpoint, or a failed call, must not stop the rebuilds.
-theme=$(curl -fsS --max-time 10 "$API/site/theme" 2>/dev/null || echo "-")
+# The themes live on each page today (Admin > Site themes), without the date
+# (that changes every day; the themes only when one starts, ends or is edited).
+# Optional: a backend without the endpoint, or a failed call, must not stop
+# the rebuilds.
+theme=$(curl -fsS --max-time 10 "$API/site/themes" 2>/dev/null | sed -E 's/"date":"[0-9-]+",?//' || echo "-")
 hash=$(printf "%s|%s|%s" "$month" "$theme" "$listings" | sha256sum | cut -d' ' -f1)
 if [ "$FORCE" = 0 ] && [ "$hash" = "$(cat "$STATE/listings.sha" 2>/dev/null)" ]; then
   exit 0

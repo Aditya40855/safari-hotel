@@ -1,0 +1,109 @@
+/* Site theme decoration (themes/Decor.jsx, themes/Motif.jsx). Loaded with
+   the decoration code, only when a page has a theme. Moving things use
+   transform and opacity, and stop while off screen (.ju-paused) or when the
+   visitor prefers less motion. */
+
+.ju-paused, .ju-paused * { animation-play-state: paused !important; }
+
+/* ---- small part animations inside a sketch (Motif.jsx) ---- */
+.ju-a-wag, .ju-a-wag2, .ju-a-wag3 { transform-box: fill-box; animation: ju-wag 3.4s ease-in-out infinite; }
+.ju-a-wag { transform-origin: 0 0; }
+.ju-a-wag2 { transform-origin: 100% 0; }
+.ju-a-wag3 { transform-origin: 0 100%; }
+@keyframes ju-wag { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(7deg); } 62% { transform: rotate(-4deg); } }
+.ju-a-blink { transform-box: fill-box; transform-origin: center; animation: ju-blink 5.5s infinite; }
+@keyframes ju-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+.ju-a-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: ju-flicker2 1.3s ease-in-out infinite alternate; }
+@keyframes ju-flicker2 { 0% { transform: scale(1, 1); } 50% { transform: scale(0.9, 1.1); } 100% { transform: scale(1.06, 0.93); opacity: 0.85; } }
+.ju-a-spin { transform-box: fill-box; transform-origin: center; animation: ju-turn 48s linear infinite; }
+.ju-a-twinkle { transform-box: fill-box; transform-origin: center; animation: ju-tw 2.8s ease-in-out infinite; }
+@keyframes ju-turn { to { transform: rotate(360deg); } }
+@keyframes ju-tw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+
+/* ---- sketch drawing itself in (looks with draw: true) ---- */
+.ju-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.ju-in .ju-draw { animation: ju-drawon 1.7s cubic-bezier(0.45, 0.1, 0.2, 1) forwards; }
+@keyframes ju-drawon { to { stroke-dashoffset: 0; } }
+
+/* ---- margin sketches: fade in when scrolled to, then drift ---- */
+.ju-doodle { opacity: 0; transform: translateY(14px) scale(0.94); transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ju-doodle.ju-in { opacity: 1; transform: none; }
+.ju-float { animation: ju-float 7s ease-in-out infinite; }
+.ju-sway { animation: ju-sway 6.5s ease-in-out infinite; transform-origin: 50% 10%; }
+.ju-bob { animation: ju-bob 5s ease-in-out infinite; }
+@keyframes ju-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-9px) rotate(calc(var(--r, 0deg) + 2deg)); } }
+@keyframes ju-sway { 0%, 100% { transform: rotate(calc(var(--r, 0deg) - 3deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 3deg)); } }
+@keyframes ju-bob { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(6px) rotate(var(--r, 0deg)); } }
+
+/* ---- garland under the strip ---- */
+.ju-g-tw { animation: ju-gtw 2.6s ease-in-out infinite; }
+@keyframes ju-gtw { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.ju-g-swing { transform-box: fill-box; transform-origin: 50% 0; animation: ju-gswing 3.8s ease-in-out infinite; }
+@keyframes ju-gswing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.ju-g-neon { animation: ju-gneon 7s steps(1) infinite; }
+@keyframes ju-gneon { 0%, 17%, 23%, 61%, 65%, 100% { opacity: 1; } 19%, 21%, 63% { opacity: 0.35; } }
+.ju-g-walk { opacity: 0; animation: ju-gwalk var(--walk, 10s) linear infinite; }
+@keyframes ju-gwalk { 0% { opacity: 0; } 2% { opacity: 0.7; } 34% { opacity: 0.7; } 46%, 100% { opacity: 0; } }
+.ju-mascot { transform-origin: 50% 100%; animation: ju-breathe 4.5s ease-in-out infinite; }
+@keyframes ju-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.03); } }
+
+/* ---- light effects ---- */
+.ju-p { position: absolute; left: 0; top: 0; will-change: transform; }
+.ju-p-col { position: absolute; top: 0; bottom: 0; will-change: transform; }
+.ju-p-fall { animation: ju-pfall linear infinite; }
+.ju-p-step { animation: ju-pfall steps(16) infinite; }
+.ju-p-rise { animation: ju-prise linear infinite; }
+@keyframes ju-pfall { from { transform: translate3d(0, -10%, 0); } to { transform: translate3d(0, 100%, 0); } }
+@keyframes ju-prise { from { transform: translate3d(0, 100%, 0); } to { transform: translate3d(0, -14%, 0); } }
+.ju-p-sway { animation: ju-psway ease-in-out infinite alternate; }
+@keyframes ju-psway { from { transform: translateX(-11px) rotate(-10deg); } to { transform: translateX(11px) rotate(10deg); } }
+.ju-p-spin { animation: ju-pspin linear infinite; }
+@keyframes ju-pspin { to { transform: rotate3d(1, 1, 0, 360deg); } }
+.ju-p-turn { animation: ju-turn linear infinite; }
+.ju-p-tw { animation: ju-ptw ease-in-out infinite; }
+@keyframes ju-ptw { 0%, 100% { opacity: 0.12; transform: scale(0.55); } 50% { opacity: 1; transform: scale(1); } }
+.ju-p-bloom { animation: ju-pbloom ease-in-out infinite; }
+@keyframes ju-pbloom { 0% { opacity: 0; transform: scale(0.5); } 40% { opacity: 0.45; } 100% { opacity: 0; transform: scale(1.25); } }
+.ju-p-kite { animation: ju-pkite ease-in-out infinite alternate; transform-origin: 50% 0; }
+@keyframes ju-pkite { from { transform: translate(-14px, 6px) rotate(-8deg); } to { transform: translate(14px, -8px) rotate(8deg); } }
+.ju-p-drift { animation: ju-pdrift ease-in-out infinite; }
+@keyframes ju-pdrift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+  25% { transform: translate(var(--dx, 20px), calc(var(--dy, 14px) * -1)); opacity: 1; }
+  50% { transform: translate(calc(var(--dx, 20px) * 1.5), var(--dy, 14px)); opacity: 0.45; }
+  75% { transform: translate(calc(var(--dx, 20px) * -0.6), calc(var(--dy, 14px) * 0.5)); opacity: 1; }
+}
+.ju-p-speed { animation: ju-pspeed ease-out infinite; }
+@keyframes ju-pspeed {
+  0% { transform: scaleX(0); opacity: 0; }
+  10% { opacity: 0.9; }
+  38% { transform: scaleX(1); opacity: 0.6; }
+  62%, 100% { transform: scaleX(1); opacity: 0; }
+}
+.ju-p-track { position: absolute; left: 0; width: 100%; animation: ju-pfly linear infinite; will-change: transform; }
+@keyframes ju-pfly { from { transform: translateX(-14%); } to { transform: translateX(104%); } }
+.ju-p-flap { animation: ju-pflap 0.45s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+@keyframes ju-pflap { from { transform: scaleY(1); } to { transform: scaleY(0.3); } }
+.ju-p-eyes { opacity: 0; animation: ju-peyes ease-in-out infinite; }
+@keyframes ju-peyes {
+  0%, 52%, 100% { opacity: 0; transform: scaleY(1); }
+  10%, 40% { opacity: 1; transform: scaleY(1); }
+  24% { opacity: 1; transform: scaleY(1); }
+  25.5% { transform: scaleY(0.1); }
+  27% { transform: scaleY(1); }
+}
+
+/* ---- landscape over the footer ---- */
+.ju-s-drive { animation: ju-sdrive 34s linear infinite; }
+@keyframes ju-sdrive { from { transform: translateX(-12%); } to { transform: translateX(104%); } }
+.ju-s-bump { animation: ju-sbump 0.8s ease-in-out infinite; }
+@keyframes ju-sbump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.ju-s-shimmer { animation: ju-sshimmer 4.5s ease-in-out infinite; }
+@keyframes ju-sshimmer { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ju-decor, .ju-decor * { animation: none !important; transition: none !important; }
+  .ju-decor .ju-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .ju-decor .ju-doodle, .ju-decor .ju-g-walk { opacity: 1; transform: none; }
+  .ju-particles { display: none !important; }
+}
