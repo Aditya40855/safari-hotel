@@ -1,10 +1,10 @@
-// PDFs for Admin > Bills (A4 guest bill) and Admin > Driver slips (small A6
+// PDFs for Admin > Bills (phone-shaped guest bill) and Admin > Driver slips (small A6
 // slip a driver reads on a phone). Drawn in the browser with jsPDF, which is
 // loaded only when a PDF is first made, so it never slows the public site.
 //
 // Fonts: Noto Sans (body, has the ₹ sign) and Fraunces (brand headline), both
 // SIL Open Font License, cut down to Latin + ₹ in /public/fonts/pdf/.
-import { PHONE_DISPLAY, EMAIL, ADDRESS } from "./contact";
+import { PHONE_DISPLAY, EMAIL, ADDRESS, LOCAL_REGION } from "./contact";
 import {
   SLOTS, PAY_MODES, fmtDate, fmtDateShort, fmtTime, inr, billTotals, amountInWords,
   guestsText, pdfName, digits, intlPhone, downloadBlob,
@@ -46,12 +46,10 @@ export function loadPdfAssets() {
     }).then(toBase64);
     assetsPromise = Promise.all([
       import("jspdf"),
-      import("jspdf-autotable"),
       Promise.all(Object.keys(FONT_FILES).map((f) => fetchB64(`/fonts/pdf/${f}`).then((b64) => [f, b64]))),
       fetchB64("/android-chrome-192x192.png"),
-    ]).then(([jspdf, autotable, fonts, logo]) => ({
+    ]).then(([jspdf, fonts, logo]) => ({
       jsPDF: jspdf.jsPDF,
-      autoTable: autotable.autoTable || autotable.default,
       fonts,
       logo: `data:image/png;base64,${logo}`,
     })).catch((e) => {
@@ -62,6 +60,16 @@ export function loadPdfAssets() {
   return assetsPromise;
 }
 
+function makeDoc(a, format) {
+  const doc = new a.jsPDF({ unit: "mm", format, compress: true });
+  for (const [file, b64] of a.fonts) {
+    doc.addFileToVFS(file, b64);
+    doc.addFont(file, ...FONT_FILES[file]);
+  }
+  doc.setLineHeightFactor(1.3);
+  return doc;
+}
+
 async function newDoc(format) {
   const a = await loadPdfAssets();
   const doc = new a.jsPDF({ unit: "mm", format, compress: true });
@@ -70,7 +78,7 @@ async function newDoc(format) {
     doc.addFont(file, ...FONT_FILES[file]);
   }
   doc.setLineHeightFactor(1.3);
-  return { doc, logo: a.logo, autoTable: a.autoTable };
+  return { doc, logo: a.logo };
 }
 
 // Small drawing helpers bound to one document.
@@ -90,7 +98,9 @@ function pen(doc) {
     label: (text, x, y, color = ACCENT, size = 6.8, opts = {}) => {
       font("NotoSans", size, color, "bold");
       doc.setCharSpace(0.45);
-      doc.text(text.toUpperCase(), x, y, opts);
+      // jsPDF leaves letter spacing out when aligning right: shift it back in.
+      const shift = opts.align === "right" ? 0.45 * (text.length - 1) : 0;
+      doc.text(text.toUpperCase(), x - shift, y, opts);
       doc.setCharSpace(0);
     },
     // Height in mm of `lines` lines at the current font size.
@@ -106,231 +116,271 @@ const prettyPhone = (v) => {
 };
 
 // ============================================================================
-// Guest bill (A4)
+// Guest bill: a phone-shaped page (100 mm wide, as tall as the bill needs),
+// so it reads without zooming when the guest opens it on WhatsApp.
 // ============================================================================
+const BILL_W = 100;
+
 export async function buildBillPdf(bill) {
-  const { doc, logo, autoTable } = await newDoc("a4");
+  const a = await loadPdfAssets();
+  // First pass on a very tall page only measures the height; the second
+  // draws it on a page cut to fit.
+  const height = drawBill(makeDoc(a, [BILL_W, 3000]), a.logo, bill);
+  const doc = makeDoc(a, [BILL_W, Math.ceil(height)]);
+  drawBill(doc, a.logo, bill);
+  return doc.output("blob");
+}
+
+const STATUS_STYLE = {
+  paid: { text: "PAID", fg: GREEN, bg: [220, 252, 231] },
+  partly: { text: "PART PAID", fg: [180, 83, 9], bg: [254, 243, 199] },
+  due: { text: "PAYMENT DUE", fg: [190, 18, 60], bg: [255, 228, 230] },
+};
+
+// Draws the bill and returns the height it used (mm).
+function drawBill(doc, logo, bill) {
   const p = pen(doc);
-  const W = 210, H = 297, M = 16, R = W - M;
+  const W = BILL_W, M = 7, R = W - M, CW = R - M;
   const t = billTotals(bill);
   const number = bill.bill_no || "DRAFT";
+  const items = Array.isArray(bill.items) ? bill.items : [];
 
   doc.setProperties({ title: `Bill ${number} - ${bill.guest_name || ""}`, author: "Jawai Unfiltered", creator: "Jawai Unfiltered" });
 
-  // ---- Header band ----------------------------------------------------------
-  doc.setFillColor(...BLACK);
-  doc.rect(0, 0, W, 40, "F");
-  doc.addImage(logo, "PNG", M, 11, 18, 18);
-  p.serif(21, [255, 255, 255]);
-  doc.text("Jawai Unfiltered", M + 23, 20.5);
-  p.body(8.5, [190, 186, 182]);
-  doc.text("Leopard safaris & stays · Jawai, Rajasthan", M + 23, 26.8);
+  const hr = (yy, x1 = M, x2 = R) => {
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.25);
+    doc.line(x1, yy, x2, yy);
+  };
 
-  p.serif(24, [255, 255, 255]);
-  doc.text("Bill", R, 20.5, { align: "right" });
-  p.body(8.5, [190, 186, 182]);
-  doc.text(`No.  ${number}`, R, 26.8, { align: "right" });
-  doc.text(`Date  ${fmtDateShort(bill.bill_date)}`, R, 31.6, { align: "right" });
+  // White page (phone viewers in dark mode would otherwise show it dark).
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, W, doc.internal.pageSize.getHeight(), "F");
 
+  // ---- Brand ---------------------------------------------------------------
   doc.setFillColor(...ACCENT);
-  doc.rect(0, 40, W, 1.4, "F");
+  doc.rect(0, 0, W, 1.6, "F");
+  let y = 8;
+  doc.addImage(logo, "PNG", M, y, 12, 12);
+  p.serif(14.5);
+  doc.text("Jawai Unfiltered", M + 15, y + 5.4);
+  p.body(6.9, MUTED);
+  doc.text("Local leopard safaris & stays", M + 15, y + 9.4);
+  p.semi(6.9, ACCENT);
+  doc.text(`Jawai, ${LOCAL_REGION}`, M + 15, y + 12.6);
+  y += 18;
+  hr(y);
 
-  // ---- Our contact line ---------------------------------------------------------
-  p.body(7.8, MUTED);
-  const contact = `${PHONE_DISPLAY}   ·   ${EMAIL}   ·   ${SITE}   ·   ${ADDRESS}`;
-  doc.text(doc.splitTextToSize(contact, R - M), W / 2, 48.5, { align: "center" });
+  // ---- Title + status ---------------------------------------------------------
+  y += 9;
+  p.serif(17);
+  doc.text("Bill", M, y);
+  const st = STATUS_STYLE[t.status];
+  p.bold(6.6, st.fg);
+  doc.setCharSpace(0.4);
+  const textW = doc.getTextWidth(st.text) + 0.4 * (st.text.length - 1); // with letter spacing
+  const chipW = textW + 6;
+  doc.setFillColor(...st.bg);
+  doc.roundedRect(R - chipW, y - 4.6, chipW, 6, 3, 3, "F");
+  doc.text(st.text, R - chipW + 3, y - 0.6);
+  doc.setCharSpace(0);
 
-  // ---- Billed to / Safari details cards ---------------------------------------
-  const cardY = 55;
-  const gap = 6;
-  const cw = (R - M - gap) / 2;
-  const lx = M, rx = M + cw + gap;
-
-  // Right card rows: [label, value]
-  const rows = [
-    ["Safari date", bill.safari_date ? fmtDate(bill.safari_date) : "—"],
-    ["Safari", SLOTS[bill.safari_slot] || "—"],
-    ["Pickup time", fmtTime(bill.pickup_time) || "—"],
-    ["Pickup from", bill.hotel || "—"],
-    ["Guests", guestsText(bill.guests, bill.children)],
-  ];
-  const valX = rx + 29, valW = rx + cw - 5 - valX;
+  // Bill no. / date
+  y += 7;
+  const half = M + CW / 2;
+  p.label("Bill no.", M, y, MUTED, 5.8);
+  p.label("Bill date", half, y, MUTED, 5.8);
+  y += 4.4;
   p.semi(9);
-  const rowLines = rows.map(([, v]) => doc.splitTextToSize(String(v), valW));
-  const rightH = 13 + rowLines.reduce((s, l) => s + p.lh(l.length) + 1.6, 0) + 2;
+  doc.text(number, M, y);
+  doc.text(fmtDateShort(bill.bill_date), half, y);
+  y += 6;
 
-  p.bold(12.5);
-  const nameLines = doc.splitTextToSize(bill.guest_name || "—", cw - 10);
-  const leftRows = [
-    bill.guest_phone && ["Phone", prettyPhone(bill.guest_phone)],
-    bill.guest_email && ["Email", bill.guest_email],
-  ].filter(Boolean);
-  const leftH = 13 + p.lh(nameLines.length) + 2 + leftRows.length * 9.5 + 2;
-  const cardH = Math.max(rightH, leftH, 38);
+  // ---- Cards ------------------------------------------------------------------
+  const card = (title, drawBody) => {
+    // measure by drawing into a throwaway position is costly; instead the body
+    // returns its height when called with draw = false.
+    const bodyH = drawBody(false, 0);
+    const h = bodyH + 11;
+    doc.setFillColor(...SAND);
+    doc.roundedRect(M, y, CW, h, 2.2, 2.2, "F");
+    p.label(title, M + 4, y + 5.6, ACCENT, 5.8);
+    drawBody(true, y + 10.4);
+    y += h + 3.5;
+  };
 
-  doc.setFillColor(...SAND);
-  doc.roundedRect(lx, cardY, cw, cardH, 2.5, 2.5, "F");
-  doc.roundedRect(rx, cardY, cw, cardH, 2.5, 2.5, "F");
+  // Billed to
+  card("Billed to", (draw, top) => {
+    p.bold(11);
+    const name = doc.splitTextToSize(bill.guest_name || "—", CW - 8);
+    let h = p.lh(name.length);
+    const lines = [bill.guest_phone && prettyPhone(bill.guest_phone), bill.guest_email].filter(Boolean);
+    if (draw) {
+      doc.text(name, M + 4, top + 1.2);
+      let ly = top + 1.2 + p.lh(name.length) + 0.4;
+      lines.forEach((l, i) => {
+        p.body(8, INK);
+        doc.text(l, M + 4, ly);
+        const url = i === 0 && bill.guest_phone ? `tel:+${intlPhone(bill.guest_phone)}` : `mailto:${l}`;
+        doc.link(M + 4, ly - 3, doc.getTextWidth(l), 4, { url });
+        ly += 4.4;
+      });
+    }
+    return h + lines.length * 4.4 - 1;
+  });
 
-  // Left: guest
-  p.label("Billed to", lx + 5, cardY + 8);
-  p.bold(12.5);
-  doc.text(nameLines, lx + 5, cardY + 15);
-  let ly = cardY + 15 + p.lh(nameLines.length) + 1.5;
-  for (const [k, v] of leftRows) {
-    p.body(7.5, MUTED);
-    doc.text(k, lx + 5, ly);
-    p.semi(9.2);
-    doc.text(doc.splitTextToSize(v, cw - 10)[0], lx + 5, ly + 4.4);
-    if (k === "Phone") doc.link(lx + 5, ly + 1, cw - 10, 4.6, { url: `tel:+${intlPhone(v)}` });
-    if (k === "Email") doc.link(lx + 5, ly + 1, cw - 10, 4.6, { url: `mailto:${v}` });
-    ly += 9.5;
-  }
-
-  // Right: safari details
-  p.label("Safari details", rx + 5, cardY + 8);
-  let ry = cardY + 14.5;
-  rows.forEach(([k], i) => {
-    p.body(8, MUTED);
-    doc.text(k, rx + 5, ry);
-    p.semi(9);
-    doc.text(rowLines[i], valX, ry);
-    ry += p.lh(rowLines[i].length) + 1.6;
+  // Safari details: 2 x 2 grid, then "pickup from" across
+  card("Safari details", (draw, top) => {
+    const cells = [
+      ["Date", bill.safari_date ? fmtDate(bill.safari_date) : "—"],
+      ["Safari", SLOTS[bill.safari_slot] || "—"],
+      ["Pickup time", fmtTime(bill.pickup_time) || "—"],
+      ["Guests", guestsText(bill.guests, bill.children)],
+    ];
+    p.semi(8.6);
+    const hotel = doc.splitTextToSize(bill.hotel || "—", CW - 8);
+    const rowH = 9.6;
+    if (draw) {
+      cells.forEach(([k, v], i) => {
+        const x = i % 2 ? half + 1 : M + 4;
+        const yy = top + Math.floor(i / 2) * rowH;
+        p.body(6.6, MUTED);
+        doc.text(k, x, yy);
+        p.semi(8.6);
+        doc.text(doc.splitTextToSize(v, CW / 2 - 6)[0], x, yy + 4);
+      });
+      const yy = top + 2 * rowH;
+      p.body(6.6, MUTED);
+      doc.text("Pickup from", M + 4, yy);
+      p.semi(8.6);
+      doc.text(hotel, M + 4, yy + 4);
+    }
+    return 2 * rowH + 4 + p.lh(hotel.length) - 1.5;
   });
 
   // ---- Items ------------------------------------------------------------------
-  const items = Array.isArray(bill.items) ? bill.items : [];
-  const align = { 0: "center", 2: "center", 3: "right", 4: "right" };
-  autoTable(doc, {
-    startY: cardY + cardH + 8,
-    margin: { left: M, right: M, top: 18, bottom: 26 },
-    head: [["#", "Description", "Qty", "Rate", "Amount"]],
-    body: items.map((it, i) => [
-      String(i + 1),
-      it.description,
-      String(it.qty),
-      inr(it.rate),
-      inr((Number(it.qty) || 0) * (Number(it.rate) || 0)),
-    ]),
-    theme: "plain",
-    styles: { font: "NotoSans", fontSize: 9.4, textColor: INK, cellPadding: { top: 3.2, bottom: 3.2, left: 3, right: 3 }, valign: "middle" },
-    headStyles: { fillColor: BLACK, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8 },
-    alternateRowStyles: { fillColor: SAND },
-    columnStyles: {
-      0: { cellWidth: 10, textColor: MUTED },
-      2: { cellWidth: 16 },
-      3: { cellWidth: 30 },
-      4: { cellWidth: 32, fontStyle: "bold" },
-    },
-    didParseCell: (d) => {
-      if (align[d.column.index]) d.cell.styles.halign = align[d.column.index];
-    },
+  y += 3;
+  p.label("Item", M, y, MUTED, 5.8);
+  p.label("Amount", R, y, MUTED, 5.8, { align: "right" });
+  y += 2.2;
+  hr(y);
+  y += 5;
+  items.forEach((it) => {
+    const qty = Number(it.qty) || 0;
+    const rate = Number(it.rate) || 0;
+    p.semi(8.8);
+    const desc = doc.splitTextToSize(it.description || "", CW - 24);
+    doc.text(desc, M, y);
+    p.bold(8.8);
+    doc.text(inr(qty * rate), R, y, { align: "right" });
+    y += p.lh(desc.length) - 0.6;
+    p.body(7.2, MUTED);
+    doc.text(`${qty} × ${inr(rate)}`, M, y);
+    y += 3;
+    hr(y);
+    y += 5;
   });
-  let y = (doc.lastAutoTable?.finalY || cardY + cardH + 30) + 2;
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.3);
-  doc.line(M, y, R, y);
 
-  const ensure = (h) => {
-    if (y + h > H - 30) {
-      doc.addPage();
-      y = 20;
-    }
-  };
-
-  // ---- Totals (right) + amount in words (left) -------------------------------------
-  ensure(52);
-  y += 7;
-  const tx = R - 78;
-  const totalRow = (label, value, opts = {}) => {
-    (opts.strong ? p.bold : p.body)(opts.strong ? 10.5 : 9, opts.strong ? INK : MUTED);
-    doc.text(label, tx, y);
-    (opts.strong ? p.bold : p.semi)(opts.strong ? 11 : 9.4, opts.color || INK);
+  // ---- Totals -----------------------------------------------------------------
+  const row = (label, value, color = INK) => {
+    p.body(8.2, MUTED);
+    doc.text(label, M, y);
+    p.semi(8.6, color);
     doc.text(value, R, y, { align: "right" });
-    y += opts.strong ? 7 : 6;
+    y += 5.2;
   };
-  const wordsY = y;
-  totalRow("Subtotal", inr(t.subtotal));
-  if (t.discount) totalRow("Discount", `− ${inr(t.discount)}`, { color: GREEN });
-  doc.setDrawColor(...LINE);
-  doc.line(tx, y - 3, R, y - 3);
-  y += 1.5;
-  totalRow("Total", inr(t.total), { strong: true });
+  row("Subtotal", inr(t.subtotal));
+  if (t.discount) row("Discount", `− ${inr(t.discount)}`, GREEN);
+  y -= 1.6;
+  hr(y);
+  y += 5.6;
+  p.bold(10.5);
+  doc.text("Total", M, y);
+  doc.text(inr(t.total), R, y, { align: "right" });
+  y += 6;
   if (t.paid) {
-    const mode = PAY_MODES[bill.payment_mode] && bill.payment_mode ? ` (${PAY_MODES[bill.payment_mode]})` : "";
-    totalRow(t.balance ? `Advance paid${mode}` : `Paid${mode}`, inr(t.paid), { color: GREEN });
+    const mode = bill.payment_mode && PAY_MODES[bill.payment_mode] ? ` · ${PAY_MODES[bill.payment_mode]}` : "";
+    row(`${t.balance ? "Advance paid" : "Paid"}${mode}`, inr(t.paid), GREEN);
   }
-  // Balance box
-  const boxY = y - 2;
+  // Balance band
+  y += 0.5;
   doc.setFillColor(...(t.balance ? ACCENT : t.total ? GREEN : MUTED));
-  doc.roundedRect(tx - 4, boxY, R - tx + 4, 11, 2, 2, "F");
-  p.bold(9.5, [255, 255, 255]);
-  doc.text(t.balance || !t.total ? "Balance due" : "Paid in full", tx, boxY + 7.1);
+  doc.roundedRect(M, y, CW, 11, 2.2, 2.2, "F");
+  p.bold(8.8, [255, 255, 255]);
+  doc.text(t.balance || !t.total ? "Balance due" : "Paid in full", M + 4, y + 7);
   p.bold(12, [255, 255, 255]);
-  doc.text(inr(t.balance || t.total), R - 3.5, boxY + 7.3, { align: "right" });
-  const totalsEnd = boxY + 11;
+  doc.text(inr(t.balance || t.total), R - 4, y + 7.3, { align: "right" });
+  y += 16.5;
 
-  // Left: amount in words + status
-  const leftW = tx - M - 14;
-  p.label("Amount in words", M, wordsY);
-  p.semi(9.2);
-  const words = doc.splitTextToSize(amountInWords(t.total), leftW);
-  doc.text(words, M, wordsY + 5.5);
-  let wy = wordsY + 5.5 + p.lh(words.length) + 3;
-  if (t.status === "paid") {
-    // A simple "PAID" stamp
-    doc.setDrawColor(...GREEN);
-    doc.setLineWidth(0.7);
-    doc.roundedRect(M, wy, 30, 11, 2, 2, "S");
-    p.bold(12, GREEN);
-    doc.setCharSpace(1.2);
-    doc.text("PAID", M + 15, wy + 7.6, { align: "center" });
-    doc.setCharSpace(0);
-    wy += 15;
-  }
+  // Amount in words
+  p.label("Amount in words", M, y, MUTED, 5.8);
+  p.semi(8);
+  const words = doc.splitTextToSize(amountInWords(t.total), CW);
+  doc.text(words, M, y + 4.4);
+  y += 4.4 + p.lh(words.length) + 3.5;
 
-  y = Math.max(totalsEnd, wy) + 10;
-
-  // ---- Notes ------------------------------------------------------------------------
+  // ---- Notes ------------------------------------------------------------------
   if (bill.notes && bill.notes.trim()) {
-    p.body(9.2);
-    const lines = doc.splitTextToSize(bill.notes.trim(), R - M);
-    ensure(10 + p.lh(lines.length));
-    p.label("Notes", M, y);
-    p.body(9.2);
-    doc.text(lines, M, y + 5.5);
-    y += 5.5 + p.lh(lines.length) + 6;
+    p.body(8);
+    const lines = doc.splitTextToSize(bill.notes.trim(), CW - 8);
+    const h = p.lh(lines.length) + 10;
+    doc.setFillColor(255, 247, 237);
+    doc.roundedRect(M, y, CW, h, 2.2, 2.2, "F");
+    p.label("Note", M + 4, y + 5.4, ACCENT, 5.8);
+    p.body(8);
+    doc.text(lines, M + 4, y + 9.6);
+    y += h + 5;
   }
 
-  // ---- Good to know -------------------------------------------------------------------
-  const tips = [
-    "Please be ready at the pickup point 10 minutes before the pickup time.",
+  // ---- Good to know -------------------------------------------------------------
+  p.label("Good to know", M, y, MUTED, 5.8);
+  y += 4.2;
+  p.body(7, MUTED);
+  [
+    "Be ready at the pickup point 10 minutes early.",
     "Carry a valid photo ID for every guest.",
     "Safari timings may shift a little with sunrise, sunset and weather.",
-  ];
-  ensure(8 + tips.length * 5);
-  p.label("Good to know", M, y, MUTED);
-  p.body(8.4, MUTED);
-  tips.forEach((tip, i) => doc.text(`•  ${tip}`, M, y + 5.5 + i * 4.8));
+  ].forEach((tip) => {
+    const l = doc.splitTextToSize(tip, CW - 3);
+    doc.text("•", M, y);
+    doc.text(l, M + 3, y);
+    y += p.lh(l.length) + 0.4;
+  });
+  y += 4;
 
-  // ---- Footer on every page -------------------------------------------------------------
-  const pages = doc.getNumberOfPages();
-  for (let i = 1; i <= pages; i++) {
-    doc.setPage(i);
-    doc.setDrawColor(...LINE);
-    doc.setLineWidth(0.3);
-    doc.line(M, H - 22, R, H - 22);
-    p.serif(10.5);
-    doc.text("Thank you for travelling with Jawai Unfiltered.", M, H - 15.5);
-    p.body(7.5, MUTED);
-    doc.text("This is a computer-generated bill and needs no signature.", M, H - 10.5);
-    p.semi(8.5, ACCENT);
-    doc.textWithLink(SITE, R, H - 15.5, { url: SITE_URL, align: "right" });
-    p.body(7.5, MUTED);
-    doc.text(pages > 1 ? `${number}  ·  Page ${i} of ${pages}` : number, R, H - 10.5, { align: "right" });
-  }
-
-  return doc.output("blob");
+  // ---- Footer: thank you, Jawai base, registered office, contact ----------------
+  doc.setFillColor(...BLACK);
+  const footTop = y;
+  p.body(7);
+  const office = doc.splitTextToSize(ADDRESS, CW - 8);
+  const footH = 44 + p.lh(office.length);
+  doc.rect(0, footTop, W, footH + 4, "F");
+  y = footTop + 8;
+  p.serif(10.5, [255, 255, 255]);
+  doc.text("Thank you for exploring Jawai with us.", M, y);
+  y += 7;
+  p.label("Local base", M, y, ACCENT, 5.6);
+  y += 3.9;
+  p.semi(7.6, [255, 255, 255]);
+  doc.text(`Jawai, ${LOCAL_REGION}`, M, y);
+  y += 5.6;
+  p.label("Registered office", M, y, ACCENT, 5.6);
+  y += 3.9;
+  p.body(7, [214, 211, 209]);
+  doc.text(office, M, y);
+  y += p.lh(office.length) + 3;
+  p.semi(7.4, [255, 255, 255]);
+  doc.textWithLink(PHONE_DISPLAY, M, y, { url: `tel:+${intlPhone(PHONE_DISPLAY)}` });
+  doc.textWithLink(EMAIL, R, y, { url: `mailto:${EMAIL}`, align: "right" });
+  y += 4.6;
+  p.semi(7.4, ACCENT);
+  doc.textWithLink(SITE, M, y, { url: SITE_URL });
+  p.body(6.2, [168, 162, 158]);
+  doc.text(number, R, y, { align: "right" });
+  y += 5.2;
+  p.body(6, [168, 162, 158]);
+  doc.text("Computer-generated bill. No signature required.", M, y);
+  return Math.max(footTop + footH + 4, y + 5);
 }
 
 // ============================================================================
@@ -345,6 +395,8 @@ export async function buildSlipPdf(slip) {
   doc.setProperties({ title: `Driver slip ${number} - ${slip.customer_name || ""}`, author: "Jawai Unfiltered" });
 
   const header = () => {
+    doc.setFillColor(255, 255, 255);
+    doc.rect(0, 0, W, H, "F");
     doc.setFillColor(...BLACK);
     doc.rect(0, 0, W, 18, "F");
     doc.addImage(logo, "PNG", M, 4, 10, 10);
