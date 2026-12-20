@@ -3,7 +3,6 @@
 // Rule of thumb: approve every genuine review, good or bad; reject only spam,
 // abuse, personal data or reviews that are not about a real visit.
 import React, { useCallback, useEffect, useState } from "react";
-import AdminNav from "./AdminNav";
 import { adminGetReviews, adminUpdateReview, adminDeleteReview } from "../../lib/api";
 import { resolveImageSrc } from "../../components/SafeImage";
 import { Stars } from "../../components/GuestReviews";
@@ -105,7 +104,6 @@ export default function AdminReviews() {
   const list = rows.filter((r) => r.status === tab);
   return (
     <div className="mx-auto max-w-3xl p-3 sm:p-6">
-      <AdminNav />
       <h1 className="text-2xl font-bold">Guest reviews</h1>
       <p className="mt-1 text-sm text-gray-600">
         Approve every genuine review, good or bad. Reject only spam, abuse, or reviews that are not about a real visit.

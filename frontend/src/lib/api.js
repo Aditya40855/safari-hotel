@@ -586,3 +586,25 @@ export const adminSaveSlip = (slip) =>
     body: JSON.stringify(slip),
   });
 export const adminDeleteSlip = (id) => fetchJson(`/admin/driver-slips/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// Admin home (dashboard): today's safaris and what is waiting.
+export const adminOverview = () => fetchJson("/admin/overview");
+
+// Admin > Google Search (Search Console). refresh: skip the server's cache.
+const q = (refresh) => (refresh ? "refresh=1" : "");
+export const adminSearchStatus = (refresh) => fetchJson(`/admin/search/status?${q(refresh)}`);
+export const adminSearchSummary = () => fetchJson("/admin/search/summary");
+export const adminSearchPerformance = (days = 28, refresh) => fetchJson(`/admin/search/performance?days=${days}&${q(refresh)}`);
+export const adminSearchSitemaps = (refresh) => fetchJson(`/admin/search/sitemaps?${q(refresh)}`);
+
+// Home page theme: public (the home page) and Admin > Home theme.
+export const getSiteTheme = () => fetchJson("/site/theme", { skipAuth: true });
+export const adminListThemes = () => fetchJson("/admin/themes");
+export const adminSaveTheme = (t) =>
+  fetchJson(t.id ? `/admin/themes/${encodeURIComponent(t.id)}` : "/admin/themes", {
+    method: t.id ? "PUT" : "POST",
+    body: JSON.stringify(t),
+  });
+export const adminPinTheme = (id, pinned) =>
+  fetchJson(`/admin/themes/${encodeURIComponent(id)}/pin`, { method: "POST", body: JSON.stringify({ pinned }) });
+export const adminDeleteTheme = (id) => fetchJson(`/admin/themes/${encodeURIComponent(id)}`, { method: "DELETE" });

@@ -3,7 +3,6 @@
 //   /admin/safaris/:id/edit   /admin/hotels/:id/edit    -> edit (fields filled in)
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import AdminNav from "./AdminNav";
 import PhotoList from "./PhotoList";
 import {
   getCities,
@@ -165,7 +164,6 @@ export default function AdminItemForm({ kind }) {
 
   return (
     <div className="mx-auto max-w-3xl px-3 pb-10 pt-4 sm:px-6">
-      <AdminNav />
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-bold">{title}</h1>
         {editing && original && (

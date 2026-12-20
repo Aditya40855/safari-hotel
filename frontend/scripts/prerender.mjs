@@ -73,6 +73,22 @@ async function liveRows(kind) {
     return null;
   }
 }
+// Home page theme (Admin > Home theme): an object, not a list. If it cannot
+// be loaded, none is baked in and the page asks for it in the browser (the
+// message must not say "could not load": rebuild-site.sh refuses to publish
+// a build that does, and a missing theme is no reason to hold back the site).
+async function liveTheme() {
+  try {
+    const res = await fetch(`${API}/site/theme`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    return json && typeof json === "object" ? json.theme || null : null;
+  } catch (e) {
+    console.warn(`home theme not baked in (${e.message})`);
+    return undefined;
+  }
+}
+const homeTheme = await liveTheme();
 const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews"), gallery: await liveRows("gallery") };
 
 // Sightings grouped by month ("2026-12" -> posts), newest month first.
@@ -97,10 +113,14 @@ const PAGE_DATA = {
     ? { sightings: live.sightings.slice(0, 60), sightingMonths: MONTH_KEYS.map((k) => [k, sightingMonths.get(k).length]) }
     : null,
   // Homepage shows the first 4 of each, the newest guest reviews and sightings
-  "/": live.safaris && live.hotels
+  // plus the live home theme (theme: null = the normal look)
+  "/": (live.safaris && live.hotels) || homeTheme !== undefined
     ? {
-      safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings,
-      ...(live.gallery ? { gallery: live.gallery.slice(0, 8), galleryCounts: [galleryPhotos.length, galleryVideos.length] } : {}),
+      ...(live.safaris && live.hotels ? {
+        safaris: live.safaris.slice(0, 4), hotels: live.hotels.slice(0, 4), reviews: live.reviews || [], reviewsKey: "all", sightings: recentSightings,
+        ...(live.gallery ? { gallery: live.gallery.slice(0, 8), galleryCounts: [galleryPhotos.length, galleryVideos.length] } : {}),
+      } : {}),
+      ...(homeTheme !== undefined ? { theme: homeTheme } : {}),
     }
     : null,
 };

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import AdminNav from "./AdminNav";
 // Fix: Merged imports and used the correct path (../../ matches your folder structure)
 import { deleteSafari, getSafaris,deleteHotel, getAuthToken, API_BASE, updateHotelDiscount, updateSafariDiscount } from "../../lib/api";
 
@@ -86,7 +85,6 @@ export default function AdminInventory() {
 
   return (
     <div className="mx-auto max-w-6xl px-3 pb-16 pt-4 font-sans sm:px-6 sm:pt-6">
-      <AdminNav />
       <h1 className="mb-3 text-xl font-bold text-gray-900 sm:text-2xl">Inventory</h1>
 
       {/* --- HOTELS SECTION --- */}

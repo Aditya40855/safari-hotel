@@ -6,7 +6,6 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from "reac
 import {
   ArrowLeft, Download, Eye, Loader2, MessageCircle, Plus, Save, Send, Trash2, Truck,
 } from "lucide-react";
-import AdminNav from "./AdminNav";
 import { adminGetBill, adminListBills, adminSaveBill, getAllSafaris, getHotels, listBookings } from "../../lib/api";
 import {
   SLOTS, PAY_MODES, billTotals, inr, todayYmd, toTimeInput, fmtDateShort, digits,
@@ -239,7 +238,6 @@ export default function AdminBillEditor() {
   if (loading) {
     return (
       <PageShell>
-        <AdminNav />
         <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading bill…</p>
       </PageShell>
     );
@@ -247,7 +245,6 @@ export default function AdminBillEditor() {
 
   return (
     <PageShell>
-      <AdminNav />
 
       {/* Title row */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -401,7 +398,7 @@ export default function AdminBillEditor() {
         </div>
 
         {/* ---------------- Summary, actions, preview ---------------- */}
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
             <dl className="space-y-1.5 text-sm">
               <Row label="Subtotal" value={inr(totals.subtotal)} />

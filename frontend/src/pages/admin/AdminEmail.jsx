@@ -8,7 +8,6 @@
 // The automatic "How was your safari?" email the day after a trip is
 // separate and needs nothing from here.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import AdminNav from "./AdminNav";
 import { adminEmailContacts, adminEmailLog, adminSendEmail } from "../../lib/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -109,7 +108,6 @@ export default function AdminEmail() {
 
   return (
     <div className="mx-auto max-w-3xl p-3 sm:p-6">
-      <AdminNav />
       <h1 className="text-2xl font-bold">Send an email</h1>
       <p className="mt-1 text-sm text-gray-600">
         Goes from info@jawaiunfiltered.com to anyone, with or without an account. Each person gets their own copy.

@@ -4,7 +4,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Download, Eye, Loader2, MessageCircle, Save, Send, Users } from "lucide-react";
-import AdminNav from "./AdminNav";
 import { adminGetBill, adminGetSlip, adminListSlips, adminListBills, adminSaveSlip, getHotels, listBookings } from "../../lib/api";
 import { SLOTS, todayYmd, toTimeInput, fmtDate, digits } from "../../lib/billing";
 import { buildSlipPdf, downloadPdf, sharePdf, whatsappLink, slipMessage, loadPdfAssets } from "../../lib/billPdf";
@@ -215,7 +214,6 @@ export default function AdminSlipEditor() {
   if (loading) {
     return (
       <PageShell>
-        <AdminNav />
         <p className="flex items-center gap-2 text-sm text-gray-500"><Loader2 className="h-4 w-4 animate-spin" /> Loading driver slip…</p>
       </PageShell>
     );
@@ -223,7 +221,6 @@ export default function AdminSlipEditor() {
 
   return (
     <PageShell>
-      <AdminNav />
 
       <div className="mb-5">
         <Link to="/admin/driver-slips" className="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-gray-500 hover:text-gray-800">
@@ -329,7 +326,7 @@ export default function AdminSlipEditor() {
           </Section>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
             <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
               <span className="grid h-10 w-10 place-items-center rounded-lg bg-gray-900 text-white"><Users className="h-5 w-5" /></span>

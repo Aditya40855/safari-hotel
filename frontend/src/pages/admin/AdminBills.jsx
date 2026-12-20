@@ -5,7 +5,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Download, FileSpreadsheet, FileText, Loader2, MessageCircle, Pencil, Plus, Search, Send, Trash2, Truck,
 } from "lucide-react";
-import AdminNav from "./AdminNav";
 import { adminDeleteBill, adminListBills } from "../../lib/api";
 import { SLOTS, billTotals, inr, fmtDateShort, fmtTime, guestsText, digits, toCsv, downloadBlob, PAY_MODES } from "../../lib/billing";
 import { downloadPdf, sharePdf, whatsappLink, billMessage, loadPdfAssets } from "../../lib/billPdf";
@@ -91,7 +90,6 @@ export default function AdminBills() {
 
   return (
     <PageShell>
-      <AdminNav />
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
