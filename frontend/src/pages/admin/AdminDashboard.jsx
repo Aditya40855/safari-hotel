@@ -1,6 +1,6 @@
 // Admin home: today at a glance. What is waiting for you, today's and
 // tomorrow's safaris (website bookings and bills), quick actions, and how the
-// website is doing (home theme, Google). Data: /api/admin/overview and
+// website is doing (site themes, Google). Data: /api/admin/overview and
 // /api/admin/search/summary (backend adminOverview.js).
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -9,7 +9,8 @@ import {
   Sunrise, Sunset, Clock, Users, ArrowUpRight, ArrowDownRight, CircleAlert, Plus,
 } from "lucide-react";
 import { adminOverview, adminSearchSummary } from "../../lib/api";
-import { presetOf } from "../../lib/homeThemes";
+import { coreOf, GLYPH_OF, PAGE_GROUPS } from "../../themes/core";
+import { Glyph } from "../../components/theme/SiteTheme";
 
 const rupees = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
 const longDay = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
@@ -149,8 +150,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   useEffect(() => { adminOverview().then(setO).catch((e) => setError(e.message || "Could not load")); }, []);
 
-  const theme = o?.theme;
-  const preset = theme ? presetOf(theme.preset) : null;
+  const themes = o?.themes;
+  const groupName = Object.fromEntries(PAGE_GROUPS);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 px-3 pb-16 pt-4 sm:px-6 sm:pt-6">
@@ -193,19 +194,34 @@ export default function AdminDashboard() {
           <div className="grid gap-4 md:grid-cols-3">
             <Link to="/admin/theme" className="group block rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:shadow sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-sm font-semibold text-stone-900"><Sparkles size={17} aria-hidden className="text-orange-600" /> Home page theme</span>
+                <span className="flex items-center gap-2 text-sm font-semibold text-stone-900"><Sparkles size={17} aria-hidden className="text-orange-600" /> Site themes</span>
                 <ArrowRight size={16} aria-hidden className="text-stone-300 group-hover:text-stone-500" />
               </div>
-              {theme ? (
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: preset.card.btn, color: preset.card.btnInk }}><preset.icon size={20} aria-hidden /></span>
-                  <span>
-                    <span className="block font-medium text-stone-900">{theme.name}</span>
-                    <span className="block text-xs text-stone-500">{theme.reason === "pinned" ? "Switched on by hand" : theme.reason === "weekly" ? "Every week" : "On its dates"} · live now</span>
-                  </span>
-                </div>
+              {themes?.themes?.length ? (
+                <>
+                  <ul className="mt-3 space-y-2.5">
+                    {themes.themes.slice(0, 3).map((t) => {
+                      const core = coreOf(t.preset);
+                      return (
+                        <li key={t.id} className="flex items-center gap-3">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: core.stripBg, color: core.stripAccent }}>
+                            <Glyph name={GLYPH_OF[t.preset]} size={18} />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium text-stone-900">{t.name}</span>
+                            <span className="block truncate text-xs text-stone-500">
+                              {t.pages.length === themes.totalPages ? "All pages" : t.pages.map((g) => groupName[g] || g).join(", ")}
+                              {t.pinned ? " · shown now" : ""}
+                            </span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <p className="mt-3 text-xs text-stone-500">{themes.pagesThemed} of {themes.totalPages} page groups decorated today</p>
+                </>
               ) : (
-                <p className="mt-3 text-sm text-stone-600">Normal home page. Add a festival or Sunday look for the season.</p>
+                <p className="mt-3 text-sm text-stone-600">Normal look on every page. Add a festival or a style theme, for all pages or a few.</p>
               )}
             </Link>
 

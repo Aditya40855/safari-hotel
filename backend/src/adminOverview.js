@@ -7,7 +7,7 @@ const express = require("express");
 const istDate = (offsetDays = 0) => new Date(Date.now() + 5.5 * 3600 * 1000 + offsetDays * 86400000).toISOString().slice(0, 10);
 const num = (v) => Number(v || 0);
 
-module.exports = function adminOverview({ db, requireAdmin, liveTheme, searchSummary }) {
+module.exports = function adminOverview({ db, requireAdmin, themeSummary, searchSummary }) {
   const router = express.Router();
 
   // Quietly 0 / [] when a table does not exist yet (fresh database).
@@ -46,7 +46,7 @@ module.exports = function adminOverview({ db, requireAdmin, liveTheme, searchSum
     const tomorrow = istDate(1);
     const monthStart = `${today.slice(0, 7)}-01`;
     try {
-      const [todayTrips, tomorrowTrips, pending, plans, reviews, balance, monthBills, slips, index, themeState] = await Promise.all([
+      const [todayTrips, tomorrowTrips, pending, plans, reviews, balance, monthBills, slips, index, themes] = await Promise.all([
         trips(today),
         trips(tomorrow),
         rows("SELECT COUNT(*) AS n FROM bookings WHERE status = 'pending' AND start_date >= ?", [today]),
@@ -56,9 +56,8 @@ module.exports = function adminOverview({ db, requireAdmin, liveTheme, searchSum
         rows("SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS total FROM bills WHERE bill_date >= ?", [monthStart]),
         rows("SELECT SUM(trip_date = ?) AS today, SUM(trip_date = ?) AS tomorrow FROM driver_slips WHERE trip_date IN (?, ?)", [today, tomorrow, today, tomorrow]),
         rows("SELECT COUNT(*) AS total, SUM(status = 'indexed') AS indexed, MAX(checked_at) AS checked FROM index_status WHERE in_sitemap = 1"),
-        liveTheme().catch(() => ({ theme: null, reason: "none" })),
+        themeSummary().catch(() => ({ pagesThemed: 0, totalPages: 0, themes: [] })),
       ]);
-      const t = themeState.theme;
       res.json({
         today, tomorrow,
         todayTrips, tomorrowTrips,
@@ -69,7 +68,7 @@ module.exports = function adminOverview({ db, requireAdmin, liveTheme, searchSum
         billsThisMonth: { count: num(monthBills[0]?.n), total: num(monthBills[0]?.total) },
         driverSlips: { today: num(slips[0]?.today), tomorrow: num(slips[0]?.tomorrow) },
         index: { total: num(index[0]?.total), indexed: num(index[0]?.indexed), checkedAt: index[0]?.checked || null },
-        theme: t ? { id: t.id, name: t.name, preset: t.preset, reason: themeState.reason } : null,
+        themes,
       });
     } catch (err) {
       console.error("overview:", err.message);

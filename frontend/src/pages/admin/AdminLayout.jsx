@@ -27,7 +27,7 @@ export const ADMIN_GROUPS = [
   {
     title: "Website",
     items: [
-      { to: "/admin/theme", label: "Home theme", icon: Sparkles, hint: "Festival and occasion looks" },
+      { to: "/admin/theme", label: "Site themes", icon: Sparkles, hint: "Festival and style looks, per page" },
       { to: "/admin/inventory", label: "Safaris & stays", icon: Store, hint: "Prices, photos, discounts" },
       { to: "/admin/sightings", label: "Sightings", icon: Binoculars, hint: "Post what you saw" },
       { to: "/admin/gallery", label: "Gallery", icon: Images, hint: "Photos and videos" },
