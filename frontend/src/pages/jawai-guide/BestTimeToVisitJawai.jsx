@@ -3,6 +3,46 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import SeasonNote from "../../components/SeasonNote";
+import { monthInfo } from "../../lib/season";
+import FaqList from "../../components/FaqList";
+
+// Questions for Google's FAQ data; the ones not answered above are listed on the page.
+const PAGE_FAQS = [
+  {
+    "q": "What is the best time to visit Jawai Leopard Safari?",
+    "a": "October to March is considered the best time to visit Jawai for leopard safaris due to high visibility, pleasant weather, and consistent leopard movement."
+  },
+  {
+    "q": "Which month has the highest chance of leopard sightings in Jawai?",
+    "a": "March to May generally offers the highest probability of leopard sightings as animals gather near water sources during summer."
+  },
+  {
+    "q": "Is Jawai worth visiting during monsoon season?",
+    "a": "Yes, Jawai during monsoon (July to September) is ideal for birdwatching, landscape photography, and slow nature travel, though leopard sightings may reduce."
+  },
+  {
+    "q": "How many days are enough to explore Jawai?",
+    "a": "A minimum of 2–3 nights is recommended to experience leopard safaris, village life, and the granite hill ecosystem of Jawai."
+  },
+  {
+    "q": "What is the best time to visit Jawai with children?",
+    "a": "The cooler months from October to February are best for families visiting with children due to comfortable weather and safer safari conditions."
+  },
+  {
+    "q": "Is summer heat safe in Jawai for visitors?",
+    "a": "Summer can be hot and dry, so visitors should stay hydrated and plan safaris during early mornings and late evenings to avoid peak heat."
+  },
+  {
+    "q": "How do seasons affect safari pricing in Jawai?",
+    "a": "Prices tend to be higher during peak season (October to March) due to demand, while monsoon and summer months may offer better deals but variable wildlife sightings."
+  },
+  {
+    "q": "Is Jawai better than Ranthambore for leopard sightings?",
+    "a": "Jawai is renowned specifically for leopards in a unique granite hill landscape, while Ranthambore is famous for tigers. For leopard enthusiasts, Jawai offers more consistent sightings."
+  }
+];
+const MORE_FAQS = PAGE_FAQS.filter((f) => ["What is the best time to visit Jawai Leopard Safari?","Which month has the highest chance of leopard sightings in Jawai?","Is Jawai worth visiting during monsoon season?","How many days are enough to explore Jawai?","What is the best time to visit Jawai with children?","Is summer heat safe in Jawai for visitors?","How do seasons affect safari pricing in Jawai?","Is Jawai better than Ranthambore for leopard sightings?"].includes(f.q));
 export default function BestTimeToVisitJawai() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -32,72 +72,7 @@ export default function BestTimeToVisitJawai() {
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is the best time to visit Jawai Leopard Safari?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "October to March is considered the best time to visit Jawai for leopard safaris due to high visibility, pleasant weather, and consistent leopard movement."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which month has the highest chance of leopard sightings in Jawai?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "March to May generally offers the highest probability of leopard sightings as animals gather near water sources during summer."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Jawai worth visiting during monsoon season?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes, Jawai during monsoon (July to September) is ideal for birdwatching, landscape photography, and slow nature travel, though leopard sightings may reduce."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How many days are enough to explore Jawai?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "A minimum of 2–3 nights is recommended to experience leopard safaris, village life, and the granite hill ecosystem of Jawai."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the best time to visit Jawai with children?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The cooler months from October to February are best for families visiting with children due to comfortable weather and safer safari conditions."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is summer heat safe in Jawai for visitors?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Summer can be hot and dry, so visitors should stay hydrated and plan safaris during early mornings and late evenings to avoid peak heat."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do seasons affect safari pricing in Jawai?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Prices tend to be higher during peak season (October to March) due to demand, while monsoon and summer months may offer better deals but variable wildlife sightings."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Jawai better than Ranthambore for leopard sightings?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Jawai is renowned specifically for leopards in a unique granite hill landscape, while Ranthambore is famous for tigers. For leopard enthusiasts, Jawai offers more consistent sightings."
-        }
-      }
-    ]
+    "mainEntity": PAGE_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
   };
 
   return (
@@ -108,7 +83,7 @@ export default function BestTimeToVisitJawai() {
         </title>
         <meta
           name="description"
-          content="Best time to visit Jawai, month by month: leopard safari seasons, sighting chances, weather, birdwatching and photography tips from local experts."
+          content={`Best time to visit Jawai, month by month: leopard safari seasons, sighting chances, weather and photography tips, plus what to expect in ${monthInfo().label}.`}
         />
         <link
           rel="canonical"
@@ -166,6 +141,8 @@ export default function BestTimeToVisitJawai() {
             <li>Best green landscapes & birdlife: <strong>July–September</strong></li>
           </ul>
         </section>
+
+        <SeasonNote className="mb-10" />
 
         <h2 className="text-2xl font-semibold mt-10 mb-4">
           October to March – Peak Season for First-Time Visitors
@@ -372,6 +349,7 @@ export default function BestTimeToVisitJawai() {
             </Link>
           </li>
         </ul>
+        <FaqList faqs={MORE_FAQS} title="More questions about Jawai" />
       </article>
     </>
   );

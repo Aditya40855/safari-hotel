@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import "../../lib/fonts.js";
+import { seasonLabel } from "../../lib/season";
 export default function SafariBudgetGuide() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
       <Helmet>
-        <title>Jawai Safari Cost & Budget Guide 2025 | Jawai Unfiltered</title>
+        <title>{`Jawai Safari Cost & Budget Guide ${seasonLabel()} | Jawai Unfiltered`}</title>
         <meta
           name="description"
           content="Detailed Jawai safari cost and budget guide. Compare safari prices, hotel stays, seasons, and calculate your Jawai safari budget with local experts."
@@ -126,7 +127,7 @@ export default function SafariBudgetGuide() {
       {/* Hero */}
       <header className="mb-10">
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
-          Jawai Safari Cost & Budget Guide (2025)
+          Jawai Safari Cost & Budget Guide ({seasonLabel()})
         </h1>
           <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
           <p className="mt-3 rounded-xl bg-saffron-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-saffron-400/40">
@@ -357,7 +358,7 @@ export default function SafariBudgetGuide() {
       <section id="price-factors" className="mb-16">
         <h2 className="text-2xl font-semibold mb-4">What Changes the Cost of a Jawai Safari?</h2>
         <ul className="list-disc pl-6 text-gray-700 space-y-2">
-          <li><strong>Type of safari:</strong> a morning or evening safari (about 3 hours) costs less than the longer private safari (about 5 hours).</li>
+          <li><strong>Type of safari:</strong> a morning or evening safari (about 2–3 hours) costs less than the longer private safari (about 5 hours).</li>
           <li><strong>Number of safaris:</strong> most visitors take 2 or 3 drives; each one is priced per jeep.</li>
           <li><strong>Group size:</strong> the jeep price is shared by up to 7 people, so the cost per person falls as the group grows.</li>
           <li><strong>Where you stay:</strong> homestays, safari lodges and luxury camps differ the most in price.</li>

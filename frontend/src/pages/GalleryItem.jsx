@@ -99,7 +99,11 @@ export default function GalleryItem({ kind = "photo" }) {
 
   const url = `${SITE}${itemPath(it)}`;
   const video = isVideo(it);
-  const title = `${it.title} | Jawai ${video ? "Safari Video" : "Photo Gallery"}`;
+  // Google shows about 60 characters of a title: long captions are cut at a word.
+  const suffix = ` | Jawai ${video ? "Safari Video" : "Photo Gallery"}`;
+  const room = 62 - suffix.length;
+  const shortTitle = it.title.length <= room ? it.title : `${it.title.slice(0, room - 1).replace(/\s+\S*$/, "")}…`;
+  const title = `${shortTitle}${suffix}`;
   const description = (it.caption || `${it.title}: ${video ? "a video" : "a photo"} from our safaris in Jawai, Rajasthan, by the Jawai Unfiltered team.`).slice(0, 160);
   const schema = [
     { "@context": "https://schema.org", ...(video ? videoSchema(it) : photoSchema(it)) },

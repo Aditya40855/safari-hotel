@@ -3,6 +3,20 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import "../../../lib/fonts.js";
+import FaqList from "../../../components/FaqList";
+
+// Questions for Google's FAQ data; the ones not answered above are listed on the page.
+const PAGE_FAQS = [
+  {
+    "q": "Why are some Jawai safaris quoted at ₹2,500?",
+    "a": "Quotes below ₹3,000 are generally unofficial 'shadow' tours. They lack access to private granite hill ranges where leopards actually reside, often sticking to public tar roads."
+  },
+  {
+    "q": "What is the official starting price for a Jawai Safari?",
+    "a": "Authorized safari operations in Jawai start at about ₹3,600 per jeep for a morning or evening drive; longer private safaris cost about ₹5,000–₹7,000 per jeep. This ensures fair wages, 4x4 vehicle maintenance, and community conservation contributions."
+  }
+];
+const MORE_FAQS = PAGE_FAQS.filter((f) => ["Why are some Jawai safaris quoted at ₹2,500?","What is the official starting price for a Jawai Safari?"].includes(f.q));
 export default function JawaiSafariPriceVsExperience() {
   return (
     <article className="bg-white min-h-screen font-sans antialiased text-slate-800">
@@ -29,24 +43,7 @@ export default function JawaiSafariPriceVsExperience() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Why are some Jawai safaris quoted at ₹2,500?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Quotes below ₹3,000 are generally unofficial 'shadow' tours. They lack access to private granite hill ranges where leopards actually reside, often sticking to public tar roads."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What is the official starting price for a Jawai Safari?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Authorized safari operations in Jawai start at about ₹3,600 per jeep for a morning or evening drive; longer private safaris cost about ₹5,000–₹7,000 per jeep. This ensures fair wages, 4x4 vehicle maintenance, and community conservation contributions."
-                }
-              }
-            ]
+            "mainEntity": PAGE_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
           })}
         </script>
       </Helmet>
@@ -257,7 +254,8 @@ export default function JawaiSafariPriceVsExperience() {
           <p>© 2026 Jawai Unfiltered. A community-first initiative for sustainable leopard tourism.</p>
         </footer>
       </div>
-    </article>
+      <FaqList faqs={MORE_FAQS} title="More questions about Jawai" />
+      </article>
   );
 }
 

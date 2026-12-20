@@ -8,6 +8,36 @@ import {
 import { PageHero, Chips, AccordionItem, CTABand } from "@/components/ui";
 import useReveal from "@/hooks/useReveal";
 import { GUIDES, CATS } from "@/data/guides";
+import FaqList from "../../components/FaqList";
+
+// Questions for Google's FAQ data; the ones not answered above are listed on the page.
+const PAGE_FAQS = [
+  {
+    "q": "Is Jawai safari expensive?",
+    "a": "Jawai safari costs vary by season, stay category, and group size. Morning and evening safaris cost about ₹3,600–₹5,600 per jeep (up to 7 people), while luxury experiences can be higher. Use our Jawai safari price calculator for accurate estimates."
+  },
+  {
+    "q": "How many days are enough for Jawai?",
+    "a": "A 2–3 night stay with 3–4 safaris is recommended for good leopard sighting chances and a relaxed pace. This allows you to explore multiple hill ranges and enjoy the landscape."
+  },
+  {
+    "q": "Is Jawai safe for families?",
+    "a": "Yes, Jawai is considered very safe for families. Safari vehicles are private, crowd levels are low, and most camps have strong safety protocols. Always follow guide instructions and ethical wildlife guidelines."
+  },
+  {
+    "q": "Do I need permits to visit or do a safari?",
+    "a": "No special permits are needed for Jawai safaris, as the area is not a national park. All safaris are organized through camps or local operators with community permissions."
+  },
+  {
+    "q": "Are leopard sightings guaranteed?",
+    "a": "While Jawai has one of India’s highest leopard sighting rates, no wildlife sighting can be 100% guaranteed. Your chances improve with multiple safaris and experienced trackers."
+  },
+  {
+    "q": "What’s the best time to visit Jawai for wildlife?",
+    "a": "October to March offers the most comfortable weather and active leopard movement, but summer and monsoon have their own unique advantages."
+  }
+];
+const MORE_FAQS = PAGE_FAQS.filter((f) => ["Is Jawai safari expensive?","How many days are enough for Jawai?","Is Jawai safe for families?","Do I need permits to visit or do a safari?","Are leopard sightings guaranteed?","What’s the best time to visit Jawai for wildlife?"].includes(f.q));
 
 
 
@@ -64,56 +94,7 @@ export default function JawaiGuideIndex() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is Jawai safari expensive?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Jawai safari costs vary by season, stay category, and group size. Morning and evening safaris cost about ₹3,600–₹5,600 per jeep (up to 7 people), while luxury experiences can be higher. Use our Jawai safari price calculator for accurate estimates."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How many days are enough for Jawai?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "A 2–3 night stay with 3–4 safaris is recommended for good leopard sighting chances and a relaxed pace. This allows you to explore multiple hill ranges and enjoy the landscape."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Jawai safe for families?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, Jawai is considered very safe for families. Safari vehicles are private, crowd levels are low, and most camps have strong safety protocols. Always follow guide instructions and ethical wildlife guidelines."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Do I need permits to visit or do a safari?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No special permits are needed for Jawai safaris, as the area is not a national park. All safaris are organized through camps or local operators with community permissions."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Are leopard sightings guaranteed?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "While Jawai has one of India’s highest leopard sighting rates, no wildlife sighting can be 100% guaranteed. Your chances improve with multiple safaris and experienced trackers."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What’s the best time to visit Jawai for wildlife?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "October to March offers the most comfortable weather and active leopard movement, but summer and monsoon have their own unique advantages."
-                }
-              }
-            ]
+            "mainEntity": PAGE_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
           })}
         </script>
         <html lang="en-IN" />
@@ -568,7 +549,8 @@ export default function JawaiGuideIndex() {
             </p>
             <p className="mt-2 text-stone-600 md:text-lg">Every guide is updated regularly with real data and honest travel advice.</p>
           </section>
-        </div>
+  <FaqList faqs={MORE_FAQS} title="More questions about Jawai" />
+              </div>
 
         <CTABand
           title="Ready to plan your Jawai trip?"

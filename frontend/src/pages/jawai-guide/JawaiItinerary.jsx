@@ -40,7 +40,7 @@ export default function JawaiItinerary() {
       facts={[
         ["Days", "2 days / 1 night (3 days if you can)"],
         ["Safaris", "1 evening + 1 morning"],
-        ["Safari length", "About 3 hours each"],
+        ["Safari length", "About 2–3 hours each"],
         ["Safari cost", "About ₹3,600–₹5,600 per jeep, per safari"],
         ["Best season", "October to March"],
         ["Getting there", "Train, or fly to Udaipur / Jodhpur"],
@@ -132,7 +132,7 @@ export default function JawaiItinerary() {
       ]}
       faqs={faqs}
       updated="December 2026"
-      updatedIso="2026-12-11"
+      updatedIso="2026-12-20"
     >
       <SafariLinks />
     </GuidePage>

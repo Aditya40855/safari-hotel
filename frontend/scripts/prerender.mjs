@@ -27,6 +27,7 @@ export const ROUTES = [
   "/jawai-guide/how-to-reach-jawai",
   "/jawai-guide/jawai-2-day-itinerary",
   "/jawai-guide/what-to-expect-on-jawai-safari",
+  "/jawai-guide/jawai-safari-timings",
   "/jawai-guide/price-vs-experience",
   "/jawai-guide/jawai-safari-routes",
   "/jawai-guide/travel-awareness/jawai-safari-safety",
@@ -187,6 +188,14 @@ for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(
 
 const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
+// The month the pages are built for ("2026-12", India time). Pages with
+// month-aware text (src/lib/season.js) read it while rendering, and the same
+// value goes into every page so the browser shows exactly the built text.
+// The server rebuilds when a new month starts (rebuild-site.sh).
+const BUILD_MONTH = process.env.BUILD_MONTH || new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 7);
+globalThis.__JU_MONTH__ = BUILD_MONTH;
+const monthScript = `<script>window.__JU_MONTH__="${BUILD_MONTH}"</script>`;
+
 let ok = 0;
 for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES]) {
   globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
@@ -221,7 +230,7 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUT
   if (!head.includes('property="og:image"')) {
     page = page.replace("</head>", `    <meta property="og:image" content="${DEFAULT_SHARE_IMAGE}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${DEFAULT_SHARE_IMAGE}"/>\n  </head>`);
   }
-  page = page.replace("</head>", `    ${head}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
+  page = page.replace("</head>", `    ${head}\n    ${monthScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
   const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url, "index.html");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, page);

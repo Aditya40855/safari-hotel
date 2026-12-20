@@ -6,6 +6,8 @@ import "@fontsource-variable/fraunces/wght-italic.css";
 import { getSafaris, getHotels } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import SEO from "../components/SEO";
+import SeasonNote from "../components/SeasonNote";
+import { monthInfo, SAFARI_TIMES } from "../lib/season";
 import GuestReviews from "../components/GuestReviews";
 import { LatestSightings } from "../components/Sightings";
 import HomeGallery from "../components/HomeGallery";
@@ -134,123 +136,10 @@ export default function Home() {
   const [loading, setLoading] = useState(!(prebuiltSafaris && prebuiltHotels));
   useReveal(pageRef);
 
-  const homeSchema = {
-    "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    "name": "Safari & Hotels Jawai",
-    "description": "Premium leopard safaris and luxury hotel bookings in Jawai, Rajasthan.",
-    "url": "https://www.jawaiunfiltered.com",
-    "telephone": "+917742540855",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Jawai",
-      "addressRegion": "Rajasthan",
-      "addressCountry": "IN"
-    }
-  };
-
-  // --- SEO: BreadcrumbList Schema ---
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.jawaiunfiltered.com/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Safaris",
-        "item": "https://www.jawaiunfiltered.com/safaris"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "Hotels",
-        "item": "https://www.jawaiunfiltered.com/hotels"
-      }
-    ]
-  };
-
-  // --- SEO: Organization Schema ---
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Jawai Unfiltered Safaris",
-    "url": "https://www.jawaiunfiltered.com",
-    "logo": "https://www.jawaiunfiltered.com/android-chrome-512x512.png",
-    "contactPoint": [
-      {
-        "@type": "ContactPoint",
-        "telephone": "+917742540855",
-        "contactType": "customer support",
-        "areaServed": "IN",
-        "availableLanguage": ["English", "Hindi"]
-      }
-    ]
-  };
-
-  // --- SEO: FAQPage Schema ---
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How do I book a Jawai leopard safari?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Jawai leopard safari booking is easy through our online platform. Simply select your preferred dates, choose your safari type, and secure your spot instantly. Our team will confirm your booking and provide all necessary details for your adventure."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is the best time to visit Jawai for leopard sightings?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "The best time to visit Jawai is between October and April, when the weather is pleasant and leopards are frequently spotted during safari drives. Early morning and late afternoon safaris offer the highest chances for wildlife sightings."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Are there luxury stays near Jawai Bandh?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes, there are several luxury stays near Jawai Bandh, including heritage resorts and premium tented camps. Our curated selection features only the finest accommodations to ensure a memorable and comfortable wildlife experience."
-        }
-      }
-    ]
-  };
-
-  // --- SEO: ItemList Schema for Safaris and Hotels ---
-  const itemListSchema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "Jawai Safaris and Luxury Hotels",
-    "itemListElement": [
-      {
-        "@type": "TouristAttraction",
-        "name": "Leopard Safari in Jawai",
-        "url": "https://www.jawaiunfiltered.com/safaris",
-        "description": "Best leopard safari in Jawai Rajasthan with expert guides and private jeep options."
-      },
-      {
-        "@type": "LodgingBusiness",
-        "name": "Luxury Hotels near Jawai Bandh",
-        "url": "https://www.jawaiunfiltered.com/hotels",
-        "description": "Luxury wildlife resorts and heritage stays near Jawai Bandh for a premium experience."
-      },
-      {
-        "@type": "TouristAttraction",
-        "name": "Private Jeep Safari Jawai",
-        "url": "https://www.jawaiunfiltered.com/safaris",
-        "description": "Book a private jeep safari in Jawai for exclusive wildlife and leopard sightings."
-      }
-    ]
-  };
+  // The business and website schema live in index.html (one TravelAgency for
+  // the whole site). The month line keeps the description current: the site
+  // is rebuilt when a new month starts.
+  const month = monthInfo();
 
   useEffect(() => {
     async function loadData() {
@@ -278,9 +167,7 @@ export default function Home() {
     <div ref={pageRef} className="relative bg-sand-50 font-sans text-stone-900 pb-24">
       <SEO
         title="Jawai Leopard Safari Booking & Stays"
-        description="Leopard safaris in open gypsies and handpicked heritage stays in Jawai, Rajasthan, planned by a local Jawai team. Free trip planning, no payment to enquire."
-        schema={homeSchema}
-        extraSchema={[homeSchema, breadcrumbSchema, organizationSchema, faqSchema, itemListSchema]}
+        description={`Private leopard safaris in open jeeps and handpicked stays in Jawai, Rajasthan, by a local team. In ${month.name}: morning safaris ${SAFARI_TIMES.morning}, evening ${SAFARI_TIMES.evening}.`}
         canonical="https://www.jawaiunfiltered.com/"
       />
 
@@ -488,6 +375,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ===================== JAWAI THIS MONTH ===================== */}
+      <div className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+        <SeasonNote />
+      </div>
 
       {/* ======================= TRUST ======================= */}
       <section className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">

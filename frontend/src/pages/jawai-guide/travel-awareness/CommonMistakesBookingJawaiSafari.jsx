@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../../lib/fonts.js";
+import { seasonLabel } from "../../../lib/season";
 export default function CommonMistakesBookingJawaiSafari() {
   const faqs = [
     {
@@ -50,7 +51,7 @@ export default function CommonMistakesBookingJawaiSafari() {
   return (
     <article className="bg-white">
       <Helmet>
-        <title>Jawai Safari Booking Mistakes to Avoid (2025 Guide)</title>
+        <title>{`Jawai Safari Booking Mistakes to Avoid (${seasonLabel()} Guide)`}</title>
         <meta
           name="description"
           content="The most common mistakes tourists make when booking a Jawai safari: pricing, safety, zones and sightings, and how to avoid a poor experience."
