@@ -8,7 +8,8 @@
 #
 # Runs as the jawai user (same owner as the site files):
 #   /etc/cron.d/jawai-rebuild:  */5 * * * * jawai /usr/local/bin/jawai-rebuild-site
-#     -> rebuilds only if /api/safaris, /api/hotels, /api/sightings, /api/reviews (approved) or /api/gallery changed
+#     -> rebuilds only if /api/safaris, /api/hotels, /api/sightings, /api/reviews (approved) or /api/gallery changed,
+#        or a new month started (month-aware page text)
 #   jawai-rebuild-site --force   (used by deploys: always rebuild and publish)
 #
 # (Paths can be overridden with environment variables, for testing.)
@@ -60,7 +61,11 @@ listings=$(curl -fsS --max-time 20 "$API/safaris" && curl -fsS --max-time 20 "$A
   # backend down: the watchdog reports that; a forced deploy build still needs the data
   [ "$FORCE" = 1 ] && fail "Could not read safaris/stays/sightings/reviews/gallery from the backend." || exit 0
 }
-hash=$(printf "%s" "$listings" | sha256sum | cut -d' ' -f1)
+# The month (India time) is part of the fingerprint: pages show month-aware
+# text ("Jawai this month", safari timings), so the first run of a new month
+# rebuilds the whole site even if no listing changed.
+month=$(TZ=Asia/Kolkata date +%Y-%m)
+hash=$(printf "%s|%s" "$month" "$listings" | sha256sum | cut -d' ' -f1)
 if [ "$FORCE" = 0 ] && [ "$hash" = "$(cat "$STATE/listings.sha" 2>/dev/null)" ]; then
   exit 0
 fi

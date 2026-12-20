@@ -66,7 +66,7 @@ export default function JawaiSafariPrice2026() {
       crumbs={[{ label: "Jawai Guide", to: "/jawai-guide" }, { label: "Safari price 2026–27" }]}
       answer="A Jawai leopard safari costs ₹3,600–₹5,600 per jeep for a morning or evening drive and ₹5,000–₹7,000 per jeep for the Special Private Safari, for the 2026–27 season. One open jeep seats up to 7 people, so the cost per person drops as your group grows. A 2-night trip for a couple, with stay and two safaris, comes to roughly ₹16,000–₹30,000 in total."
       facts={[
-        ["Morning / evening safari", "₹3,600–₹5,600 per jeep, about 3 hours"],
+        ["Morning / evening safari", "₹3,600–₹5,600 per jeep, about 2–3 hours"],
         ["Special Private Safari", "₹5,000–₹7,000 per jeep, about 5 hours"],
         ["Bird watching safari", "₹3,600–₹5,600 per jeep, about 3 hours"],
         ["Seats per jeep", "Up to 7 people"],
@@ -74,7 +74,7 @@ export default function JawaiSafariPrice2026() {
         ["Best season", "October to March"],
       ]}
       updated="December 2026"
-      updatedIso="2026-12-13"
+      updatedIso="2026-12-20"
       sections={[
         {
           id: "safari-prices",

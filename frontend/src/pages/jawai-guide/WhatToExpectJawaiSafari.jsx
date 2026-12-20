@@ -5,7 +5,7 @@ import GuidePage, { SafariLinks } from "../../components/GuidePage";
 const faqs = [
   {
     q: "How long is a Jawai leopard safari?",
-    a: "Morning and evening safaris take about 3 hours. The Special Private Safari takes about 5 hours.",
+    a: "Morning and evening safaris take about 2 to 3 hours. The Special Private Safari takes about 5 hours.",
   },
   {
     q: "How many people fit in one safari jeep?",
@@ -36,15 +36,15 @@ export default function WhatToExpectJawaiSafari() {
       crumbs={[{ label: "Jawai Guide", to: "/jawai-guide" }, { label: "What to expect on safari" }]}
       answer={
         <>
-          A Jawai leopard safari is a <strong>3-hour drive in an open jeep</strong> (up to 7 people) through the granite hills,
+          A Jawai leopard safari is a <strong>2- to 3-hour drive in an open jeep</strong> (up to 7 people) through the granite hills,
           around sunrise or into sunset, with a local driver and tracker who scan the rocks for leopards. Wear earth-coloured
           clothes and closed shoes, carry water and a warm layer in winter, and stay seated and quiet during sightings.
         </>
       }
       facts={[
-        ["Duration", "About 3 hours (private safari about 5)"],
+        ["Duration", "About 2–3 hours (private safari about 5)"],
         ["Vehicle", "Open jeep, up to 7 people"],
-        ["Timings", "Around sunrise or into sunset; pickup time confirmed on call"],
+        ["Timings", <>Morning 5:30–6:00 AM, evening 3:30–4:00 PM (<Link to="/jawai-guide/jawai-safari-timings">safari timings</Link>)</>],
         ["Price", "Per jeep: ₹3,600–₹5,600 (private ₹5,000–₹7,000)"],
         ["Wear", "Earth tones, closed shoes, warm layer Oct–Mar"],
         ["Sightings", "Frequent, never guaranteed"],
@@ -149,7 +149,7 @@ export default function WhatToExpectJawaiSafari() {
       ]}
       faqs={faqs}
       updated="December 2026"
-      updatedIso="2026-12-11"
+      updatedIso="2026-12-20"
     >
       <SafariLinks />
     </GuidePage>

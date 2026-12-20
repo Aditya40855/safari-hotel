@@ -3,6 +3,72 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../../lib/fonts.js";
+import FaqList from "../../../components/FaqList";
+
+// Questions for Google's FAQ data; the ones not answered above are listed on the page.
+const PAGE_FAQS = [
+  {
+    "q": "Is Jawai Safari safe for first-time visitors?",
+    "a": "Yes. Jawai Safari is considered safe for first-time visitors when conducted with authorized local operators. There are no recorded tourist injury incidents involving leopards in Jawai."
+  },
+  {
+    "q": "Do leopards attack humans in Jawai?",
+    "a": "No. Leopards in Jawai are naturally shy and avoid human interaction. They are accustomed to vehicles and maintain distance from safari jeeps."
+  },
+  {
+    "q": "Is Jawai Safari safe for families and children?",
+    "a": "Yes. Jawai Safari is suitable for families, including children, as safaris are conducted in sturdy 4x4 vehicles with trained trackers."
+  },
+  {
+    "q": "Are there any safari accidents reported in Jawai?",
+    "a": "There are no officially reported tourist accidents related to leopard safaris in Jawai."
+  },
+  {
+    "q": "Why do some safaris feel unsafe?",
+    "a": "Safety issues usually arise from unauthorized operators using poor vehicles, overcrowding, or rushing safaris for cost-cutting."
+  },
+  {
+    "q": "Are the jeeps used in Jawai safaris safe and suitable?",
+    "a": "Yes. Safaris use sturdy 4x4 open jeeps designed for rugged terrain, ensuring passenger safety and comfort."
+  },
+  {
+    "q": "What is the safe distance to maintain from leopards during a safari?",
+    "a": "Trackers maintain a fixed observation distance to avoid disturbing leopards, typically several meters away to ensure safety."
+  },
+  {
+    "q": "Is Jawai Safari safe for senior citizens?",
+    "a": "Yes. Safaris are conducted at a calm pace in comfortable vehicles, making them safe for senior travelers."
+  },
+  {
+    "q": "Is it safe to visit Jawai during the monsoon season?",
+    "a": "Yes, but safaris may be limited during heavy rains for safety reasons. It is best to consult your operator."
+  },
+  {
+    "q": "What should I do if I spot a leopard during the safari?",
+    "a": "Stay calm, follow the tracker’s instructions, avoid sudden movements or loud noises, and keep a respectful distance."
+  },
+  {
+    "q": "Why has Jawai never recorded a leopard attack on tourists?",
+    "a": "Leopards here are naturally shy, coexist peacefully with humans, and safaris follow strict safety protocols."
+  },
+  {
+    "q": "What role do local trackers play in safari safety?",
+    "a": "Local trackers have deep knowledge of leopard behavior and terrain, guiding safaris safely and responsibly."
+  },
+  {
+    "q": "Is Jawai Safari safer than national parks?",
+    "a": "Jawai offers a less crowded, more natural coexistence experience, reducing stress on animals and visitors."
+  },
+  {
+    "q": "Are there safety considerations for photography during safaris?",
+    "a": "Yes. Photographers should respect distance rules, avoid sudden movements, and follow tracker guidance."
+  },
+  {
+    "q": "How prepared are Jawai safaris for medical emergencies?",
+    "a": "Authorized operators carry first aid kits and have protocols to handle emergencies, including quick access to local medical facilities."
+  }
+];
+const MORE_FAQS = PAGE_FAQS.filter((f) => ["Do leopards attack humans in Jawai?","Are there any safari accidents reported in Jawai?","Why do some safaris feel unsafe?","Are there safety considerations for photography during safaris?"].includes(f.q));
 const JawaiSafariSafetyGuide = () => {
   // Advanced Combined Schema Graph for 100% SEO Indexing
   const seoSchema = {
@@ -37,128 +103,7 @@ const JawaiSafariSafetyGuide = () => {
       },
       {
         "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Is Jawai Safari safe for first-time visitors?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Jawai Safari is considered safe for first-time visitors when conducted with authorized local operators. There are no recorded tourist injury incidents involving leopards in Jawai."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do leopards attack humans in Jawai?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Leopards in Jawai are naturally shy and avoid human interaction. They are accustomed to vehicles and maintain distance from safari jeeps."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is Jawai Safari safe for families and children?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Jawai Safari is suitable for families, including children, as safaris are conducted in sturdy 4x4 vehicles with trained trackers."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Are there any safari accidents reported in Jawai?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "There are no officially reported tourist accidents related to leopard safaris in Jawai."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why do some safaris feel unsafe?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Safety issues usually arise from unauthorized operators using poor vehicles, overcrowding, or rushing safaris for cost-cutting."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Are the jeeps used in Jawai safaris safe and suitable?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Safaris use sturdy 4x4 open jeeps designed for rugged terrain, ensuring passenger safety and comfort."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What is the safe distance to maintain from leopards during a safari?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Trackers maintain a fixed observation distance to avoid disturbing leopards, typically several meters away to ensure safety."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is Jawai Safari safe for senior citizens?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Safaris are conducted at a calm pace in comfortable vehicles, making them safe for senior travelers."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is it safe to visit Jawai during the monsoon season?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, but safaris may be limited during heavy rains for safety reasons. It is best to consult your operator."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What should I do if I spot a leopard during the safari?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Stay calm, follow the tracker’s instructions, avoid sudden movements or loud noises, and keep a respectful distance."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why has Jawai never recorded a leopard attack on tourists?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Leopards here are naturally shy, coexist peacefully with humans, and safaris follow strict safety protocols."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What role do local trackers play in safari safety?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Local trackers have deep knowledge of leopard behavior and terrain, guiding safaris safely and responsibly."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is Jawai Safari safer than national parks?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Jawai offers a less crowded, more natural coexistence experience, reducing stress on animals and visitors."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Are there safety considerations for photography during safaris?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. Photographers should respect distance rules, avoid sudden movements, and follow tracker guidance."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How prepared are Jawai safaris for medical emergencies?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Authorized operators carry first aid kits and have protocols to handle emergencies, including quick access to local medical facilities."
-            }
-          }
-        ]
+        "mainEntity": PAGE_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
       }
     ]
   };
@@ -438,6 +383,7 @@ const JawaiSafariSafetyGuide = () => {
             Updated for the 2026 safari season.
           </p>
         </section>
+        <FaqList faqs={MORE_FAQS} title="More questions about Jawai" />
       </article>
     </>
   );

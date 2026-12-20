@@ -34,6 +34,7 @@ const TravelSafetyInJawai= lazy(() => import("./pages/jawai-guide/TravelSafetyIn
 const HowToReachJawai = lazy(() => import("./pages/jawai-guide/HowToReachJawai"));
 const JawaiItinerary = lazy(() => import("./pages/jawai-guide/JawaiItinerary"));
 const WhatToExpectJawaiSafari = lazy(() => import("./pages/jawai-guide/WhatToExpectJawaiSafari"));
+const JawaiSafariTimings = lazy(() => import("./pages/jawai-guide/JawaiSafariTimings"));
 const About = lazy(() => import("./pages/About"));
 const Sightings = lazy(() => import("./pages/Sightings"));
 const SightingsMonth = lazy(() => import("./pages/SightingsMonth"));
@@ -176,6 +177,7 @@ export default function App() {
   path="/jawai-guide/what-to-expect-on-jawai-safari"
   element={<WhatToExpectJawaiSafari />}
 />
+<Route path="/jawai-guide/jawai-safari-timings" element={<JawaiSafariTimings />} />
 <Route
   path="/jawai-guide/travel-safety"
   element={<TravelSafetyInJawai />}

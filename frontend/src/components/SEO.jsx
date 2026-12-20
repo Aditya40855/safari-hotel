@@ -28,7 +28,8 @@ export default function SEO({ title, description, image, url, canonical, type = 
       <link rel="alternate" hrefLang={hreflang} href={metaUrl} />
 
       {/* Robots Meta */}
-      <meta name="robots" content="index, follow" />
+      {/* Large image previews in Google search and Discover */}
+      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
       {/* Viewport Fallback Safety */}
       <meta name="viewport" content="width=device-width, initial-scale=1" />

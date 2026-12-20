@@ -174,10 +174,10 @@ export default function GuidePage({
 // The four safaris, linked from every new page (money pages get the links).
 export function SafariLinks() {
   const items = [
-    ["/safaris/morning-leopard-safari", "Morning Leopard Safari", "starts around sunrise, 3 hours"],
-    ["/safaris/evening-leopard-safari", "Evening Leopard Safari", "runs into sunset, 3 hours"],
-    ["/safaris/special-private-safari", "Special Private Safari", "your own jeep and pace, 5 hours"],
-    ["/safaris/bird-watching-safari", "Bird Watching Safari", "3 hours with a local guide"],
+    ["/safaris/morning-leopard-safari", "Morning Leopard Safari", "starts 5:30–6:00 AM, 2–3 hours"],
+    ["/safaris/evening-leopard-safari", "Evening Leopard Safari", "starts 3:30–4:00 PM, into sunset, 2–3 hours"],
+    ["/safaris/special-private-safari", "Special Private Safari", "your own jeep and pace, about 5 hours"],
+    ["/safaris/bird-watching-safari", "Bird Watching Safari", "2–3 hours with a local guide"],
   ];
   return (
     <section className="mt-12 rounded-2xl bg-white p-5 ring-1 ring-stone-200/70">

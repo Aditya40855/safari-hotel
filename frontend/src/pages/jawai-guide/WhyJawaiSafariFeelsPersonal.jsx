@@ -3,6 +3,80 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import FaqList from "../../components/FaqList";
+
+// Questions for Google's FAQ data; the ones not answered above are listed on the page.
+const PAGE_FAQS = [
+  {
+    "q": "Why is Jawai not a government-controlled national park?",
+    "a": "Jawai is a private leopard conservation landscape where leopards and Rabari herdsmen coexist. Unlike national parks, this permits a flexible, human-led approach to wildlife tracking."
+  },
+  {
+    "q": "How does Jawai prevent safari overcrowding?",
+    "a": "By eliminating fixed zones and using real-time coordination between local trackers, Jawai ensures fewer vehicles gather at a single sighting compared to tiger reserves."
+  },
+  {
+    "q": "Is Jawai suitable for families with children?",
+    "a": "Yes, Jawai safaris are family-friendly with experienced trackers who customize the experience to suit children’s pace and interest."
+  },
+  {
+    "q": "What makes Jawai safaris ideal for photographers?",
+    "a": "Low vehicle density and adaptive routes allow photographers to capture natural wildlife behavior without disturbance."
+  },
+  {
+    "q": "Is Jawai a good choice for first-time safari travelers?",
+    "a": "Absolutely. The personalized approach and patient tracking make it an excellent introduction to wildlife safaris."
+  },
+  {
+    "q": "How is crowding managed during Jawai safaris?",
+    "a": "Real-time coordination and absence of fixed zones prevent multiple vehicles from crowding the same sighting."
+  },
+  {
+    "q": "Can safaris be customized based on traveler preferences?",
+    "a": "Yes, trackers adjust pacing, routes, and focus areas based on your interests and needs."
+  },
+  {
+    "q": "What is the typical duration of a Jawai safari?",
+    "a": "Safaris generally last 3 to 5 hours, allowing ample time for slow, immersive wildlife viewing."
+  },
+  {
+    "q": "How safe is a Jawai safari compared to tiger reserves?",
+    "a": "Safety is prioritized with experienced trackers and local knowledge guiding all excursions, minimizing risks."
+  },
+  {
+    "q": "What is the best season to visit Jawai for a safari?",
+    "a": "The dry months from October to March offer the best wildlife visibility and comfortable weather."
+  },
+  {
+    "q": "Is Jawai suitable for children and elderly travelers?",
+    "a": "Yes, safaris can be tailored to accommodate different ages and mobility levels for a comfortable experience."
+  },
+  {
+    "q": "How is Jawai safari different from tiger safaris like Ranthambore?",
+    "a": "Jawai safaris focus on leopard tracking in open landscapes without fixed zones, unlike tiger reserves that operate on strict routes and time slots."
+  },
+  {
+    "q": "Are Jawai safaris suitable for senior citizens?",
+    "a": "Yes. Slow-paced driving, flexible routing, and shorter walking requirements make Jawai comfortable for elderly travelers."
+  },
+  {
+    "q": "Do Jawai safaris guarantee leopard sightings?",
+    "a": "No wildlife safari can guarantee sightings, but Jawai’s high leopard density and tracker coordination significantly improve chances."
+  },
+  {
+    "q": "How crowded do Jawai safaris get during peak season?",
+    "a": "Even in peak season, Jawai limits vehicle clustering through tracker coordination, avoiding the congestion common in national parks."
+  },
+  {
+    "q": "Can Jawai safaris be customized for private groups?",
+    "a": "Yes. Routes, pace, and focus can be adapted for families, photographers, or first-time travelers."
+  },
+  {
+    "q": "Is Jawai safari safe compared to other wildlife destinations?",
+    "a": "Yes. Jawai operates in open terrain with experienced local trackers, prioritizing safety and situational awareness."
+  }
+];
+const MORE_FAQS = PAGE_FAQS.filter((f) => ["Why is Jawai not a government-controlled national park?","How does Jawai prevent safari overcrowding?","What makes Jawai safaris ideal for photographers?","Is Jawai a good choice for first-time safari travelers?","How is crowding managed during Jawai safaris?","Can safaris be customized based on traveler preferences?","What is the typical duration of a Jawai safari?","How safe is a Jawai safari compared to tiger reserves?","What is the best season to visit Jawai for a safari?","Is Jawai suitable for children and elderly travelers?"].includes(f.q));
 export default function WhyJawaiSafariFeelsPersonal() {
   return (
     <>
@@ -54,145 +128,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: [
-              {
-                "@type": "Question",
-                "name": "Why is Jawai not a government-controlled national park?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Jawai is a private leopard conservation landscape where leopards and Rabari herdsmen coexist. Unlike national parks, this permits a flexible, human-led approach to wildlife tracking."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How does Jawai prevent safari overcrowding?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "By eliminating fixed zones and using real-time coordination between local trackers, Jawai ensures fewer vehicles gather at a single sighting compared to tiger reserves."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Jawai suitable for families with children?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, Jawai safaris are family-friendly with experienced trackers who customize the experience to suit children’s pace and interest."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What makes Jawai safaris ideal for photographers?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Low vehicle density and adaptive routes allow photographers to capture natural wildlife behavior without disturbance."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Jawai a good choice for first-time safari travelers?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Absolutely. The personalized approach and patient tracking make it an excellent introduction to wildlife safaris."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How is crowding managed during Jawai safaris?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Real-time coordination and absence of fixed zones prevent multiple vehicles from crowding the same sighting."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can safaris be customized based on traveler preferences?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, trackers adjust pacing, routes, and focus areas based on your interests and needs."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What is the typical duration of a Jawai safari?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Safaris generally last 3 to 5 hours, allowing ample time for slow, immersive wildlife viewing."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How safe is a Jawai safari compared to tiger reserves?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Safety is prioritized with experienced trackers and local knowledge guiding all excursions, minimizing risks."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What is the best season to visit Jawai for a safari?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "The dry months from October to March offer the best wildlife visibility and comfortable weather."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Jawai suitable for children and elderly travelers?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, safaris can be tailored to accommodate different ages and mobility levels for a comfortable experience."
-                }
-              },
-              // Extended FAQ entries for SEO and AI answers
-              {
-                "@type": "Question",
-                "name": "How is Jawai safari different from tiger safaris like Ranthambore?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Jawai safaris focus on leopard tracking in open landscapes without fixed zones, unlike tiger reserves that operate on strict routes and time slots."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Are Jawai safaris suitable for senior citizens?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Slow-paced driving, flexible routing, and shorter walking requirements make Jawai comfortable for elderly travelers."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Do Jawai safaris guarantee leopard sightings?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No wildlife safari can guarantee sightings, but Jawai’s high leopard density and tracker coordination significantly improve chances."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How crowded do Jawai safaris get during peak season?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Even in peak season, Jawai limits vehicle clustering through tracker coordination, avoiding the congestion common in national parks."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can Jawai safaris be customized for private groups?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Routes, pace, and focus can be adapted for families, photographers, or first-time travelers."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Jawai safari safe compared to other wildlife destinations?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Jawai operates in open terrain with experienced local trackers, prioritizing safety and situational awareness."
-                }
-              }
-            ]
+            mainEntity: PAGE_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } }))
           })}
         </script>
       </Helmet>
@@ -508,6 +444,7 @@ export default function WhyJawaiSafariFeelsPersonal() {
             between elite wildlife tracking and guest comfort.
           </p>
         </section>
+        <FaqList faqs={MORE_FAQS} title="More questions about Jawai" />
       </article>
     </>
   );
