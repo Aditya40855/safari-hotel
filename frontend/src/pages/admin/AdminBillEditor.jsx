@@ -455,8 +455,8 @@ export default function AdminBillEditor() {
           </div>
 
           <div className="hidden lg:block">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Live preview</p>
-            <PdfPreview build={build} data={previewData} />
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Live preview (phone size)</p>
+            <PdfPreview build={build} data={previewData} aspect="h-[760px]" />
           </div>
         </aside>
       </div>
