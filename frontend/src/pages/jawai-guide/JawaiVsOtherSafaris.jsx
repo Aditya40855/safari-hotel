@@ -300,12 +300,12 @@ export default function JawaiVsOtherSafaris() {
             </tr>
             <tr>
               <td className="border px-3 py-2">Dec – Feb</td>
-              <td className="border px-3 py-2">Peak sightings, pleasant weather</td>
+              <td className="border px-3 py-2">Pleasant weather, busiest season</td>
               <td className="border px-3 py-2">Higher</td>
             </tr>
             <tr>
-              <td className="border px-3 py-2">Mar – Apr</td>
-              <td className="border px-3 py-2">Heat-driven leopard visibility</td>
+              <td className="border px-3 py-2">Mar – Jun</td>
+              <td className="border px-3 py-2">Most leopard sightings, hot days</td>
               <td className="border px-3 py-2">Lower</td>
             </tr>
           </tbody>
