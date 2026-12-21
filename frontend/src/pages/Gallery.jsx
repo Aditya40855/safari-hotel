@@ -7,6 +7,7 @@
 // screens), only the first screen loads straight away, 24 items at a time,
 // and nothing from a video loads until someone presses play.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { INSTAGRAM_URL } from "../lib/contact";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Camera, Clapperboard, Play, Star } from "lucide-react";
@@ -292,6 +293,9 @@ export default function Gallery({ kind = "photo" }) {
           <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 ju-btn text-white ring-1 ring-white/30 transition hover:bg-white/20">
             Recent <em>sightings</em>
           </Link>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 px-6 py-3 ju-btn text-white ring-1 ring-white/30 transition hover:bg-white/20">
+            More on <em>Instagram</em>
+          </a>
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "./booking/BookingBits";
 
 // What the chat opens with, depending on the page the visitor is on.
 function messageFor(pathname) {
+  if (pathname === "/hi" || pathname.startsWith("/hi/")) return "नमस्ते Jawai Unfiltered, मुझे जवाई लेपर्ड सफारी प्लान करनी है।";
   if (pathname.startsWith("/safaris/")) return "Hi Jawai Unfiltered, I have a question about a safari.";
   if (pathname.startsWith("/hotels/")) return "Hi Jawai Unfiltered, I have a question about a stay.";
   if (pathname.startsWith("/hotels")) return "Hi Jawai Unfiltered, I'd like help finding a stay in Jawai.";

@@ -4,10 +4,11 @@
 import {
   Calculator, CalendarDays, PawPrint, Scale, Wallet, Users, ThumbsUp, ShieldCheck, BadgeCheck,
   AlertTriangle, Route, Heart, Camera, BedDouble, MapPin, CalendarRange, ClipboardList, Clock,
-  Compass, Bird, Gavel, Tent, Car, TrainFront,
+  Compass, Bird, Gavel, Tent, Car, TrainFront, Crown,
 } from "lucide-react";
 
 export const GUIDES = [
+  { cat: "exp", icon: Crown, title: "Gir vs Jawai: Lions or Leopards?", description: "Gir permits, fees, timings and the June–October closure, how Gir compares with Jawai, and a 5-day plan to see lions and leopards in one trip.", link: "/jawai-guide/gir-vs-jawai", anchor: "Gir vs Jawai" },
   { cat: "exp", icon: Compass, title: "Things to Do in Jawai", description: "Leopard safaris, Jawai Bandh sunsets, winter birds, crocodiles, Rabari villages, hill temples and day trips to Ranakpur and Kumbhalgarh.", link: "/jawai-guide/things-to-do-in-jawai", anchor: "Things to do in Jawai" },
   { cat: "safety", icon: Gavel, title: "Jawai Safari Rules 2026", description: "The 2026 High Court order and draft SOP for leopard tourism: registered GPS jeeps, no night safaris, baiting or drones, and what it means for you.", link: "/jawai-guide/jawai-safari-rules", anchor: "Jawai safari rules 2026" },
   { cat: "plan", icon: Car, title: "Udaipur to Jawai", description: "Distance, drive time and routes from Udaipur, the Ranakpur stop, day trip vs overnight, and timing for the evening safari.", link: "/jawai-guide/udaipur-to-jawai", anchor: "Udaipur to Jawai" },

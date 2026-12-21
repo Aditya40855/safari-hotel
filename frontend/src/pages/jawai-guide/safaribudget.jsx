@@ -3,15 +3,16 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import "../../lib/fonts.js";
+import { LangSwitch } from "../../components/Language";
 import { seasonLabel } from "../../lib/season";
 export default function SafariBudgetGuide() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
       <Helmet>
-        <title>{`Jawai Safari Cost & Budget Guide ${seasonLabel()} | Jawai Unfiltered`}</title>
+        <title>{`Jawai Safari Cost ${seasonLabel()}: ₹3,600/Jeep & Full Trip Budget`}</title>
         <meta
           name="description"
-          content="Detailed Jawai safari cost and budget guide. Compare safari prices, hotel stays, seasons, and calculate your Jawai safari budget with local experts."
+          content="Jawai safari cost: ₹3,600–₹5,600 per jeep for up to 7 people, private safari ₹5,000–₹7,000, stays from ₹2,000 a night and 2-night trip budgets from ₹15,000."
         />
         <link
           rel="canonical"
@@ -130,6 +131,7 @@ export default function SafariBudgetGuide() {
           Jawai Safari Cost & Budget Guide ({seasonLabel()})
         </h1>
           <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <LangSwitch className="mt-3" />
           <p className="mt-3 rounded-xl bg-saffron-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-saffron-400/40">
             Looking for this season's prices? See{" "}
             <Link to="/jawai-guide/jawai-safari-price-2026-27" className="font-semibold text-saffron-700 underline">Jawai safari price 2026–27</Link>{" "}

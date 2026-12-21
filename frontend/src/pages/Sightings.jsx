@@ -2,6 +2,7 @@
 // team from the admin panel (/admin/sightings). The list is baked into the
 // pre-built page (scripts/prerender.mjs), so Google sees fresh dated content.
 import React, { useEffect, useMemo, useState } from "react";
+import { InstagramLink } from "../components/Social";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CalendarDays, Rss } from "lucide-react";
@@ -121,7 +122,10 @@ export default function Sightings() {
       <SightingRate rate={rate} className="mb-8" />
 
       <section aria-labelledby="log-heading">
-        <h2 id="log-heading" className="mb-4 font-display text-2xl font-semibold text-stone-900">Latest sightings</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="log-heading" className="font-display text-2xl font-semibold text-stone-900">Latest sightings</h2>
+          <InstagramLink label="Reels on Instagram" />
+        </div>
         {items.length === 0 ? (
           <p className="rounded-2xl bg-white p-5 text-stone-600 ring-1 ring-stone-200/70">
             {loading ? "Loading the latest sightings…" : "New sightings are posted here after our safaris. Check back soon, or ask us on WhatsApp what was seen this week."}

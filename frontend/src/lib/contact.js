@@ -12,5 +12,12 @@ export const wa = (text = "Hello Jawai Unfiltered, I want to plan a Jawai leopar
 
 // Google review link from the Google Business Profile ("Ask for reviews").
 // Leave empty until the profile is set up; the "Review us on Google" buttons
-// appear automatically once it is filled in.
-export const GOOGLE_REVIEW_URL = "https://g.page/r/CRr7sVpq5505EAI/review";
+// appear automatically once it is filled in. The QR code on bills is made from
+// this exact link (lib/reviewQr.js): change both together.
+export const GOOGLE_REVIEW_URL = "https://g.page/r/CRr7sVpq5505ECE/review";
+// The Business Profile itself (Google Maps), for "sameAs" in the site's schema.
+export const GOOGLE_PROFILE_URL = "https://g.page/r/CRr7sVpq5505ECE";
+
+// Instagram
+export const INSTAGRAM_HANDLE = "jawaiunfiltered";
+export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/`;

@@ -1,6 +1,8 @@
 import React from "react";
 import JuMark from "./JuMark";
 import { Link } from "react-router-dom";
+import { InstagramLink, GoogleReviewLink } from "./Social";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/contact";
 
 export default function Footer() {
   return (
@@ -19,9 +21,13 @@ export default function Footer() {
             <JuMark className="mr-2 h-10 w-10 ring-1 ring-white/15" />
             <span>Jawai</span><span className="text-saffron-700">Unfiltered</span>
           </Link>
-          <p className="text-sm leading-relaxed text-gray-400 mb-6 max-w-sm">
+          <p className="text-sm leading-relaxed text-gray-400 mb-4 max-w-sm">
             Leopard safaris and heritage stays in Jawai, Rajasthan, planned by a local team.
           </p>
+          <div className="mb-6 flex flex-wrap gap-2">
+            <InstagramLink tone="dark" />
+            <GoogleReviewLink tone="dark" />
+          </div>
         </div>
 
         {/* 2. EXPLORE LINKS */}
@@ -141,6 +147,10 @@ export default function Footer() {
             <li className="flex items-center gap-3">
               <span className="text-saffron-700" aria-hidden="true">✉️</span>
               <a href="mailto:info@JawaiUnfiltered.com" className="hover:text-white">info@JawaiUnfiltered.com</a>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="text-saffron-700" aria-hidden="true">📸</span>
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">Instagram @{INSTAGRAM_HANDLE}</a>
             </li>
           </ul>
         </address>

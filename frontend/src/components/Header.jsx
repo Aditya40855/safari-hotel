@@ -63,6 +63,9 @@ export default function Header() {
   }
 
   const links = token ? [...NAV.slice(0, 4), { to: "/bookings", label: "My Trips", icon: Ticket }, ...NAV.slice(4)] : NAV;
+  // Hindi guides (/hi/jawai-guide/...) light up "Jawai Guide" too
+  const hindiGuide = location.pathname.startsWith("/hi/jawai-guide");
+  const on = (isActive, to) => isActive || (hindiGuide && to === "/jawai-guide");
 
   return (
     <>
@@ -79,7 +82,7 @@ export default function Header() {
                     end={end}
                     className={({ isActive }) =>
                       `relative whitespace-nowrap rounded-full px-2 py-2 text-sm font-semibold transition xl:px-3 ${
-                        isActive ? "bg-sand-100 text-saffron-700" : "text-stone-600 hover:text-stone-900"
+                        on(isActive, to) ? "bg-sand-100 text-saffron-700" : "text-stone-600 hover:text-stone-900"
                       }`
                     }
                   >
@@ -148,7 +151,7 @@ export default function Header() {
                     end={end}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-2xl px-4 py-4 font-semibold transition ${
-                        isActive ? "bg-dusk-900 text-white" : "bg-white text-stone-800 ring-1 ring-stone-200/70"
+                        on(isActive, to) ? "bg-dusk-900 text-white" : "bg-white text-stone-800 ring-1 ring-stone-200/70"
                       }`
                     }
                   >

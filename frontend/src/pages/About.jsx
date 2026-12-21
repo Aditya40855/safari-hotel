@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import GuidePage, { SafariLinks } from "../components/GuidePage";
+import { InstagramLink, GoogleReviewLink } from "../components/Social";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/contact";
 
 const PHONE = "+91 77425 40855";
 
@@ -47,6 +49,7 @@ export default function About() {
         ["Registration", "Udyam UDYAM-RJ-22-0193418"],
         ["Phone / WhatsApp", PHONE],
         ["Email", "info@jawaiunfiltered.com"],
+        ["Instagram", <a key="ig" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-saffron-700 underline">@{INSTAGRAM_HANDLE}</a>],
       ]}
       sections={[
         {
@@ -136,11 +139,14 @@ export default function About() {
           id: "contact",
           h2: "Contact us",
           body: (
-            <p>
-              Call or WhatsApp <a href="tel:+917742540855">{PHONE}</a>, email{" "}
-              <a href="mailto:info@jawaiunfiltered.com">info@jawaiunfiltered.com</a>, or use the{" "}
-              <Link to="/contact">contact page</Link>.
-            </p>
+            <>
+              <p>
+                Call or WhatsApp <a href="tel:+917742540855">{PHONE}</a>, email{" "}
+                <a href="mailto:info@jawaiunfiltered.com">info@jawaiunfiltered.com</a>, or use the{" "}
+                <Link to="/contact">contact page</Link>. Follow our sightings on Instagram, and if you have been on a safari
+                with us, a Google review helps other travellers find us.
+              </p>
+            </>
           ),
         },
       ]}
@@ -148,6 +154,10 @@ export default function About() {
       updated="December 2026"
       updatedIso="2026-12-11"
     >
+      <div className="mt-10 flex flex-wrap gap-2">
+        <InstagramLink />
+        <GoogleReviewLink />
+      </div>
       <SafariLinks />
     </GuidePage>
   );
