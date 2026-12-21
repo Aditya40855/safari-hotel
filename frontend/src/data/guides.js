@@ -4,9 +4,16 @@
 import {
   Calculator, CalendarDays, PawPrint, Scale, Wallet, Users, ThumbsUp, ShieldCheck, BadgeCheck,
   AlertTriangle, Route, Heart, Camera, BedDouble, MapPin, CalendarRange, ClipboardList, Clock,
+  Compass, Bird, Gavel, Tent, Car, TrainFront,
 } from "lucide-react";
 
 export const GUIDES = [
+  { cat: "exp", icon: Compass, title: "Things to Do in Jawai", description: "Leopard safaris, Jawai Bandh sunsets, winter birds, crocodiles, Rabari villages, hill temples and day trips to Ranakpur and Kumbhalgarh.", link: "/jawai-guide/things-to-do-in-jawai", anchor: "Things to do in Jawai" },
+  { cat: "safety", icon: Gavel, title: "Jawai Safari Rules 2026", description: "The 2026 High Court order and draft SOP for leopard tourism: registered GPS jeeps, no night safaris, baiting or drones, and what it means for you.", link: "/jawai-guide/jawai-safari-rules", anchor: "Jawai safari rules 2026" },
+  { cat: "plan", icon: Car, title: "Udaipur to Jawai", description: "Distance, drive time and routes from Udaipur, the Ranakpur stop, day trip vs overnight, and timing for the evening safari.", link: "/jawai-guide/udaipur-to-jawai", anchor: "Udaipur to Jawai" },
+  { cat: "plan", icon: TrainFront, title: "Ahmedabad to Jawai", description: "A weekend leopard safari from Ahmedabad by road or train, with a Saturday–Sunday plan for families from Gujarat.", link: "/jawai-guide/ahmedabad-to-jawai", anchor: "Ahmedabad to Jawai" },
+  { cat: "exp", icon: Bird, title: "Bird Watching in Jawai", description: "Flamingos, bar-headed geese and other winter migrants at Jawai Bandh: best months, what you may see and how the bird safari works.", link: "/jawai-guide/jawai-bird-watching", anchor: "Jawai bird watching guide" },
+  { cat: "exp", icon: Tent, title: "The Rabari and the Leopards", description: "How Rabari herders and wild leopards share Jawai's granite hills, why it works, and how to visit villages respectfully.", link: "/jawai-guide/rabari-shepherds-and-leopards", anchor: "Rabari shepherds and leopards" },
   { cat: "plan", icon: Wallet, title: "Jawai Safari Price 2026–27", description: "Per-jeep safari prices, stay rates per night, add-ons and full trip budgets for couples, families and groups this season.", link: "/jawai-guide/jawai-safari-price-2026-27", anchor: "See Jawai safari prices for 2026–27" },
   { cat: "plan", icon: Clock, title: "Jawai Safari Timings", description: "When morning and evening safaris start, how long they last, and sunrise and sunset in Jawai for every month.", link: "/jawai-guide/jawai-safari-timings", anchor: "See Jawai safari timings" },
   { cat: "plan", icon: MapPin, title: "How to Reach Jawai", description: "Train, flight and road options to Jawai, travel times from Udaipur, Jodhpur and Ahmedabad, and pickup.", link: "/jawai-guide/how-to-reach-jawai", anchor: "See how to reach Jawai" },
