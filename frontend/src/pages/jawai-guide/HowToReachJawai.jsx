@@ -45,7 +45,7 @@ export default function HowToReachJawai() {
         ["Location", "Jawai, Pali district, Rajasthan, near Sumerpur"],
         ["Nearest stations", "Jawai Bandh, Falna"],
         ["Nearest airports", "Udaipur, Jodhpur (about 3–3.5 hours by road)"],
-        ["From Ahmedabad", "About 5–6 hours by road"],
+        ["From Ahmedabad", "About 5.5–6.5 hours by road (about 300 km)"],
         ["Pickup", "Station or airport pickup on request"],
         ["Ideal stay", "2 days / 1 night or longer"],
       ]}
@@ -88,9 +88,9 @@ export default function HowToReachJawai() {
             <>
               <p>Jawai is well connected by highway. Approximate driving times:</p>
               <ul>
-                <li>Udaipur to Jawai: about 3 to 3.5 hours</li>
+                <li>Udaipur to Jawai: about 3 to 3.5 hours (<Link to="/jawai-guide/udaipur-to-jawai">route and stops</Link>)</li>
                 <li>Jodhpur to Jawai: about 3 to 3.5 hours</li>
-                <li>Ahmedabad to Jawai: about 5 to 6 hours</li>
+                <li>Ahmedabad to Jawai: about 5.5 to 6.5 hours (<Link to="/jawai-guide/ahmedabad-to-jawai">weekend plan</Link>)</li>
               </ul>
               <p>
                 The last part of the drive runs through villages and farmland. Drive in daylight where you can, watch for cattle

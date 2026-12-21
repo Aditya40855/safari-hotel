@@ -67,6 +67,12 @@ const  HowToBookGenuineJawaiSafari = lazy(() => import("./pages/jawai-guide/trav
 const CommonMistakesBookingJawaiSafari = lazy(() => import("./pages/jawai-guide/travel-awareness/CommonMistakesBookingJawaiSafari"));
 const DriverAndFamilyFacilitiesInJawai = lazy(() => import("./pages/jawai-guide/travel-awareness/DriverAndFamilyFacilitiesInJawai"));
 const IsLeopardSafariSaferThanTigerSafari = lazy(() => import("./pages/jawai-guide/travel-awareness/IsLeopardSafariSaferThanTigerSafari"));
+const ThingsToDoInJawai = lazy(() => import("./pages/jawai-guide/ThingsToDoInJawai"));
+const JawaiBirdWatching = lazy(() => import("./pages/jawai-guide/JawaiBirdWatching"));
+const JawaiSafariRules = lazy(() => import("./pages/jawai-guide/JawaiSafariRules"));
+const RabariAndLeopards = lazy(() => import("./pages/jawai-guide/RabariAndLeopards"));
+const UdaipurToJawai = lazy(() => import("./pages/jawai-guide/UdaipurToJawai"));
+const AhmedabadToJawai = lazy(() => import("./pages/jawai-guide/AhmedabadToJawai"));
 
 // 3. NON-CRITICAL: User Utilities
 const Login = lazy(() => import("./pages/Login"));
@@ -192,6 +198,12 @@ export default function App() {
   element={<WhatToExpectJawaiSafari />}
 />
 <Route path="/jawai-guide/jawai-safari-timings" element={<JawaiSafariTimings />} />
+<Route path="/jawai-guide/things-to-do-in-jawai" element={<ThingsToDoInJawai />} />
+<Route path="/jawai-guide/jawai-bird-watching" element={<JawaiBirdWatching />} />
+<Route path="/jawai-guide/jawai-safari-rules" element={<JawaiSafariRules />} />
+<Route path="/jawai-guide/rabari-shepherds-and-leopards" element={<RabariAndLeopards />} />
+<Route path="/jawai-guide/udaipur-to-jawai" element={<UdaipurToJawai />} />
+<Route path="/jawai-guide/ahmedabad-to-jawai" element={<AhmedabadToJawai />} />
 <Route
   path="/jawai-guide/travel-safety"
   element={<TravelSafetyInJawai />}
