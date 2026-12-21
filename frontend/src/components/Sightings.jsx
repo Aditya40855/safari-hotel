@@ -1,6 +1,7 @@
 // Sighting card, and the "latest sightings" strip used on the home page and
 // the safari pages (fresh, dated content on the pages Google visits most).
 import React, { useEffect, useState } from "react";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/contact";
 import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, Binoculars } from "lucide-react";
 import { getSightings } from "../lib/api";
@@ -73,9 +74,14 @@ export function LatestSightings({ title = "Latest sightings in Jawai", timeOfDay
             {rate ? rateSentence(rate) : "Posted by our team after each safari."}
           </p>
         </div>
-        <Link to="/sightings" className="inline-flex items-center gap-1 text-sm font-semibold text-saffron-700 underline underline-offset-4">
-          All sightings <ArrowRight size={15} aria-hidden="true" />
-        </Link>
+        <span className="flex flex-wrap items-center gap-4">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-stone-600 underline underline-offset-4 hover:text-saffron-700">
+            Instagram @{INSTAGRAM_HANDLE}
+          </a>
+          <Link to="/sightings" className="inline-flex items-center gap-1 text-sm font-semibold text-saffron-700 underline underline-offset-4">
+            All sightings <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </span>
       </div>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((s) => {

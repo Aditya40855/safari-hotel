@@ -29,8 +29,8 @@ export default function HowToReachJawai() {
   return (
     <GuidePage
       path="/jawai-guide/how-to-reach-jawai"
-      title="How to Reach Jawai: Train, Flight & Road Guide"
-      description="How to reach Jawai, Rajasthan by train, flight and road: nearest station and airports, travel times from Udaipur, Jodhpur and Ahmedabad, and pickup."
+      title="How to Reach Jawai: Nearest Station, Airport & Distances"
+      description="How to reach Jawai: nearest stations Jawai Bandh and Falna with direct trains from Delhi and Mumbai, Udaipur and Jodhpur airports 3–3.5 hours away, and pickup."
       h1="How to Reach Jawai: Train, Flight and Road"
       intro="Jawai sits in the Pali district of Rajasthan, between Udaipur and Jodhpur, near the town of Sumerpur. Here is how to get there and what to plan for."
       crumbs={[{ label: "Jawai Guide", to: "/jawai-guide" }, { label: "How to reach Jawai" }]}

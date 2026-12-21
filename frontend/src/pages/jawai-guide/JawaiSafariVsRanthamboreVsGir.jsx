@@ -3,16 +3,17 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import { LangSwitch } from "../../components/Language";
 export default function JawaiSafariVsRanthamboreVsGir() {
   return (
     <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
 
       {/* ================= SEO + SCHEMA ================= */}
       <Helmet>
-        <title>Jawai vs Ranthambore vs Gir: Which Safari Is Best?</title>
+        <title>Jawai vs Ranthambore vs Gir: Leopard, Tiger or Lion?</title>
         <meta
           name="description"
-          content="Jawai vs Ranthambore vs Gir, honestly compared: leopard vs tiger vs lion safaris, crowds, experience, photography and who should choose which."
+          content="Leopard, tiger or lion? Jawai, Ranthambore and Gir compared on sightings, crowds, permits and families, with a clear pick for every kind of traveller."
         />
         <link
           rel="canonical"
@@ -170,6 +171,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
       <p className="ju-sub text-lg md:text-xl text-gray-600 mb-6">
         Three iconic safaris. Three completely different emotions. Choose the one that matches how you want to feel in the wild.
       </p>
+      <LangSwitch className="mb-6" />
 
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-10">
         <p className="mb-2 font-medium">
@@ -212,6 +214,13 @@ export default function JawaiSafariVsRanthamboreVsGir() {
             and you prefer forest safaris.
           </li>
         </ul>
+        <p className="mt-3 text-sm text-gray-700">
+          Planning Gir? Our{" "}
+          <Link to="/jawai-guide/gir-vs-jawai" className="font-semibold text-saffron-700 underline underline-offset-4">
+            Gir vs Jawai guide
+          </Link>{" "}
+          covers Gir permits, fees, safari timings and the June–October closure, plus a 5-day plan to see lions and leopards in one trip.
+        </p>
       </section>
 
       {/* ================= WHY THESE THREE SAFARIS ================= */}

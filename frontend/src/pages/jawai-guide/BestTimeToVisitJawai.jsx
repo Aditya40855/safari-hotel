@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import { LangSwitch } from "../../components/Language";
 import SeasonNote from "../../components/SeasonNote";
 import { monthInfo } from "../../lib/season";
 import FaqList from "../../components/FaqList";
@@ -78,12 +79,10 @@ export default function BestTimeToVisitJawai() {
   return (
     <>
       <Helmet>
-        <title>
-          Best Time to Visit Jawai (Month by Month) | Jawai Unfiltered
-        </title>
+        <title>Best Time to Visit Jawai for Leopards: Month by Month</title>
         <meta
           name="description"
-          content={`Best time to visit Jawai, month by month: leopard safari seasons, sighting chances, weather and photography tips, plus what to expect in ${monthInfo().label}.`}
+          content={`Best time to visit Jawai: Oct–Mar for cool weather, Mar–Jun for the most leopard sightings. Open all year; month-by-month guide and tips for ${monthInfo().label}.`}
         />
         <link
           rel="canonical"
@@ -116,7 +115,8 @@ export default function BestTimeToVisitJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
           Best Time to Visit Jawai – Complete Wildlife, Safari & Travel Guide
         </h1>
-        <p className="text-sm text-gray-600 mb-4">Last updated: October 2026 • Verified by local Jawai trackers</p>
+        <p className="text-sm text-gray-600 mb-3">Last updated: October 2026 • Verified by local Jawai trackers</p>
+        <LangSwitch className="mb-5" />
 
         <p className="text-gray-700 mb-6">
           Jawai, located in Rajasthan’s unique granite hill landscape, is one of India’s most

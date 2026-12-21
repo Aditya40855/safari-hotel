@@ -34,6 +34,12 @@ export const ROUTES = [
   "/jawai-guide/rabari-shepherds-and-leopards",
   "/jawai-guide/udaipur-to-jawai",
   "/jawai-guide/ahmedabad-to-jawai",
+  "/jawai-guide/gir-vs-jawai",
+  "/hi/jawai-guide/safari-pricing-guide",
+  "/hi/jawai-guide/best-time-to-visit",
+  "/hi/jawai-guide/how-to-reach-jawai",
+  "/hi/jawai-guide/jawai-vs-ranthambore-vs-gir",
+  "/hi/jawai-guide/jawai-vs-other-safaris",
   "/jawai-guide/price-vs-experience",
   "/jawai-guide/jawai-safari-routes",
   "/jawai-guide/travel-awareness/jawai-safari-safety",
@@ -255,6 +261,8 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUT
       `setTimeout(go,1500)})()</script>`
   );
   if (helmet?.title?.toString().includes("<title")) page = page.replace(/<title>[\s\S]*?<\/title>/, "");
+  // Hindi pages: <html lang="hi"> (set by components/Language.jsx)
+  if (/lang="hi"/.test(helmet?.htmlAttributes?.toString() || "")) page = page.replace('<html lang="en">', '<html lang="hi">');
   // Pages that set no share image of their own get the default one, so
   // links shared on WhatsApp / Facebook always show a photo.
   if (!head.includes('property="og:image"')) {

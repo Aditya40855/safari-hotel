@@ -5,7 +5,8 @@ import {
   MessageCircle, Phone, Mail, MapPin, Send, Headphones, CarFront, BedDouble, PartyPopper, HelpCircle, BookOpen, Calculator, ArrowRight,
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
-import { wa, PHONE_TEL, PHONE_DISPLAY, EMAIL, ADDRESS } from "@/lib/contact";
+import { wa, PHONE_TEL, PHONE_DISPLAY, EMAIL, ADDRESS, INSTAGRAM_URL, GOOGLE_PROFILE_URL } from "@/lib/contact";
+import { InstagramLink, GoogleReviewLink, ReviewQr } from "@/components/Social";
 
 const SITE = "https://www.jawaiunfiltered.com";
 
@@ -64,6 +65,7 @@ export default function Contact() {
               email: EMAIL,
               telephone: "+917742540855",
               address: { "@type": "PostalAddress", streetAddress: "04 Band Line, Paota", addressLocality: "Jodhpur", addressRegion: "Rajasthan", postalCode: "342006", addressCountry: "IN" },
+              sameAs: [INSTAGRAM_URL, GOOGLE_PROFILE_URL],
             },
           })}
         </script>
@@ -169,6 +171,21 @@ export default function Contact() {
               >
                 Open in Maps <ArrowRight size={14} />
               </a>
+            </div>
+
+            <div className="rounded-[2rem] bg-white p-6 ring-1 ring-stone-200/70">
+              <h3 className="font-display text-xl font-semibold">Follow and review us</h3>
+              <p className="mt-1 text-sm text-stone-500">
+                Leopard sightings and safari moments on Instagram. Been on a safari with us? A Google review helps other travellers find us.
+              </p>
+              <div className="mt-4 flex items-center gap-4">
+                <ReviewQr size={96} className="hidden sm:block" />
+                <div className="grid flex-1 gap-2 [&>a]:justify-center">
+                  <InstagramLink />
+                  <GoogleReviewLink />
+                  <p className="hidden text-center text-xs text-stone-400 sm:block">Scan the code with your phone to review</p>
+                </div>
+              </div>
             </div>
 
             <div className="rounded-[2rem] bg-white p-6 ring-1 ring-stone-200/70">

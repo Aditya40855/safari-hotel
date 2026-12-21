@@ -73,6 +73,13 @@ const JawaiSafariRules = lazy(() => import("./pages/jawai-guide/JawaiSafariRules
 const RabariAndLeopards = lazy(() => import("./pages/jawai-guide/RabariAndLeopards"));
 const UdaipurToJawai = lazy(() => import("./pages/jawai-guide/UdaipurToJawai"));
 const AhmedabadToJawai = lazy(() => import("./pages/jawai-guide/AhmedabadToJawai"));
+const GirVsJawai = lazy(() => import("./pages/jawai-guide/GirVsJawai"));
+// Hindi versions of the top guides (lib/languages.js pairs them with English)
+const SafariPricingHi = lazy(() => import("./pages/hi/SafariPricingHi"));
+const BestTimeHi = lazy(() => import("./pages/hi/BestTimeHi"));
+const HowToReachHi = lazy(() => import("./pages/hi/HowToReachHi"));
+const JawaiRanthamboreGirHi = lazy(() => import("./pages/hi/JawaiRanthamboreGirHi"));
+const JawaiVsOtherSafarisHi = lazy(() => import("./pages/hi/JawaiVsOtherSafarisHi"));
 
 // 3. NON-CRITICAL: User Utilities
 const Login = lazy(() => import("./pages/Login"));
@@ -86,6 +93,7 @@ const AdminAddHotel = lazy(() => import("./pages/admin/AdminAddHotel"));
 const AdminAddSafari = lazy(() => import("./pages/admin/AdminAddSafari"));
 const AdminInventory = lazy(() => import("./pages/admin/AdminInventory"));
 const GuideLayout = lazy(() => import("./components/RelatedGuides"));
+import { LanguageAlternates } from "./components/Language";
 const AdminBookingRequests = lazy(() => import("./pages/admin/AdminBookingRequests") )
 
 /* After the page has loaded and the browser is idle, download the code for
@@ -141,6 +149,7 @@ export default function App() {
     <PageThemeContext.Provider value={theme}>
     <div className="min-h-screen bg-sand-50 font-sans text-gray-900 flex flex-col relative overflow-x-clip" style={themeVars(theme)}>
       {/* Admin screens have their own frame (pages/admin/AdminLayout.jsx). */}
+      <LanguageAlternates />
       {!isAdminPage && <Header />}
       
       {/* data-clarity-mask: Microsoft Clarity records no text on private pages */}
@@ -204,6 +213,7 @@ export default function App() {
 <Route path="/jawai-guide/rabari-shepherds-and-leopards" element={<RabariAndLeopards />} />
 <Route path="/jawai-guide/udaipur-to-jawai" element={<UdaipurToJawai />} />
 <Route path="/jawai-guide/ahmedabad-to-jawai" element={<AhmedabadToJawai />} />
+<Route path="/jawai-guide/gir-vs-jawai" element={<GirVsJawai />} />
 <Route
   path="/jawai-guide/travel-safety"
   element={<TravelSafetyInJawai />}
@@ -254,6 +264,12 @@ export default function App() {
   element={<IsLeopardSafariSaferThanTigerSafari />}
 />
 </Route>
+            {/* Hindi guides: outside GuideLayout, they end with Hindi links */}
+            <Route path="/hi/jawai-guide/safari-pricing-guide" element={<SafariPricingHi />} />
+            <Route path="/hi/jawai-guide/best-time-to-visit" element={<BestTimeHi />} />
+            <Route path="/hi/jawai-guide/how-to-reach-jawai" element={<HowToReachHi />} />
+            <Route path="/hi/jawai-guide/jawai-vs-ranthambore-vs-gir" element={<JawaiRanthamboreGirHi />} />
+            <Route path="/hi/jawai-guide/jawai-vs-other-safaris" element={<JawaiVsOtherSafarisHi />} />
 
             
             {/* Lazy-loaded routes */}

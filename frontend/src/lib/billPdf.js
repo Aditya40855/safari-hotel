@@ -4,7 +4,8 @@
 //
 // Fonts: Noto Sans (body, has the ₹ sign) and Fraunces (brand headline), both
 // SIL Open Font License, cut down to Latin + ₹ in /public/fonts/pdf/.
-import { PHONE_DISPLAY, EMAIL, ADDRESS, LOCAL_REGION } from "./contact";
+import { PHONE_DISPLAY, EMAIL, ADDRESS, LOCAL_REGION, GOOGLE_REVIEW_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "./contact";
+import { reviewQrModules, REVIEW_QR_SIZE } from "./reviewQr";
 import {
   SLOTS, PAY_MODES, fmtDate, fmtDateShort, fmtTime, inr, billTotals, amountInWords,
   guestsText, pdfName, digits, intlPhone, downloadBlob,
@@ -348,6 +349,9 @@ function drawBill(doc, logo, bill) {
   });
   y += 4;
 
+  // ---- Review us on Google (QR) + Instagram -------------------------------------
+  y = drawReviewCard(doc, p, M, CW, y);
+
   // ---- Footer: thank you, Jawai base, registered office, contact ----------------
   doc.setFillColor(...BLACK);
   const footTop = y;
@@ -381,6 +385,71 @@ function drawBill(doc, logo, bill) {
   p.body(6, [168, 162, 158]);
   doc.text("Computer-generated bill. No signature required.", M, y);
   return Math.max(footTop + footH + 4, y + 5);
+}
+
+// A sand card: the Google review QR code on the left (scan it from the printed
+// bill or from another screen), the same link to tap on the right, and the
+// Instagram handle. Returns the y below the card.
+function drawReviewCard(doc, p, M, CW, y) {
+  if (!GOOGLE_REVIEW_URL) return y;
+  const qr = 24; // mm, including a white quiet zone of 2 modules
+  const pad = 4;
+  const qx = M + pad;
+  const tx = qx + qr + 4.5;
+  const tw = M + CW - pad - tx;
+
+  // Lay the text out first: the card is as tall as the taller of the QR code
+  // and the text beside it. Baselines are measured from the card's inner top.
+  p.serif(9.6);
+  const head = doc.splitTextToSize("Loved it? Review us on Google", tw);
+  const headH = p.lh(head.length);
+  p.body(6.6, MUTED);
+  const help = doc.splitTextToSize("Scan with your phone camera or tap the link. One minute of yours helps other travellers find us.", tw);
+  const helpH = p.lh(help.length);
+  const bLabel = 3.2;
+  const bHead = bLabel + 4.8;
+  const bHelp = bHead + headH + 0.6;
+  const bLink = bHelp + helpH + 1.2;
+  const bInsta = bLink + 4.4;
+  const textH = bInsta + 1.8; // the last line's descenders
+  const inner = Math.max(qr, textH);
+  const h = inner + pad * 2;
+
+  doc.setFillColor(...SAND);
+  doc.roundedRect(M, y, CW, h, 2.2, 2.2, "F");
+
+  // QR, centred against the text: white square, then each horizontal run of
+  // dark modules as one rectangle
+  const qy = y + pad + (inner - qr) / 2;
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(qx, qy, qr, qr, 1.2, 1.2, "F");
+  const unit = qr / (REVIEW_QR_SIZE + 4);
+  doc.setFillColor(...BLACK);
+  reviewQrModules().forEach((row, r) => {
+    let c = 0;
+    while (c < REVIEW_QR_SIZE) {
+      if (!row[c]) { c += 1; continue; }
+      let run = 1;
+      while (c + run < REVIEW_QR_SIZE && row[c + run]) run += 1;
+      // a hair taller than one module so viewers draw no seams between rows
+      doc.rect(qx + (c + 2) * unit, qy + (r + 2) * unit, run * unit, unit + 0.03, "F");
+      c += run;
+    }
+  });
+  doc.link(qx, qy, qr, qr, { url: GOOGLE_REVIEW_URL });
+
+  // Text
+  const top = y + pad;
+  p.label("After your safari", tx, top + bLabel, ACCENT, 5.6);
+  p.serif(9.6);
+  doc.text(head, tx, top + bHead);
+  p.body(6.6, MUTED);
+  doc.text(help, tx, top + bHelp);
+  p.semi(7.2, ACCENT);
+  doc.textWithLink("Write a Google review", tx, top + bLink, { url: GOOGLE_REVIEW_URL });
+  p.semi(7.2, INK);
+  doc.textWithLink(`Instagram @${INSTAGRAM_HANDLE}`, tx, top + bInsta, { url: INSTAGRAM_URL });
+  return y + h + 5;
 }
 
 // ============================================================================
@@ -556,6 +625,9 @@ export function billMessage(bill) {
     `Total: ${inr(t.total)}${t.paid ? ` · Paid: ${inr(t.paid)}` : ""}${t.balance && t.paid ? ` · Balance: ${inr(t.balance)}` : ""}`,
     "",
     "Thank you for choosing us. See you in the wild!",
+    GOOGLE_REVIEW_URL && "",
+    GOOGLE_REVIEW_URL && `After your safari, a quick Google review helps us a lot: ${GOOGLE_REVIEW_URL}`,
+    `Safari photos and sightings on Instagram: ${INSTAGRAM_URL}`,
   ];
   return lines.filter((l) => l !== false && l !== undefined && l !== null).join("\n");
 }

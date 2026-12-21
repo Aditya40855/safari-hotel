@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import "../../lib/fonts.js";
+import { LangSwitch } from "../../components/Language";
 export default function JawaiVsOtherSafaris() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
       <Helmet>
-        <title>Jawai vs Other Safaris in India | Jawai Unfiltered</title>
+        <title>Jawai vs Ranthambore, Gir & Jaisalmer: Which Safari?</title>
         <meta
           name="description"
-          content="How a Jawai leopard safari compares with tiger reserves like Ranthambore and other Indian safaris: wildlife, crowds, flexibility, cost and who each suits best."
+          content="Leopards in open granite hills vs tigers, lions and desert safaris: Jawai compared on sightings, crowds, permits, cost and photography, with an honest verdict."
         />
         <link
           rel="canonical"
@@ -45,6 +46,7 @@ export default function JawaiVsOtherSafaris() {
           Jawai Safari vs Other Wildlife Safaris in India (Honest, Ground-Level Comparison)
         </h1>
           <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <LangSwitch className="mt-3 mb-5" />
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
           Confused between Jawai, Ranthambore, Gir, Jaisalmer, or Ranakpur? This detailed comparison explains how Jawai Safari is fundamentally different from traditional forest safaris — in terrain, wildlife, experience, ethics, and exclusivity.
         </p>
@@ -215,6 +217,8 @@ export default function JawaiVsOtherSafaris() {
           <h3 className="text-xl font-semibold mb-2">Gir National Park</h3>
           <p className="text-gray-700 leading-relaxed">
             Gir is the last refuge of the Asiatic lion and features dry deciduous forests with restricted safari zones. While Gir offers the thrill of lion sightings, the park's strict regulations and crowding can limit visitor freedom. Jawai’s leopard-focused safaris provide a contrasting experience with more open terrain and ethical tracking.
+            {" "}For Gir permits, fees and timings, see{" "}
+            <Link to="/jawai-guide/gir-vs-jawai" className="font-semibold text-saffron-700 underline underline-offset-4">Gir vs Jawai</Link>.
           </p>
         </article>
 
@@ -296,12 +300,12 @@ export default function JawaiVsOtherSafaris() {
             </tr>
             <tr>
               <td className="border px-3 py-2">Dec – Feb</td>
-              <td className="border px-3 py-2">Peak sightings, pleasant weather</td>
+              <td className="border px-3 py-2">Pleasant weather, busiest season</td>
               <td className="border px-3 py-2">Higher</td>
             </tr>
             <tr>
-              <td className="border px-3 py-2">Mar – Apr</td>
-              <td className="border px-3 py-2">Heat-driven leopard visibility</td>
+              <td className="border px-3 py-2">Mar – Jun</td>
+              <td className="border px-3 py-2">Most leopard sightings, hot days</td>
               <td className="border px-3 py-2">Lower</td>
             </tr>
           </tbody>

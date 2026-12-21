@@ -9,6 +9,7 @@ import { PageHero, Chips, AccordionItem, CTABand } from "@/components/ui";
 import useReveal from "@/hooks/useReveal";
 import { GUIDES, CATS } from "@/data/guides";
 import FaqList from "../../components/FaqList";
+import { HindiGuideLinks } from "../../components/Language";
 
 // Questions for Google's FAQ data; the ones not answered above are listed on the page.
 const PAGE_FAQS = [
@@ -489,6 +490,9 @@ export default function JawaiGuideIndex() {
               Start with <Link to="/jawai-guide/jawai-safari-price-calculator" className="font-semibold text-saffron-700 underline underline-offset-4">pricing</Link>, then explore <Link to="/jawai-guide/jawai-safari-routes" className="font-semibold text-saffron-700 underline underline-offset-4">routes</Link> and finally compare <Link to="/hotels" className="font-semibold text-saffron-700 underline underline-offset-4">stays</Link> for a complete Jawai safari plan.
             </p>
           </section>
+
+          {/* The guides that also exist in Hindi (lib/languages.js) */}
+          <HindiGuideLinks id="hindi" heading="हिंदी में पढ़ें: जवाई गाइड" />
 
           {/* Comparison */}
           <section id="pricing" className="ju-reveal mt-16 scroll-mt-32">

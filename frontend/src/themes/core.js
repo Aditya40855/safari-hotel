@@ -29,7 +29,8 @@ export const PAGE_GROUPS = [
 
 // URL -> page group, or null for pages that are never decorated.
 export function pageGroupOf(pathname = "/") {
-  const p = String(pathname).replace(/\/+$/, "") || "/";
+  // Hindi pages (/hi/...) belong to the same group as their English page
+  const p = String(pathname).replace(/\/+$/, "").replace(/^\/hi(?=\/|$)/, "") || "/";
   if (p === "/") return "home";
   if (/^\/(admin|login|signup|bookings|reset|verify)(\/|$)/.test(p)) return null;
   const first = p.split("/")[1];
