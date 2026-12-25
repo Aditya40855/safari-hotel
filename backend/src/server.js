@@ -30,6 +30,7 @@ const crypto = require("crypto");
 const telegram = require('./services/telegram');
 const security = require('./services/security');
 const startDailyJobs = require('./jobs/daily');
+const clientIp = require('./clientIp');
 
 const db = require("./db"); 
 const cmsPages = require("./cms/routes/pages");
@@ -39,6 +40,7 @@ app.use(cors({
   origin: [
     'https://jawaiunfiltered.com', 
     'https://www.jawaiunfiltered.com', 
+    /^https:\/\/([a-z0-9-]+\.)?jawaiunfiltered\.pages\.dev$/, // Cloudflare Pages and its previews
     'http://localhost:5173'
   ],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'], 
@@ -313,7 +315,7 @@ async function ensureSchema() {
     console.error("❌ DB Migration check failed:", err.message);
   }
 }
-ensureSchema();
+const schemaReady = ensureSchema();
 
 // --- MIDDLEWARE ---
 function authenticateToken(req, res, next) {
@@ -896,12 +898,6 @@ app.get("/api/bookings", authenticateToken, async (req, res) => {
 });
 
 // --- Spam protection for the booking form ---
-// nginx runs on this machine and passes the visitor's address in X-Real-IP.
-function clientIp(req) {
-  const sock = req.socket?.remoteAddress || "";
-  const fromNginx = sock === "127.0.0.1" || sock === "::1" || sock === "::ffff:127.0.0.1";
-  return (fromNginx && req.headers["x-real-ip"]) || sock || "unknown";
-}
 // Tiny in-memory limiter: each rule allows `max` hits per `ms` for one key.
 function makeLimiter(rules) {
   const hits = new Map();
@@ -1266,7 +1262,9 @@ app.get("/api/reviews/invite", async (req, res) => {
 // result of each email is kept in email_log.
 // ---------------------------------------------------------------------------
 const MAX_RECIPIENTS = Number(process.env.EMAIL_MAX_RECIPIENTS) || 100;
-const API_PUBLIC = (process.env.API_PUBLIC_URL || "https://api.jawaiunfiltered.com").replace(/\/+$/, "");
+const API_PUBLIC = (process.env.API_PUBLIC_URL
+  || (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`)
+  || "https://api.jawaiunfiltered.com").replace(/\/+$/, "");
 const unsubscribeUrl = (email) =>
   `${API_PUBLIC}/api/email/unsubscribe?e=${encodeURIComponent(String(email).toLowerCase())}&t=${emailSig(email, "unsubscribe")}`;
 let emailBatchRunning = false;
@@ -1781,7 +1779,8 @@ function editValues(table, body) {
         const list = Array.isArray(v) ? v : [];
         const clean = list.map((s) => String(s).trim()).filter(Boolean);
         if (clean.length > 30) return { error: "Too many photos (30 at most)" };
-        if (clean.some((s) => !/^(\/uploads\/|https:\/\/)/.test(s) || s.length > 500)) {
+        // Uploaded, a link, or a photo that is part of the website itself ("/opt-1.webp").
+        if (clean.some((s) => !/^(\/uploads\/|https:\/\/|\/[\w.-]+\.(webp|jpe?g|png)$)/i.test(s) || s.length > 500)) {
           return { error: "Photos must be uploaded files or https:// links" };
         }
         v = JSON.stringify(clean);
@@ -2022,4 +2021,18 @@ process.on("unhandledRejection", (err) => {
 });
 
 const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`✅ Backend running on assigned port ${PORT}`));
+let server;
+schemaReady.then(() => {
+  server = app.listen(PORT, () => console.log(`✅ Backend running on assigned port ${PORT}`));
+  // Website rebuild after admin edits, and the nightly database copy.
+  require("./services/siteRebuild")({ db, port: PORT, istDate });
+  require("./services/backup")({ db, istDate, istHour, uploadDir: UPLOAD_DIR });
+});
+
+// A new deploy stops this one: finish the requests in progress, then exit.
+process.on("SIGTERM", () => {
+  if (!server) process.exit(0);
+  server.close(() => process.exit(0));
+  server.closeIdleConnections();
+  setTimeout(() => process.exit(0), 8000).unref();
+});

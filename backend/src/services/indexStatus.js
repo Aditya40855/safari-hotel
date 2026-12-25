@@ -11,7 +11,8 @@
 // page links each page to Search Console, where "Request indexing" is one click.
 //
 // Settings in /etc/jawai/backend.env (never in git):
-//   GSC_CREDENTIALS_FILE=/etc/jawai/gsc-service-account.json   service account key
+//   GSC_CREDENTIALS_JSON={...}                                  service account key, its whole text (Railway)
+//   GSC_CREDENTIALS_FILE=/etc/jawai/gsc-service-account.json   or a file with it
 //   GSC_SITE_URL=sc-domain:jawaiunfiltered.com                  property, exactly as in Search Console
 //   INDEX_CHECK_HOUR=8                                          optional, India time
 // Without them nothing runs, and the admin page shows the setup steps.
@@ -26,9 +27,10 @@ const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 function config() {
   const file = String(process.env.GSC_CREDENTIALS_FILE || '').trim();
   const siteUrl = String(process.env.GSC_SITE_URL || '').trim();
-  if (!file || !siteUrl) return null;
+  const json = String(process.env.GSC_CREDENTIALS_JSON || '').trim();
+  if (!(json || file) || !siteUrl) return null;
   try {
-    const key = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const key = JSON.parse(json || fs.readFileSync(file, 'utf8'));
     if (!key.client_email || !key.private_key) return null;
     return { key, siteUrl };
   } catch {
@@ -115,7 +117,7 @@ module.exports = function startIndexReport({ db, istDate, istHour }) {
   // Check every sitemap page. Returns { total, indexed, changes } or throws.
   async function checkAll() {
     const cfg = config();
-    if (!cfg) throw new Error('Not set up yet (GSC_CREDENTIALS_FILE / GSC_SITE_URL)');
+    if (!cfg) throw new Error('Not set up yet (GSC_CREDENTIALS_JSON / GSC_SITE_URL)');
     if (running) throw new Error('A check is already running');
     running = true;
     lastError = '';
