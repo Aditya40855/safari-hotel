@@ -1,29 +1,34 @@
+import { SAFARIS, findSafari } from "../data/safaris";
+import { calculateLocally } from "./priceEngine";
+
 // ===============================
 // API BASE
 // ===============================
-export const API_BASE =
-  import.meta.env.DEV
-    ? "http://localhost:4000/api"
-    : "https://api.jawaiunfiltered.com/api";
+// VITE_API_URL is the backend's address (see .env.example). Without it the
+// built site has no backend: it makes no server calls, uses the safaris in
+// data/safaris.js and sends bookings to WhatsApp.
+const trimUrl = (v) => String(v || "").trim().replace(/\/+$/, "");
+const apiUrl = trimUrl(import.meta.env.VITE_API_URL) || (import.meta.env.DEV ? "http://localhost:4000" : "");
+export const API_BASE = apiUrl && !apiUrl.endsWith("/api") ? `${apiUrl}/api` : apiUrl;
+export const HAS_BACKEND = Boolean(API_BASE);
 
 // ===============================
 // ASSET BASE (IMAGES)
 // ===============================
-// Production photos come from the main site address (nginx serves /uploads/
-// there too), so they reuse the page's open HTTP/2 connection instead of
-// opening a second one to assets.jawaiunfiltered.com (which still works).
-export const ASSET_BASE =
-  import.meta.env.DEV
-    ? "http://localhost:4000"
-    : "https://www.jawaiunfiltered.com";
+// Uploaded photos ("/uploads/...") are served by the backend.
+export const ASSET_BASE = trimUrl(import.meta.env.VITE_ASSET_URL) || API_BASE.replace(/\/api$/, "");
 
 // Optional alias (safe to keep)
 export const BASE = API_BASE;
 
-if (typeof console !== "undefined") {
+if (import.meta.env.DEV) {
   console.info("[API] BASE =", API_BASE);
   console.info("[ASSET] BASE =", ASSET_BASE);
 }
+
+// True when the server is missing, unreachable or broken, as opposed to an
+// answer such as "please enter a valid date".
+export const isServerDown = (err) => !err?.status || err.status >= 500;
 
 // ==========================================
 // 2. AUTH TOKEN HELPERS
@@ -35,17 +40,17 @@ export function setAuthToken(token) {
 }
 
 export function getAuthToken() {
-  if (typeof localStorage === "undefined") return null;
+  if (!HAS_BACKEND || typeof localStorage === "undefined") return null; // no backend: an old saved login means nothing
   return localStorage.getItem("token");
 }
 
 // ==========================================
-// 3. BACKEND WARNING BANNER (DEV UX)
+// 3. BACKEND WARNING BANNER (only on a developer's machine)
 // ==========================================
 
 let _bannerShown = false;
 function showBackendWarning(message) {
-  if (_bannerShown) return;
+  if (!import.meta.env.DEV || _bannerShown) return; // never shown to visitors
   _bannerShown = true;
   if (typeof document === "undefined") return;
 
@@ -92,6 +97,7 @@ function showBackendWarning(message) {
 // ==========================================
 
 async function fetchJson(path, opts = {}) {
+  if (!HAS_BACKEND) throw new Error("This part of the site is not available right now. Please message us on WhatsApp.");
   const url = `${BASE}${path}`;
 
   // Content-Type only when there is a body: on a plain GET it would force the
@@ -137,6 +143,10 @@ async function fetchJson(path, opts = {}) {
   throw apiErr;
 }
 
+// A stuck server must not leave a guest waiting on "Sending…": after 20
+// seconds the forms offer WhatsApp instead. (Older browsers: no limit.)
+const sendTimeout = () => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined);
+
 // Helper: GET list (404 → [])
 async function getList(path, opts = {}) {
   try {
@@ -157,6 +167,7 @@ const PUBLIC_TTL_MS = 60 * 1000;
 const _publicCache = new Map(); // path -> { at, promise }
 
 function publicGet(path, { list = false } = {}) {
+  if (!HAS_BACKEND) return Promise.resolve(list ? [] : null);
   const hit = _publicCache.get(path);
   if (hit && Date.now() - hit.at < PUBLIC_TTL_MS) return hit.promise;
   const promise = fetchJson(path, { method: "GET", skipAuth: true }).catch((err) => {
@@ -188,10 +199,12 @@ export async function getCities(opts = {}) {
 
 // Safaris
 export async function getAllSafaris(opts = {}) {
+  if (!HAS_BACKEND) return SAFARIS;
   return publicGet("/safaris", { list: true });
 }
 
 export async function getSafaris(opts = {}) {
+  if (!HAS_BACKEND) return SAFARIS;
   return publicGet("/safaris", { list: true });
 }
 
@@ -201,6 +214,7 @@ export async function getSafarisByCity(slug, opts = {}) {
 }
 
 export async function getSafariById(id, opts = {}) {
+  if (!HAS_BACKEND) return findSafari(id);
   return publicGet(`/safaris/${encodeURIComponent(id)}`);
 }
 // ==========================================
@@ -208,11 +222,17 @@ export async function getSafariById(id, opts = {}) {
 // ==========================================
 
 export async function calculatePrice(payload, opts = {}) {
-  return fetchJson("/price-calculator/calculate", {
-    method: "POST",
-    body: JSON.stringify(payload),
-    ...opts,
-  });
+  if (!HAS_BACKEND) return calculateLocally(payload);
+  try {
+    return await fetchJson("/price-calculator/calculate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+      ...opts,
+    });
+  } catch (err) {
+    if (isServerDown(err)) return calculateLocally(payload);
+    throw err;
+  }
 }
 
 // CREATE BOOKING REQUEST (PRICE CALCULATOR → ADMIN)
@@ -220,6 +240,7 @@ export async function createBookingRequest(payload, opts = {}) {
   return fetchJson("/booking-requests", {
     method: "POST",
     body: JSON.stringify(payload),
+    signal: sendTimeout(),
     ...opts,
   });
 }
@@ -243,6 +264,7 @@ export async function createBooking(data, opts = {}) {
   return fetchJson("/bookings", {
     method: "POST",
     body: JSON.stringify(data),
+    signal: sendTimeout(),
     ...opts,
   });
 }

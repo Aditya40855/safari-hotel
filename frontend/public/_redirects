@@ -1,0 +1,18 @@
+# Cloudflare Pages: redirects and app-only addresses.
+# Every page in the build is served from its own file; these rules run first.
+
+# Old guides that were merged into other pages
+/jawai-guide/jawai-booking-guide /jawai-guide 301
+/jawai-guide/jawai-booking-guide/ /jawai-guide 301
+/jawai-guide/jawai-safari-cost-breakdown /jawai-guide/safari-pricing-guide 301
+/jawai-guide/jawai-safari-cost-breakdown/ /jawai-guide/safari-pricing-guide 301
+/jawai-guide/is-jawai-safari-worth-the-price /jawai-guide/is-jawai-safari-worth-it#worth-the-price 301
+/jawai-guide/is-jawai-safari-worth-the-price/ /jawai-guide/is-jawai-safari-worth-it#worth-the-price 301
+
+# Private screens are not built ahead: serve the empty app page (app.html).
+# Any other unknown address gets 404.html, which shows "page not found".
+/login /app 200
+/signup /app 200
+/bookings /app 200
+/admin /app 200
+/admin/* /app 200

@@ -236,9 +236,9 @@ const HowToBookGenuineJawaiSafari = () => {
         <ol className="list-decimal pl-6 space-y-1">
           <li>Use the <Link to="/price-calculator" className="text-blue-600 underline">Jawai Safari Price Calculator</Link> to estimate your cost.</li>
           <li>Select your preferred date, slot, and number of people.</li>
-          <li>Log in or create a free account for secure booking access.</li>
+          <li>Send your request on the website or on WhatsApp. No account needed.</li>
           <li>Pay a small advance online—no need for full payment.</li>
-          <li>Receive instant digital confirmation and access your booking dashboard.</li>
+          <li>We confirm your safari and pickup time on call or WhatsApp.</li>
           <li>Show your booking at the gate and enjoy your genuine Jawai safari!</li>
         </ol>
       </section>

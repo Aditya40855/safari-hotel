@@ -9,8 +9,8 @@ import "@fontsource-variable/fraunces";
 // Fraunces' real italic: the flowing accent words in headings and buttons.
 import "@fontsource-variable/fraunces/wght-italic.css";
 import JawaiScene from "@/components/home/JawaiScene";
-import { calculatePrice, createBookingRequest } from "@/lib/api";
-import { wa, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
+import { calculatePrice, createBookingRequest, HAS_BACKEND, isServerDown } from "@/lib/api";
+import { wa, openWhatsApp, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
 import { STAYS, SAFARIS, EXTRAS, BUDGETS, inr } from "./options";
 import { AccordionItem } from "@/components/ui";
 
@@ -94,7 +94,7 @@ export default function PriceCalculator() {
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState(false); // true, "whatsapp" (opened there) or "failed" (send it there)
   const topRef = useRef(null);
 
   const stay = STAYS.find((s) => s.id === stayId);
@@ -146,6 +146,9 @@ export default function PriceCalculator() {
     ].filter(Boolean).join("\n");
   }, [stay, safari, guests, nights, extras, budget, est, contact.name]);
 
+  // The same plan with the guest's phone and email, for when the form itself goes by WhatsApp.
+  const waMessage = [summaryLines, phoneDigits && `Mobile: ${phoneDigits}`, contact.email.trim() && `Email: ${contact.email.trim()}`].filter(Boolean).join("\n");
+
   const submit = async (e) => {
     e?.preventDefault();
     setTouched(true);
@@ -154,6 +157,12 @@ export default function PriceCalculator() {
       return;
     }
     if (!ready) return;
+    if (!HAS_BACKEND) {
+      openWhatsApp(waMessage);
+      setDone("whatsapp");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setSending(true);
     setSendError(null);
     try {
@@ -165,8 +174,11 @@ export default function PriceCalculator() {
       });
       setDone(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      setSendError("We couldn't send your request. Please try again, or send it on WhatsApp.");
+    } catch (err) {
+      if (isServerDown(err)) {
+        setDone("failed");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else setSendError("We couldn't send your request. Please try again, or send it on WhatsApp.");
     } finally {
       setSending(false);
     }
@@ -255,7 +267,7 @@ export default function PriceCalculator() {
 
       <div ref={topRef} className="relative z-10 mx-auto -mt-6 max-w-6xl px-3 sm:px-5">
         {done ? (
-          <Success name={contact.name.trim()} lines={summaryLines} onRestart={restart} />
+          <Success name={contact.name.trim()} lines={done === true ? summaryLines : waMessage} via={done} onRestart={restart} />
         ) : (
           <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
             <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_-25px_rgba(26,18,38,0.35)] ring-1 ring-stone-200/70">
@@ -330,7 +342,7 @@ export default function PriceCalculator() {
                       disabled={sending}
                       className="inline-flex items-center gap-2 rounded-2xl bg-saffron-500 px-7 py-3 ju-btn text-dusk-950 shadow-lg shadow-saffron-500/30 transition hover:bg-saffron-400 active:scale-[0.98] disabled:opacity-60"
                     >
-                      <Send size={18} /> {sending ? "Sending…" : <span>Send my <em>plan</em></span>}
+                      <Send size={18} /> {sending ? "Sending…" : HAS_BACKEND ? <span>Send my <em>plan</em></span> : <span>Send on <em>WhatsApp</em></span>}
                     </button>
                   )}
                 </div>
@@ -826,12 +838,13 @@ function Review({
           </div>
         </div>
         {sendError && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{sendError}</p>}
-        <div className="mt-4 flex flex-col gap-2 sm:hidden">
+        {/* Without a backend the main "Send" button already goes to WhatsApp */}
+        <div className={`mt-4 flex flex-col gap-2 sm:hidden ${HAS_BACKEND ? "" : "!hidden"}`}>
           <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] py-3 ju-btn text-white">
             <MessageCircle size={18} /> <span>Or send on <em>WhatsApp</em></span>
           </a>
         </div>
-        <div className="mt-4 hidden items-center gap-3 sm:flex">
+        <div className={`mt-4 hidden items-center gap-3 sm:flex ${HAS_BACKEND ? "" : "!hidden"}`}>
           <a href={waLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 ju-btn text-white transition hover:brightness-105">
             <MessageCircle size={18} /> <span>Send on <em>WhatsApp</em> instead</span>
           </a>
@@ -916,22 +929,27 @@ function TripCard({ stay, safari, guests, nights, extras, budget, range, loading
   );
 }
 
-function Success({ name, lines, onRestart }) {
+function Success({ name, lines, via, onRestart }) {
+  const sent = via === true;
   return (
     <div className="ju-pop mx-auto max-w-xl overflow-hidden rounded-[28px] bg-white p-6 text-center shadow-[0_20px_60px_-25px_rgba(26,18,38,0.35)] ring-1 ring-stone-200/70 sm:p-10">
       <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-saffron-500 text-dusk-950 shadow-lg shadow-saffron-500/40">
         <Check size={32} strokeWidth={3} />
       </span>
       <h2 className="mt-5 font-display text-3xl font-semibold text-stone-900">
-        Thank you{name ? `, ${name.split(" ")[0]}` : ""}!
+        {sent ? `Thank you${name ? `, ${name.split(" ")[0]}` : ""}!` : via === "failed" ? "Please send it on WhatsApp" : "One last step"}
       </h2>
       <p className="mt-2 text-stone-600">
-        We've got your plan. A local expert will call or WhatsApp you to confirm your dates and final price.
+        {sent
+          ? "We've got your plan. A local expert will call or WhatsApp you to confirm your dates and final price."
+          : via === "failed"
+            ? "Our form isn't responding right now, so we haven't received your plan. It is ready in a WhatsApp message: just press send."
+            : "Your plan is ready in WhatsApp. Press send there, and a local expert will confirm your dates and final price."}
       </p>
       <p className="mt-1 text-sm text-stone-500">No payment taken · no obligation</p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
         <a href={wa(lines)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-5 py-3 ju-btn text-white">
-          <MessageCircle size={18} /> <span>Chat on <em>WhatsApp</em> now</span>
+          <MessageCircle size={18} /> {sent ? <span>Chat on <em>WhatsApp</em> now</span> : <span>{via === "failed" ? "Send on" : "Open"} <em>WhatsApp</em></span>}
         </a>
         <a href={PHONE_TEL} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-stone-100 px-5 py-3 font-semibold text-stone-700">
           <Phone size={18} /> {PHONE_DISPLAY}

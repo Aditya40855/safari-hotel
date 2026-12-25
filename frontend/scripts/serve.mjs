@@ -1,6 +1,7 @@
-// Local preview of the production build, with the same rules as nginx on the
-// server: the file itself, else <path>/index.html (pre-rendered page), else
-// app.html; missing files with an extension get 404. Responses are gzipped.
+// Quick local preview of the production build: the file itself, else
+// <path>.html (pre-rendered page), else 404.html, like Cloudflare Pages.
+// Responses are gzipped. It does not read _redirects or _headers; to test
+// those too: npx wrangler pages dev dist
 // Usage: npm run build && npm run preview   ->  http://localhost:4173
 import http from "node:http";
 import fs from "node:fs";
@@ -21,14 +22,10 @@ const isFile = (p) => p.startsWith(dist) && fs.existsSync(p) && fs.statSync(p).i
 http
   .createServer((req, res) => {
     const url = decodeURIComponent(req.url.split("?")[0]);
-    let file = [path.join(dist, url), path.join(dist, url, "index.html")].find(isFile);
-    if (!file) {
-      if (path.extname(url)) {
-        res.writeHead(404, { "Content-Type": "text/plain" });
-        return res.end("Not found");
-      }
-      file = path.join(dist, "app.html");
-    }
+    const appOnly = /^\/(login|signup|bookings|admin)(\/|$)/.test(url);
+    const page = url === "/" ? "index.html" : `${url.replace(/\/$/, "")}.html`;
+    const found = appOnly ? path.join(dist, "app.html") : [path.join(dist, url), path.join(dist, page)].find(isFile);
+    const file = found || path.join(dist, "404.html");
     const ext = path.extname(file);
     const headers = {
       "Content-Type": TYPES[ext] || "application/octet-stream",
@@ -39,7 +36,7 @@ http
       body = zlib.gzipSync(body, { level: 9 });
       headers["Content-Encoding"] = "gzip";
     }
-    res.writeHead(200, headers);
+    res.writeHead(found ? 200 : 404, headers);
     res.end(body);
   })
   .listen(PORT, () => console.log(`Production preview: http://localhost:${PORT}`));

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getHotelById } from "../lib/api";
+import { wa } from "../lib/contact";
+import NotFound from "./NotFound";
 import { initialItem } from "../lib/initialData";
 import BookingWidget from "../components/BookingWidget";
 import Modal from "../components/Modal";
@@ -31,7 +33,7 @@ export default function HotelDetail() {
       .catch((err) => {
         console.error("hotel load error", err);
         // keep the pre-built copy if a refresh fails
-        if (mounted && !initialItem("hotel", id)) setError("Could not load hotel");
+        if (mounted && !initialItem("hotel", id) && err?.status !== 404) setError("Could not load hotel");
       })
       .finally(() => { if (mounted) setLoading(false); });
 
@@ -39,8 +41,15 @@ export default function HotelDetail() {
   }, [id]);
 
   if (loading) return <div className="p-6">Loading…</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
-  if (!hotel) return <div className="p-6">Not found</div>;
+  if (error) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <h1 className="font-display text-2xl font-semibold text-stone-900">We couldn't load this stay</h1>
+        <p className="mt-2 text-stone-600">Please try again in a minute, or <a href={wa()} target="_blank" rel="noreferrer" className="font-semibold text-saffron-700 underline">ask us on WhatsApp</a>.</p>
+      </div>
+    );
+  }
+  if (!hotel) return <NotFound title="We couldn't find that stay" />;
 
   // --- SMART IMAGE URL FIX ---
   let mainImg = hotel.images && hotel.images[0];
