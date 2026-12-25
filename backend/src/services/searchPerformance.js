@@ -112,9 +112,9 @@ module.exports = function searchPerformance({ requireAdmin }) {
   // Is Search Console connected, and does Google accept the key?
   async function status(refresh) {
     const cfg = index.config();
-    const envSet = Boolean(String(process.env.GSC_CREDENTIALS_FILE || "").trim() && String(process.env.GSC_SITE_URL || "").trim());
+    const envSet = Boolean(String(process.env.GSC_CREDENTIALS_JSON || process.env.GSC_CREDENTIALS_FILE || "").trim() && String(process.env.GSC_SITE_URL || "").trim());
     const base = { envSet, keyOk: Boolean(cfg), siteUrl: cfg?.siteUrl || String(process.env.GSC_SITE_URL || ""), serviceEmail: cfg?.key?.client_email || null };
-    if (!cfg) return { ...base, connected: false, error: envSet ? "The key file in GSC_CREDENTIALS_FILE could not be read, or is not a service account key." : "" };
+    if (!cfg) return { ...base, connected: false, error: envSet ? "The key in GSC_CREDENTIALS_JSON (or the file in GSC_CREDENTIALS_FILE) could not be read, or is not a service account key." : "" };
     try {
       const site = await cached("status", STATUS_TTL, refresh, () => call(""));
       return { ...base, connected: true, permission: site.permissionLevel || "" };
