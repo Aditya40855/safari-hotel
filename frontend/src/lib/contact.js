@@ -10,6 +10,16 @@ export const LOCAL_REGION = "Pali district, Rajasthan";
 export const wa = (text = "Hello Jawai Unfiltered, I want to plan a Jawai leopard safari.") =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
 
+// Open WhatsApp with a message ready to send. Call it straight from a tap:
+// browsers block new tabs opened later. If one is blocked anyway (some in-app
+// browsers), go to WhatsApp in the same tab.
+export function openWhatsApp(text) {
+  const url = wa(text);
+  const tab = window.open(url, "_blank");
+  if (tab) tab.opener = null;
+  else window.location.href = url;
+}
+
 // Google review link from the Google Business Profile ("Ask for reviews").
 // Leave empty until the profile is set up; the "Review us on Google" buttons
 // appear automatically once it is filled in. The QR code on bills is made from

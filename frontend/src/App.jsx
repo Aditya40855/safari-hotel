@@ -6,6 +6,9 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import RequireAuth from "./components/RequireAuth";
+import OnlineSoon from "./components/OnlineSoon";
+import NotFound from "./pages/NotFound";
+import { HAS_BACKEND } from "./lib/api";
 import Loading from "./components/Loading";
 import ContactHub from './components/ContactHub'; // <--- Ensure this path is correct
 // Site themes (Admin > Site themes): strip, colours and decoration per page
@@ -273,8 +276,8 @@ export default function App() {
 
             
             {/* Lazy-loaded routes */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route path="/login" element={HAS_BACKEND ? <Login /> : <OnlineSoon />} />
+            <Route path="/signup" element={HAS_BACKEND ? <Signup /> : <OnlineSoon />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/about" element={<About />} />
             <Route path="/sightings" element={<Sightings />} />
@@ -291,6 +294,7 @@ export default function App() {
             <Route path="/legal" element={<LegalPages />} />
             <Route path="/celebrate" element={<Celebrations />} />
             <Route path="/price-calculator" element={<PriceCalculator />} />
+            <Route path="*" element={<NotFound />} />
             {/* Protected routes */}
             <Route path="/bookings" element={<RequireAuth><Dashboard /></RequireAuth>} />
             {/* Admin: one frame (sidebar + phone menu) around every screen */}

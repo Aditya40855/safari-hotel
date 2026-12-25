@@ -2,6 +2,7 @@
 // No Intl / Date.now() in anything shown on a page: the build server and the
 // visitor's browser must render the same text.
 import { Sunrise, Sunset, Binoculars } from "lucide-react";
+import { ASSET_BASE } from "./api";
 
 export const SITE = "https://www.jawaiunfiltered.com";
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -35,7 +36,8 @@ export const TIME = {
 export const photoAlt = (s) =>
   [s.title, s.area ? `near ${s.area}` : "", `Jawai, Rajasthan, ${niceDate(s.seen_on)}`].filter(Boolean).join(", ");
 
-export const absUrl = (src) => (!src ? "" : /^https?:/.test(src) ? src : `${SITE}${src.startsWith("/") ? "" : "/"}${src}`);
+// Full address of an image: uploaded photos live on the backend, the rest on this site.
+export const absUrl = (src) => (!src ? "" : /^https?:/.test(src) ? src : `${src.startsWith("/uploads") ? ASSET_BASE || SITE : SITE}${src.startsWith("/") ? "" : "/"}${src}`);
 
 // Photo details for Google (who took it, where, when).
 export const imageSchema = (s, pageUrl) => ({

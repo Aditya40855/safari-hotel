@@ -9,6 +9,10 @@ import { Writable } from "node:stream";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 
+// The build reads the same settings and safaris as the site itself.
+export { API_BASE, ASSET_BASE, HAS_BACKEND } from "./lib/api";
+export { SAFARIS } from "./data/safaris";
+
 export function render(url) {
   const helmetContext = {};
   return new Promise((resolve, reject) => {

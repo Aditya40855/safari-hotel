@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ASSET_BASE } from "../lib/api";
 
 /** Turn a stored image path into a full URL (backend `/uploads/...` paths live on the assets domain). */
-export function resolveImageSrc(src, fallback = "/images/safari-placeholder.jpg") {
+export function resolveImageSrc(src, fallback = "/images/jawai-placeholder.svg") {
   if (typeof src !== "string" || src.length === 0) return fallback;
   if (src.startsWith("/uploads")) return ASSET_BASE ? `${ASSET_BASE}${src}` : src;
   return src;
@@ -22,7 +22,7 @@ const SafeImage = ({
   src,
   alt = "Image",
   className = "",
-  fallback = "/images/safari-placeholder.jpg",
+  fallback = "/images/jawai-placeholder.svg",
   priority = false,
   eager = priority,
   ...rest

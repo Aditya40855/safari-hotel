@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck, Camera, Star, X, MessageSquareQuote, ExternalLink } from "lucide-react";
-import { getReviews, createReview, uploadReviewPhoto, getSafaris, getHotels, getReviewInvite } from "../lib/api";
+import { getReviews, createReview, uploadReviewPhoto, getSafaris, getHotels, getReviewInvite, HAS_BACKEND } from "../lib/api";
 import { resolveImageSrc } from "./SafeImage";
 import { GOOGLE_REVIEW_URL } from "../lib/contact";
 
@@ -296,8 +296,9 @@ export default function GuestReviews({
     const token = q.get("review");
     if (!token) return;
     const stars = Number(q.get("stars"));
-    getReviewInvite(token)
+    (HAS_BACKEND ? getReviewInvite(token) : Promise.resolve(null))
       .then((data) => {
+        if (!data) return; // no backend: the Google review button is there instead
         setInvite({ ...data, token, stars: stars >= 1 && stars <= 5 ? stars : 0 });
         setWriting(true);
       })
@@ -331,10 +332,18 @@ export default function GuestReviews({
               <span><strong className="text-stone-900">{avg.toFixed(1)}</strong> out of 5 · {count} review{count === 1 ? "" : "s"}</span>
             </p>
           ) : (
-            <p className="mt-2 text-stone-600">No reviews yet. Been on a safari with us? Be the first to share how it went.</p>
+            <p className="mt-2 text-stone-600">
+              {HAS_BACKEND ? "No reviews yet. Been on a safari with us? Be the first to share how it went." : "Been on a safari with us? Tell other travellers how it went on Google."}
+            </p>
           )}
         </div>
-        {!writing && !done && (
+        {!HAS_BACKEND && GOOGLE_REVIEW_URL && (
+          <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-saffron-600 px-5 py-3 ju-btn text-white hover:bg-saffron-700">
+            <MessageSquareQuote size={18} /> <span>Review us on <em>Google</em></span>
+          </a>
+        )}
+        {HAS_BACKEND && !writing && !done && (
           <button type="button" onClick={() => setWriting(true)}
             className="inline-flex items-center gap-2 rounded-xl bg-saffron-600 px-5 py-3 ju-btn text-white hover:bg-saffron-700">
             <MessageSquareQuote size={18} /> <span>Write a <em>review</em></span>
@@ -373,12 +382,12 @@ export default function GuestReviews({
         </button>
       )}
 
-      <p className="mt-6 max-w-3xl text-xs text-stone-500">
+      {HAS_BACKEND && <p className="mt-6 max-w-3xl text-xs text-stone-500">
         How reviews work: every review is written by a guest on this page. We check each one for spam before it
         appears and publish good and bad reviews alike. We never edit what guests write. "Verified guest" means the
         reviewer booked a safari with us. Read more in our <Link to="/legal#privacy" className="underline">privacy policy</Link>.
-      </p>
-      {GOOGLE_REVIEW_URL && (
+      </p>}
+      {HAS_BACKEND && GOOGLE_REVIEW_URL && (
         <p className="mt-2 text-sm">
           <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-saffron-700 underline">
             Read and write reviews on Google

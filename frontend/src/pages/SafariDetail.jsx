@@ -1,17 +1,18 @@
-import { ASSET_BASE } from "../lib/api";
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { getSafariById } from "../lib/api";
+import { getSafariById, HAS_BACKEND } from "../lib/api";
+import { resolveImageSrc } from "../components/SafeImage";
+import { wa } from "../lib/contact";
+import NotFound from "./NotFound";
 import { initialItem } from "../lib/initialData";
 import BookingWidgetSafariSingleDay from "../components/BookingWidgetSafariSingleDay";
 import GuestReviews, { bakedReviews, reviewSummary } from "../components/GuestReviews";
-import { API_BASE } from '../lib/api';
 import { useAuth } from "../context/AuthContext";
 import Price from "../components/Price";
 import { Helmet } from "react-helmet-async";
 import { metaDescription } from "../lib/seoText";
 import { LatestSightings } from "../components/Sightings";
-import { timeOfSafari } from "../lib/sightings";
+import { timeOfSafari, absUrl } from "../lib/sightings";
 import { StickyBookBar, JEEP_SEATS, rupees } from "../components/booking/BookingBits";
 
 
@@ -38,7 +39,7 @@ export default function SafariDetail() {
       .catch((err) => {
         console.error("Failed to load safari:", err);
         // keep the pre-built copy if a refresh fails
-        if (mounted && !initialItem("safari", id)) setError("Could not load safari details.");
+        if (mounted && !initialItem("safari", id) && err?.status !== 404) setError("Could not load safari details.");
       })
       .finally(() => mounted && setLoading(false));
 
@@ -46,8 +47,15 @@ export default function SafariDetail() {
   }, [id]);
 
   if (loading) return <div className="p-12 text-center text-gray-500">Loading safari details…</div>;
-  if (error) return <div className="max-w-3xl mx-auto p-6 text-red-600">{error}</div>;
-  if (!safari) return <div className="max-w-3xl mx-auto p-6">Safari not found</div>;
+  if (error) {
+    return (
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <h1 className="font-display text-2xl font-semibold text-stone-900">We couldn't load this safari</h1>
+        <p className="mt-2 text-stone-600">Please try again in a minute, or <a href={wa()} target="_blank" rel="noreferrer" className="font-semibold text-saffron-700 underline">ask us on WhatsApp</a>.</p>
+      </div>
+    );
+  }
+  if (!safari) return <NotFound title="We couldn't find that safari" />;
 
   const discount = Number(safari.discount_percent || safari.discount || 0);
   const finalPrice =
@@ -57,14 +65,7 @@ export default function SafariDetail() {
 
   // --- IMAGE RESOLUTION (SAFE & CONSISTENT) ---
 
-  let mainImg =
-    Array.isArray(safari?.images) && safari.images.length > 0
-      ? safari.images[0]
-      : "/images/safari-placeholder.jpg";
-
-  if (typeof mainImg === "string" && mainImg.startsWith("/uploads")) {
-    mainImg = `${ASSET_BASE}${mainImg}`;
-  }
+  const mainImg = resolveImageSrc(Array.isArray(safari?.images) ? safari.images[0] : "");
 
   // --- SEO HELPER CONSTANTS ---
   const safariName = safari.name || safari.title || "Safari";
@@ -73,14 +74,12 @@ export default function SafariDetail() {
   const seoDescription = metaDescription(safeDescription, "Experience the best safari tours in Jawai with Jawai Unfiltered.", 158, "Open jeep for up to 7 people in Jawai, Rajasthan.");
   // Always the www address and the safari's name (not /safaris/2), so Google sees one URL per safari.
   const canonicalUrl = `https://www.jawaiunfiltered.com/safaris/${safari.slug || safari.id}`;
-  const imageUrl = mainImg.startsWith("http") ? mainImg : "https://www.jawaiunfiltered.com" + mainImg;
+  const imageUrl = absUrl(mainImg);
 
   // Price details for Google (Product -> price can show in results) and for AI
   // assistants (TouristTrip). Both point to the business defined in index.html.
   const SITE = "https://www.jawaiunfiltered.com";
-  const allImages = (Array.isArray(safari.images) && safari.images.length ? safari.images : [mainImg]).map((src) =>
-    String(src).startsWith("http") ? src : `${SITE}${String(src).startsWith("/") ? "" : "/"}${src}`
-  );
+  const allImages = (Array.isArray(safari.images) && safari.images.length ? safari.images : [mainImg]).map((src) => absUrl(String(src)));
   const now = new Date();
   // prices are reviewed each season: valid until the next 31 March
   const priceValidUntil = `${now.getMonth() >= 3 ? now.getFullYear() + 1 : now.getFullYear()}-03-31`;
@@ -187,7 +186,9 @@ export default function SafariDetail() {
     },
     {
       q: "How will I get my confirmation?",
-      a: "You get an email straight away saying we have your request. Once we confirm, you get a confirmation email and a call or WhatsApp with your pickup time.",
+      a: HAS_BACKEND
+        ? "You get an email straight away saying we have your request. Once we confirm, you get a confirmation email and a call or WhatsApp with your pickup time."
+        : "You send your request on WhatsApp, and we confirm your safari and pickup time there or by phone.",
     },
   ];
   const faqList = faqs.filter(Boolean);
@@ -261,7 +262,7 @@ export default function SafariDetail() {
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = "/images/safari-placeholder.jpg";
+              e.currentTarget.src = "/images/jawai-placeholder.svg";
             }}
           />
         </div>

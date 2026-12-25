@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { wa } from "@/lib/contact";
+import { wa, openWhatsApp } from "@/lib/contact";
 
 // Safaris are priced per jeep; one jeep seats up to 7 people.
 export const JEEP_SEATS = 7;
@@ -72,6 +72,29 @@ export function WhatsAppIcon({ className = "h-5 w-5" }) {
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
       <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.46 9.48-9.46a9.4 9.4 0 0 1 6.69 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.45-9.46 9.45zm8.05-17.5A11.3 11.3 0 0 0 12.04.66C5.77.66.66 5.76.66 12.03c0 2 .52 3.96 1.52 5.69L.57 23.6l6.02-1.58a11.36 11.36 0 0 0 5.44 1.39h.01c6.27 0 11.37-5.1 11.37-11.37 0-3.04-1.18-5.9-3.33-8.04z" />
     </svg>
+  );
+}
+
+/**
+ * After the form, when the request goes by WhatsApp: because the site has no
+ * backend (WhatsApp was just opened), or because sending failed (`failed`).
+ */
+export function SendOnWhatsApp({ text, summary, failed = false, onEdit }) {
+  return (
+    <div role="status" className="space-y-3 rounded-2xl border border-green-200 bg-white p-5 text-center">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-700"><WhatsAppIcon className="h-6 w-6" /></div>
+      <h3 className="text-lg font-bold text-stone-900">{failed ? "Please send it on WhatsApp" : "One last step: press send in WhatsApp"}</h3>
+      {summary && <p className="text-sm text-stone-600">{summary}</p>}
+      <p className="text-sm text-stone-600">
+        {failed
+          ? "Our booking form isn't responding right now, so we haven't received your request. Your details are ready in a WhatsApp message."
+          : "We've written the message with your details. We receive your request once you send it, and reply there to confirm."}
+      </p>
+      <button type="button" onClick={() => openWhatsApp(text)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803d] py-3 text-sm font-bold text-white">
+        <WhatsAppIcon /> {failed ? "Send on WhatsApp" : "Open WhatsApp again"}
+      </button>
+      <button type="button" onClick={onEdit} className="text-sm font-semibold text-saffron-700 hover:underline">Change my details</button>
+    </div>
   );
 }
 

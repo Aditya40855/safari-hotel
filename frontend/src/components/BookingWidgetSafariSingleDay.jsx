@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { createBooking } from "../lib/api";
-import { wa } from "@/lib/contact";
+import { createBooking, HAS_BACKEND, isServerDown } from "../lib/api";
+import { wa, openWhatsApp } from "@/lib/contact";
 import {
   JEEP_SEATS, jeepsFor, rupees, inputClass, labelClass,
-  loadSavedContact, saveContact, Reassurance, WhatsAppIcon,
+  loadSavedContact, saveContact, Reassurance, WhatsAppIcon, SendOnWhatsApp,
 } from "./booking/BookingBits";
 
 // Local calendar date as "2026-12-20".
@@ -25,7 +25,7 @@ const MAX_GUESTS = JEEP_SEATS * 4;
 /**
  * Safari booking in two short steps:
  *   1. date, slot, guests (live jeep total)
- *   2. name, phone, email -> request
+ *   2. name, phone, email -> request (or a WhatsApp message, without a backend)
  * Safaris are priced per jeep (up to 7 people each).
  */
 export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safari", price, onBooked }) {
@@ -99,7 +99,26 @@ export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safar
     if (!finalName) return setError("Please enter your name");
     const phoneDigits = String(contact).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
     if (!/^[6-9]\d{9}$/.test(phoneDigits)) return setError("Please enter a valid 10-digit mobile number");
-    if (!finalEmail) return setError("Please enter your email for the confirmation");
+    if (HAS_BACKEND && !finalEmail) return setError("Please enter your email for the confirmation");
+
+    const saved = { name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail };
+    const message = [
+      "Hi Jawai Unfiltered, I'd like to book a safari:",
+      `• Safari: ${itemName}`,
+      `• Date: ${new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`,
+      `• Time: ${timeSlot}`,
+      `• People: ${guests} (${jeeps} ${jeeps === 1 ? "jeep" : "jeeps"})`,
+      `• Price on website: ${rupees(total)}`,
+      "",
+      `Name: ${finalName}`,
+      `Mobile: ${phoneDigits}`,
+    ].join("\n");
+    if (!HAS_BACKEND) {
+      saveContact(saved);
+      setDone({ message, summary, total });
+      openWhatsApp(message);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -116,16 +135,21 @@ export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safar
         contact: phoneDigits,
         email: finalEmail,
       });
-      saveContact({ name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail });
+      saveContact(saved);
       setDone({ id: created?.id, email: finalEmail, summary, total });
     } catch (err) {
-      setError(err.message || "Failed to book safari");
+      if (isServerDown(err)) setDone({ message, summary, total, failed: true });
+      else setError(err.message || "Failed to book safari");
     } finally {
       setLoading(false);
     }
   }
 
   if (!isReady) return <div className="p-4 text-center text-stone-400">Loading…</div>;
+
+  if (done?.message) {
+    return <SendOnWhatsApp text={done.message} summary={`${done.summary} · ${rupees(done.total)}`} failed={done.failed} onEdit={() => setDone(null)} />;
+  }
 
   if (done) {
     return (
@@ -279,7 +303,7 @@ export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safar
               <input id="bk-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={15} value={contact} onChange={(e) => setContact(e.target.value)} className={`${inputClass} rounded-l-none`} placeholder="10-digit mobile" required />
             </div>
           </div>
-          {!currentUser && (
+          {HAS_BACKEND && !currentUser && (
             <div>
               <label className={labelClass} htmlFor="bk-email">Email <span className="font-normal text-stone-500">(for your confirmation)</span></label>
               <input id="bk-email" type="email" autoComplete="email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className={inputClass} placeholder="you@example.com" required />
@@ -290,13 +314,20 @@ export default function BookingWidgetSafariSingleDay({ itemId, itemName = "safar
 
           {error && <div className="text-sm text-red-600" role="alert">{error}</div>}
 
-          <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base ju-btn text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
-            {loading ? "Sending…" : `Request booking · ${rupees(total)}`}
-          </button>
-
-          <a href={wa(waText)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 text-sm font-semibold text-green-800">
-            <WhatsAppIcon className="h-4 w-4" /> Prefer WhatsApp? Book there instead
-          </a>
+          {HAS_BACKEND ? (
+            <>
+              <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base ju-btn text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
+                {loading ? "Sending…" : `Request booking · ${rupees(total)}`}
+              </button>
+              <a href={wa(waText)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 text-sm font-semibold text-green-800">
+                <WhatsAppIcon className="h-4 w-4" /> Prefer WhatsApp? Book there instead
+              </a>
+            </>
+          ) : (
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803d] py-3.5 text-base ju-btn text-white shadow-md hover:brightness-105">
+              <WhatsAppIcon /> Send on WhatsApp · {rupees(total)}
+            </button>
+          )}
         </>
       )}
     </form>

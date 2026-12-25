@@ -59,6 +59,12 @@ if (!template.includes('<div id="root"></div>')) {
 }
 // The unrendered shell keeps working for every URL we don't pre-render.
 fs.writeFileSync(path.join(dist, "app.html"), template);
+// Cloudflare Pages serves 404.html (with a real 404 status) for addresses that
+// have no file. The app then shows the page if it exists, for example a
+// sighting posted after this build, or "page not found".
+fs.writeFileSync(path.join(dist, "404.html"), template);
+
+const { render, API_BASE, ASSET_BASE, HAS_BACKEND, SAFARIS } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 
 // Inline the stylesheet into pre-rendered pages: one less request before the
@@ -71,8 +77,13 @@ const inlineCss = cssLink
 
 // Live safaris / stays from the API: used for the sitemap, and baked into
 // /safaris so its cards and photos are in the HTML before any JS runs.
-const API = process.env.SITEMAP_API || "https://api.jawaiunfiltered.com/api";
+// Without a backend (VITE_API_URL not set): the safaris built into the site,
+// and empty lists for the rest.
+const API = process.env.SITEMAP_API || API_BASE;
+console.log(API ? `backend: ${API}` : "no backend set (VITE_API_URL): using the built-in safaris");
+const failed = [];
 async function liveRows(kind) {
+  if (!API) return kind === "safaris" ? SAFARIS : [];
   try {
     const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -81,6 +92,7 @@ async function liveRows(kind) {
     return rows;
   } catch (e) {
     // null (not []) so a failed fetch never bakes "no stays" into a page
+    failed.push(kind);
     console.warn(`could not load ${kind} from the API (${e.message}); continuing without them`);
     return null;
   }
@@ -91,6 +103,7 @@ async function liveRows(kind) {
 // message must not say "could not load": rebuild-site.sh refuses to publish
 // a build that does, and a missing theme is no reason to hold back the site).
 async function liveThemes() {
+  if (!API) return undefined;
   try {
     const res = await fetch(`${API}/site/themes`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -104,6 +117,12 @@ async function liveThemes() {
 }
 const siteThemes = await liveThemes();
 const live = { safaris: await liveRows("safaris"), hotels: await liveRows("hotels"), sightings: await liveRows("sightings"), reviews: await liveRows("reviews"), gallery: await liveRows("gallery") };
+
+// On Cloudflare Pages a failed build leaves the current site online, which is
+// better than publishing one without its safaris, reviews or photos.
+if (process.env.CF_PAGES && failed.length) {
+  throw new Error(`Could not load ${failed.join(", ")} from ${API}. The live site is unchanged. Check that the backend is running (or remove VITE_API_URL to build without it), then deploy again.`);
+}
 
 // Sightings grouped by month ("2026-12" -> posts), newest month first.
 const sightingMonths = new Map();
@@ -195,7 +214,7 @@ const changedUrls = [];
 // Photos per page for the image sitemap (Google Images).
 const SITE_ORIGIN = "https://www.jawaiunfiltered.com";
 const absImage = (src) =>
-  typeof src === "string" && src ? (src.startsWith("http") ? src : `${SITE_ORIGIN}${src.startsWith("/") ? "" : "/"}${src}`) : null;
+  typeof src === "string" && src ? (src.startsWith("http") ? src : `${src.startsWith("/uploads") ? ASSET_BASE || SITE_ORIGIN : SITE_ORIGIN}${src.startsWith("/") ? "" : "/"}${src}`) : null;
 const imageList = (images) => {
   let list = images;
   if (typeof list === "string") {
@@ -216,8 +235,6 @@ for (const g of live.gallery || []) {
 }
 for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(k).map((s) => absImage(s.image)).filter(Boolean).slice(0, 50);
 
-const { render } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
-
 // The month the pages are built for ("2026-12", India time). Pages with
 // month-aware text (src/lib/season.js) read it while rendering, and the same
 // value goes into every page so the browser shows exactly the built text.
@@ -231,6 +248,19 @@ const monthScript = `<script>window.__JU_MONTH__="${BUILD_MONTH}"</script>`;
 // would mark every page as changed.
 globalThis.__JU_THEMES__ = siteThemes;
 const themesScript = siteThemes ? `<script>window.__JU_THEMES__=${JSON.stringify(siteThemes).replace(/</g, "\\u003c")}</script>` : "";
+
+// Open the connection to the backend early (saves a handshake).
+const apiOrigin = HAS_BACKEND ? new URL(API_BASE).origin : "";
+const preconnect = apiOrigin ? `<link rel="preconnect" href="${apiOrigin}" crossorigin>` : "";
+
+// _headers: let the browser talk to the backend, wherever it is hosted.
+const headersFile = path.join(dist, "_headers");
+const API_IN_CSP = "https://api.jawaiunfiltered.com";
+const extraOrigins = [...new Set([apiOrigin, ASSET_BASE ? new URL(ASSET_BASE).origin : ""])].filter((o) => o && o !== API_IN_CSP);
+if (extraOrigins.length) {
+  const text = fs.readFileSync(headersFile, "utf8");
+  fs.writeFileSync(headersFile, text.replaceAll(API_IN_CSP, [API_IN_CSP, ...extraOrigins].join(" ")));
+}
 
 let ok = 0;
 for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES]) {
@@ -268,8 +298,11 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUT
   if (!head.includes('property="og:image"')) {
     page = page.replace("</head>", `    <meta property="og:image" content="${DEFAULT_SHARE_IMAGE}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${DEFAULT_SHARE_IMAGE}"/>\n  </head>`);
   }
+  if (preconnect) page = page.replace("<head>", `<head>\n  ${preconnect}`);
   page = page.replace("</head>", `    ${head}\n    ${monthScript}${themesScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
-  const out = url === "/" ? path.join(dist, "index.html") : path.join(dist, url, "index.html");
+  // /contact is saved as contact.html, not contact/index.html: Cloudflare Pages
+  // would send visitors of the second one to /contact/, a different address.
+  const out = path.join(dist, url === "/" ? "index.html" : `${url}.html`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, page);
   ok++;

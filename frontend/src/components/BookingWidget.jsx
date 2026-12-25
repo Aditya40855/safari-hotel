@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { createBooking } from "../lib/api";
-import { wa } from "@/lib/contact";
-import { rupees, inputClass, labelClass, loadSavedContact, saveContact, Reassurance, WhatsAppIcon } from "./booking/BookingBits";
+import { createBooking, HAS_BACKEND, isServerDown } from "../lib/api";
+import { wa, openWhatsApp } from "@/lib/contact";
+import { rupees, inputClass, labelClass, loadSavedContact, saveContact, Reassurance, WhatsAppIcon, SendOnWhatsApp } from "./booking/BookingBits";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const nextDay = (d) => (d ? new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10) : "");
@@ -58,7 +58,27 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
     if (!finalName) return setError("Please enter your name");
     const phoneDigits = String(contact).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
     if (!/^[6-9]\d{9}$/.test(phoneDigits)) return setError("Please enter a valid 10-digit mobile number");
-    if (!finalEmail) return setError("Please enter your email for the confirmation");
+    if (HAS_BACKEND && !finalEmail) return setError("Please enter your email for the confirmation");
+
+    const saved = { name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail };
+    const summary = `${prettyDate(startDate)} → ${prettyDate(endDate)} · ${nights} ${nights === 1 ? "night" : "nights"} · ${rupees(total)}`;
+    const message = [
+      "Hi Jawai Unfiltered, I'd like to book a stay:",
+      `• Stay: ${itemName}`,
+      `• Check-in: ${startDate}`,
+      `• Check-out: ${endDate} (${nights} ${nights === 1 ? "night" : "nights"})`,
+      `• Guests: ${guests}`,
+      `• Price on website: ${rupees(total)}`,
+      "",
+      `Name: ${finalName}`,
+      `Mobile: ${phoneDigits}`,
+    ].join("\n");
+    if (!HAS_BACKEND) {
+      saveContact(saved);
+      setDone({ message, summary });
+      openWhatsApp(message);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -74,16 +94,21 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
         contact: phoneDigits,
         email: finalEmail,
       });
-      saveContact({ name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail });
+      saveContact(saved);
       setDone({ id: created?.id, email: finalEmail });
     } catch (err) {
-      setError(err.message || "Failed to process booking");
+      if (isServerDown(err)) setDone({ message, summary, failed: true });
+      else setError(err.message || "Failed to process booking");
     } finally {
       setLoading(false);
     }
   }
 
   if (!isReady) return <div className="p-4 text-center text-stone-400">Loading…</div>;
+
+  if (done?.message) {
+    return <SendOnWhatsApp text={done.message} summary={done.summary} failed={done.failed} onEdit={() => setDone(null)} />;
+  }
 
   if (done) {
     return (
@@ -145,7 +170,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
           <input id="st-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={15} value={contact} onChange={(e) => setContact(e.target.value)} className={`${inputClass} rounded-l-none`} placeholder="10-digit mobile" required />
         </div>
       </div>
-      {!currentUser && (
+      {HAS_BACKEND && !currentUser && (
         <div>
           <label className={labelClass} htmlFor="st-email">Email <span className="font-normal text-stone-500">(for your confirmation)</span></label>
           <input id="st-email" type="email" autoComplete="email" value={guestEmail} onChange={(e) => setGuestEmail(e.target.value)} className={inputClass} placeholder="you@example.com" required />
@@ -168,7 +193,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
       {error && <div className="text-sm text-red-600" role="alert">{error}</div>}
 
       <button disabled={loading} className="w-full rounded-xl bg-saffron-600 py-3.5 text-base ju-btn text-white shadow-md hover:bg-saffron-700 disabled:opacity-60">
-        {loading ? "Sending…" : `Request booking · ${rupees(total)}`}
+        {!HAS_BACKEND ? `Send on WhatsApp · ${rupees(total)}` : loading ? "Sending…" : `Request booking · ${rupees(total)}`}
       </button>
 
       <a href={wa(`Hi Jawai Unfiltered, I'd like to book ${itemName}${startDate ? ` from ${prettyDate(startDate)}` : ""}${endDate ? ` to ${prettyDate(endDate)}` : ""}.`)} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-2 text-sm font-semibold text-green-800">

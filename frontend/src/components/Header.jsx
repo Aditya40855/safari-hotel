@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu, X, Home, CarFront, BookOpen, BedDouble, PartyPopper, HelpCircle, Headphones, Info, Images, Ticket, Shield, Calculator, MessageCircle, Phone, LogOut, LogIn, UserPlus,
 } from "lucide-react";
-import { getAuthToken, setAuthToken } from "../lib/api";
+import { getAuthToken, setAuthToken, HAS_BACKEND } from "../lib/api";
 import { wa, PHONE_TEL } from "../lib/contact";
 
 const NAV = [
@@ -107,7 +107,7 @@ export default function Header() {
                 <button onClick={handleLogout} title="Logout" aria-label="Logout" className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 xl:px-4">
                   <LogOut size={16} aria-hidden="true" className="xl:hidden" /> <span className="hidden xl:inline">Logout</span>
                 </button>
-              ) : (
+              ) : HAS_BACKEND && (
                 <Link to="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-stone-600 hover:bg-stone-100 xl:px-4">
                   Login
                 </Link>
@@ -180,7 +180,7 @@ export default function Header() {
               </a>
             </div>
 
-            <div className="mt-4 border-t border-sand-200 pt-4">
+            <div className={`mt-4 border-t border-sand-200 pt-4 ${HAS_BACKEND ? "" : "hidden"}`}>
               {token ? (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-stone-500">Signed in as <strong className="text-stone-800">{user?.name || "you"}</strong></span>
