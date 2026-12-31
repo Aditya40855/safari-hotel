@@ -3,6 +3,7 @@ import JuMark from "./JuMark";
 import { Link } from "react-router-dom";
 import { InstagramLink, GoogleReviewLink } from "./Social";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/contact";
+import { monthKey } from "../lib/season";
 
 export default function Footer() {
   return (
@@ -174,7 +175,8 @@ export default function Footer() {
         className="max-w-7xl mx-auto px-6 pt-5 mt-5 border-t border-gray-800 text-center flex flex-col md:flex-row justify-between items-center text-xs text-gray-400"
         aria-label="Copyright and credits"
       >
-        <p>&copy; {new Date().getFullYear()} <span>Jawai Unfiltered</span>. All rights reserved.</p>
+        {/* the year the page was built for, so the browser shows the same text */}
+        <p>&copy; {monthKey().slice(0, 4)} <span>Jawai Unfiltered</span>. All rights reserved.</p>
         <div className="mt-2 md:mt-0">
            <span>Made with <span role="img" aria-label="love">❤️</span> in Rajasthan</span>
         </div>

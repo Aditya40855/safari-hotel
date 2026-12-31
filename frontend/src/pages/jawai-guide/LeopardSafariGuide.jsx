@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 function LeopardSafariGuideContent() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
@@ -142,7 +143,8 @@ function LeopardSafariGuideContent() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
           Leopard Safari Guide in Jawai, Rajasthan
         </h1>
-          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <p className="mt-2 text-sm text-gray-500">Last updated: January 2027 · Jawai Unfiltered local team</p>
+        <QuickAnswer path="/jawai-guide/leopard-safari-guide" />
 
         <p className="text-lg text-gray-600 max-w-3xl">
           Jawai is India’s most exclusive destination for leopard safaris —

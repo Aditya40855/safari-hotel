@@ -2,6 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 /**
  * JawaiSafariPriceCalculatorGuide.jsx
  * Long-form authority + conversion-focused guide page
@@ -151,7 +152,8 @@ export default function JawaiSafariPriceCalculatorGuide() {
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             Jawai Safari Price Calculator – Complete Planning Guide
           </h1>
-          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <p className="mt-2 text-sm text-gray-500">Last updated: January 2027 · Jawai Unfiltered local team</p>
+          <QuickAnswer path="/jawai-guide/jawai-safari-price-calculator" />
           <p className="text-lg text-gray-700 leading-relaxed">
             Planning a safari in Jawai and confused about pricing? This detailed
             guide explains exactly how Jawai safari costs are calculated, what

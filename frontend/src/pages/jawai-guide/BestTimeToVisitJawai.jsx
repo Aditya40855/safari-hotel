@@ -7,6 +7,7 @@ import { LangSwitch } from "../../components/Language";
 import SeasonNote from "../../components/SeasonNote";
 import { monthInfo } from "../../lib/season";
 import FaqList from "../../components/FaqList";
+import QuickAnswer from "../../components/QuickAnswer";
 
 // Questions for Google's FAQ data; the ones not answered above are listed on the page.
 const PAGE_FAQS = [
@@ -115,8 +116,9 @@ export default function BestTimeToVisitJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">
           Best Time to Visit Jawai – Complete Wildlife, Safari & Travel Guide
         </h1>
-        <p className="text-sm text-gray-600 mb-3">Last updated: October 2026 • Verified by local Jawai trackers</p>
+        <p className="text-sm text-gray-600 mb-3">Last updated: January 2027 • Verified by local Jawai trackers</p>
         <LangSwitch className="mb-5" />
+        <QuickAnswer path="/jawai-guide/best-time-to-visit" />
 
         <p className="text-gray-700 mb-6">
           Jawai, located in Rajasthan’s unique granite hill landscape, is one of India’s most

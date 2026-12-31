@@ -29,6 +29,12 @@
 /admin/*
   X-Robots-Tag: noindex
 
+# For AI assistants and the backend, not for search results (same text as the pages)
+/llms-full.txt
+  X-Robots-Tag: noindex
+/page-state.json
+  X-Robots-Tag: noindex
+
 # Only www.jawaiunfiltered.com belongs in Google, not the pages.dev copy
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

@@ -2049,6 +2049,7 @@ schemaReady.then(() => {
   server = app.listen(PORT, () => console.log(`✅ Backend running on assigned port ${PORT}`));
   // Website rebuild after admin edits, and the nightly database copy.
   require("./services/siteRebuild")({ db, port: PORT, istDate });
+  require("./services/indexNow")({ db });
   require("./services/backup")({ db, istDate, istHour, uploadDir: UPLOAD_DIR });
 });
 

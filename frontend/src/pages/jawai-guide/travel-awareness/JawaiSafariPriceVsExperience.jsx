@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 
 import "../../../lib/fonts.js";
 import FaqList from "../../../components/FaqList";
+import QuickAnswer from "../../../components/QuickAnswer";
 
 // Questions for Google's FAQ data; the ones not answered above are listed on the page.
 const PAGE_FAQS = [
@@ -66,8 +67,9 @@ export default function JawaiSafariPriceVsExperience() {
             Does a Lower Safari Price Mean a Different Experience in Jawai?
           </h1>
           <p className="text-xs text-slate-600 mt-3">
-            Last updated: October 2026 · Based on current Jawai safari operating practices
+            Last updated: January 2027 · Based on current Jawai safari operating practices
           </p>
+          <QuickAnswer path="/jawai-guide/price-vs-experience" />
           <p className="text-xl text-slate-600 leading-relaxed border-l-4 border-blue-600 pl-6 italic">
             "In Jawai, the price you pay isn't just for a seat in a jeep; it is for the silence of the hills, the skill of the tracker, and the safety of the leopard."
           </p>

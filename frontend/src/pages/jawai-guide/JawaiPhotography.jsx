@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiPhotography() {
   const images = [
     {
@@ -302,6 +303,7 @@ export default function JawaiPhotography() {
           <h1 className="text-3xl md:text-4xl font-bold mb-4 text-green-700">
             Jawai Photography Guide: Landscapes, Wildlife & Light
           </h1>
+          <QuickAnswer path="/jawai-guide/jawai-safari-photography-guide" />
           <p className="ju-lead text-gray-700 text-xl leading-relaxed max-w-3xl">
             Jawai is a visual narrative of granite hills, roaming wildlife, pastoral
             life, and constantly shifting light. This guide explores Jawai as a
@@ -591,7 +593,7 @@ export default function JawaiPhotography() {
             This guide is based on field observation, seasonal landscape study,
             and on-ground photographic exploration across Jawai’s terrain.
           </p>
-          <p className="mt-2">Last updated: October 2026</p>
+          <p className="mt-2">Last updated: January 2027</p>
         </section>
       </article>
     </>

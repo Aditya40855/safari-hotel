@@ -207,13 +207,32 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
 const DEFAULT_SHARE_IMAGE = "https://www.jawaiunfiltered.com/default-share-image.jpg";
 
 // Real "last changed" dates for the sitemap. Each page gets a fingerprint of
-// its content (text, head tags, baked-in data; not the JS file names, which
-// change on every build). A page keeps its old date until its content changes.
-// PAGE_STATE: the fingerprints of the live site (the server keeps them in
-// /var/lib/jawai-site/pages.json). The new ones are written next to this
-// script's folder; the rebuild script saves them only after publishing.
+// its content (text, head tags, baked-in data; not the site theme, menu, footer
+// or JS file names). A page keeps its old date until its content changes.
+// Each build publishes its fingerprints as /page-state.json, and the next build
+// reads them from the live site. The backend reads the same file to tell Bing
+// which pages changed (backend/src/services/indexNow.js).
+// PAGE_STATE (a file) or LIVE_PAGE_STATE (an address) replace that for tests.
 const today = new Date().toISOString().slice(0, 10);
+const LIVE_STATE = process.env.LIVE_PAGE_STATE || (process.env.CF_PAGES ? "https://www.jawaiunfiltered.com/page-state.json" : "");
+async function livePageState() {
+  for (let left = 2; ; left--) {
+    try {
+      const res = await fetch(LIVE_STATE, { signal: AbortSignal.timeout(8000), headers: { "Cache-Control": "no-cache" } });
+      if (res.status === 404) return {}; // the first build with fingerprints
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()).pages || {};
+    } catch (e) {
+      if (left <= 0) {
+        console.warn(`live fingerprints not loaded (${e.message}): every page gets today's date`);
+        return {};
+      }
+      await new Promise((r) => setTimeout(r, 4000));
+    }
+  }
+}
 let prevState = {};
+if (LIVE_STATE) prevState = await livePageState();
 try {
   if (process.env.PAGE_STATE) prevState = JSON.parse(fs.readFileSync(process.env.PAGE_STATE, "utf8"));
 } catch {
@@ -254,9 +273,7 @@ const BUILD_MONTH = process.env.BUILD_MONTH || new Date(Date.now() + 5.5 * 3600 
 globalThis.__JU_MONTH__ = BUILD_MONTH;
 const monthScript = `<script>window.__JU_MONTH__="${BUILD_MONTH}"</script>`;
 // Today's themes for every page group, the same in every page, so moving to
-// another page shows its theme at once. Each page's own strip is part of its
-// HTML (and so of its fingerprint); this list is not, or a theme on one page
-// would mark every page as changed.
+// another page shows its theme at once.
 globalThis.__JU_THEMES__ = siteThemes;
 const themesScript = siteThemes ? `<script>window.__JU_THEMES__=${JSON.stringify(siteThemes).replace(/</g, "\\u003c")}</script>` : "";
 
@@ -274,17 +291,25 @@ if (extraOrigins.length) {
 }
 
 let ok = 0;
+const PAGE_HTML = {}; // for llms-full.txt below
 for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUTES]) {
   globalThis.__JU_DATA__ = PAGE_DATA[url] || undefined;
   const { html, helmet } = await render(url);
+  // The same page without a site theme, for its fingerprint (see below).
+  globalThis.__JU_THEMES__ = undefined;
+  const plain = siteThemes ? await render(url) : { html, helmet };
+  globalThis.__JU_THEMES__ = siteThemes;
   globalThis.__JU_DATA__ = undefined;
   const dataScript = PAGE_DATA[url]
     ? `<script>window.__JU_DATA__=${JSON.stringify(PAGE_DATA[url]).replace(/</g, "\\u003c")}</script>`
     : "";
-  const head = helmet
-    ? [helmet.title, helmet.meta, helmet.link, helmet.script].map((h) => h.toString()).join("\n    ")
-    : "";
-  const fp = crypto.createHash("sha256").update(html).update(head).update(dataScript).digest("hex").slice(0, 20);
+  const headOf = (h) => (h ? [h.title, h.meta, h.link, h.script].map((x) => x.toString()).join("\n    ") : "");
+  const head = headOf(helmet);
+  // Only the page's own content: a festival theme, or a new link in the menu or
+  // footer, is not a change of every page.
+  const own = plain.html.slice(plain.html.indexOf("<main"), plain.html.lastIndexOf("</main>"));
+  if (own.length < 200) throw new Error(`${url}: no <main> content found`);
+  const fp = crypto.createHash("sha256").update(own).update(headOf(plain.helmet)).update(dataScript).digest("hex").slice(0, 20);
   if (prevState[url]?.fp === fp) {
     nextState[url] = prevState[url];
   } else {
@@ -310,7 +335,18 @@ for (const url of [...ROUTES, ...DETAIL_ROUTES, ...MONTH_ROUTES, ...GALLERY_ROUT
     page = page.replace("</head>", `    <meta property="og:image" content="${DEFAULT_SHARE_IMAGE}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:image" content="${DEFAULT_SHARE_IMAGE}"/>\n  </head>`);
   }
   if (preconnect) page = page.replace("<head>", `<head>\n  ${preconnect}`);
-  page = page.replace("</head>", `    ${head}\n    ${monthScript}${themesScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
+  // When the page's content last changed, for search engines and AI assistants
+  // (they prefer recent pages). Pages that state their own date keep it.
+  const dateScript = head.includes('"dateModified"') ? "" : `<script type="application/ld+json">${JSON.stringify({
+    "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_ORIGIN}${url}#webpage`, url: `${SITE_ORIGIN}${url}`,
+    dateModified: nextState[url].lastmod, inLanguage: page.includes('<html lang="hi">') ? "hi-IN" : "en-IN",
+    isPartOf: { "@id": `${SITE_ORIGIN}/#website` }, publisher: { "@id": `${SITE_ORIGIN}/#business` },
+  })}</script>`;
+  // Cloudflare hides email addresses from everything that does not run
+  // JavaScript, which includes AI assistants. Ours is meant to be found.
+  page = page.replace("<body>", "<body><!--email_off-->").replace("</body>", "<!--/email_off--></body>");
+  PAGE_HTML[url] = html;
+  page = page.replace("</head>", `    ${head}\n    ${dateScript}\n    ${monthScript}${themesScript}${dataScript ? "\n    " + dataScript : ""}\n  </head>`);
   // /contact is saved as contact.html, not contact/index.html: Cloudflare Pages
   // would send visitors of the second one to /contact/, a different address.
   const out = path.join(dist, url === "/" ? "index.html" : `${url}.html`);
@@ -411,8 +447,62 @@ ${items.join("\n")}
   console.log(`sightings/feed.xml: ${items.length} items`);
 }
 
-// Fingerprints and the list of changed pages, for the rebuild script
-// (saved only after publishing; IndexNow is told about the changed pages only).
+// ---------------------------------------------------------------------------
+// llms.txt: short facts about the business for AI assistants, with the prices
+// and stays the website has right now (text: scripts/llms-template.txt).
+// llms-full.txt: the text of the main pages and guides in one plain file.
+// ---------------------------------------------------------------------------
+const rupee = (n) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const priceLines = (live.safaris || []).map((s) => {
+  const full = Number(s.price);
+  const off = Number(s.discount_percent) || 0;
+  const now = Math.round(full - (full * off) / 100);
+  return `  - ${s.name}: ${rupee(now)} per jeep${off ? ` (${off}% off the usual ${rupee(full)})` : ""}, ${String(s.duration || "").toLowerCase()}`;
+});
+const stays = live.hotels || [];
+const stayText = stays.length
+  ? stays.slice(0, 20).map((h) => h.name).join(", ")
+  : "arranged by our team on request; usual rates per room per night are eco ₹4,500–₹5,500, heritage ₹7,500–₹9,500 and luxury ₹10,000–₹14,000";
+const longDate = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const llms = fs.readFileSync(path.join(root, "scripts", "llms-template.txt"), "utf8")
+  .replaceAll("{{DATE}}", longDate)
+  .replace("{{PRICES}}", priceLines.join("\n") || "  - see https://www.jawaiunfiltered.com/safaris")
+  .replace("{{STAYS}}", stayText);
+if (llms.includes("{{")) throw new Error("llms-template.txt has a {{word}} the build does not know");
+fs.writeFileSync(path.join(dist, "llms.txt"), llms);
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'", "#39": "'", nbsp: " " };
+function pageText(html) {
+  const start = html.indexOf("<h1");
+  const end = html.lastIndexOf("<footer");
+  return html.slice(Math.max(start, 0), end > start ? end : undefined)
+    .replace(/<(script|style|svg|form|button|nav|select|iframe|video)\b[\s\S]*?<\/\1>/g, " ")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/<h([1-6])[^>]*>/g, (_m, n) => `\n\n${"#".repeat(Math.min(Number(n) + 1, 6))} `)
+    .replace(/<li[^>]*>/g, "\n- ")
+    .replace(/<\/t[dh]>\s*(?=<t[dh])/g, " | ")
+    .replace(/<\/dt>/g, ": ")
+    .replace(/<br\s*\/?>|<(p|div|section|tr|dl|ul|ol|table|header|figure|details|summary|article|blockquote|dt)\b[^>]*>|<\/(p|div|section|h[1-6]|tr|li|dd|summary)>/g, "\n")
+    .replace(/([^\s(])(<\/[^>]+>(?:<[^>]+>)*)(?=[\p{L}\p{N}₹])/gu, "$1 ") // two labels side by side
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x27|#39|amp|lt|gt|quot|nbsp);/g, (_m, e) => ENTITIES[e])
+    .split("\n").map((l) => l.replace(/\s+/g, " ").trim())
+    .filter((l) => l && l !== "-" && !/^#+$/.test(l)) // no empty bullets or headings
+    .join("\n")
+    .replace(/\n(#+ )/g, "\n\n$1");
+}
+const FULL_TEXT = ["/about", "/safaris", ...DETAIL_ROUTES, "/faq", "/legal", "/sightings", "/celebrate", "/contact", ...ROUTES.filter((u) => u.includes("/jawai-guide"))];
+const full = [
+  llms.split("\n## ")[0].trim(),
+  ...FULL_TEXT.map((u) => `---\n\nPage: ${SITE}${u}\nLast changed: ${nextState[u].lastmod}\n\n${pageText(PAGE_HTML[u])}`),
+].join("\n\n") + "\n";
+fs.writeFileSync(path.join(dist, "llms-full.txt"), full);
+console.log(`llms.txt and llms-full.txt (${Math.round(Buffer.byteLength(full) / 1024)} KB, ${FULL_TEXT.length} pages)`);
+
+// Fingerprints of this build: published for the next build and the backend
+// (see above), and kept next to this script with the list of changed pages.
 fs.writeFileSync(path.join(root, ".page-state.next.json"), JSON.stringify(nextState));
+fs.writeFileSync(path.join(dist, "page-state.json"), JSON.stringify({ built: new Date().toISOString(), pages: nextState }));
 fs.writeFileSync(path.join(root, ".changed-pages.txt"), changedUrls.join("\n") + (changedUrls.length ? "\n" : ""));
 console.log(`changed pages: ${changedUrls.length} of ${Object.keys(nextState).length}`);

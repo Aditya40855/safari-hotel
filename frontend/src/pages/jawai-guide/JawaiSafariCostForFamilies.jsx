@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { FaUsers, FaChild, FaUserFriends, FaWalking, FaShieldAlt, FaUtensils, FaClock, FaRegSmile } from "react-icons/fa";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiSafariCostForFamilies() {
   // FAQ data for visible accordion
   const faqs = [
@@ -249,7 +250,7 @@ export default function JawaiSafariCostForFamilies() {
               "@type": "WebPage",
               "@id": "https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-cost-for-2-4-families"
             },
-            "dateModified": "2026-10-01"
+            "dateModified": "2027-01-01"
           })}
         </script>
       </Helmet>
@@ -261,6 +262,7 @@ export default function JawaiSafariCostForFamilies() {
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900">
             Jawai Safari Cost for 2, 4 & Families
           </h1>
+          <QuickAnswer path="/jawai-guide/jawai-safari-cost-for-2-4-families" />
           {/* Quick Cost Snapshot */}
           <div className="bg-gray-100 rounded-xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-center mb-2">
             <div>
@@ -617,7 +619,7 @@ export default function JawaiSafariCostForFamilies() {
 
         {/* LAST UPDATED */}
         <section className="text-sm text-gray-600 mt-8">
-          Last updated: October 2026 · Verified with on-ground Jawai safari operators and current lodge pricing
+          Last updated: January 2027 · Verified with on-ground Jawai safari operators and current lodge pricing
         </section>
       </article>
     </>

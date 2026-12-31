@@ -12,7 +12,9 @@ Disallow: /*?sort=
 Disallow: /*?filter=
 Disallow: /*?search=
 
-# Short summary of the site for AI assistants
-# https://www.jawaiunfiltered.com/llms.txt
+# AI assistants and AI search (ChatGPT, Copilot, Perplexity, Claude, Gemini and
+# others) are welcome: the rules above are for everyone, so none is blocked.
+# Short facts: https://www.jawaiunfiltered.com/llms.txt
+# Full text:   https://www.jawaiunfiltered.com/llms-full.txt
 
 Sitemap: https://www.jawaiunfiltered.com/sitemap.xml

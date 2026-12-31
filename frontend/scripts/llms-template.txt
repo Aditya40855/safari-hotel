@@ -1,6 +1,6 @@
 # Jawai Unfiltered
 
-> Leopard safaris in open gypsies and handpicked heritage stays in Jawai (Pali district, Rajasthan, India), planned by a local Jawai team. Trip planning is free; no payment is taken online to enquire.
+> Leopard safaris in open jeeps and trip planning in Jawai (Pali district, Rajasthan, India), run by a local Jawai team. Trip planning is free; no payment is taken online to enquire.
 
 Contact: +91 77425 40855 (call or WhatsApp) · info@JawaiUnfiltered.com · Instagram: https://www.instagram.com/jawaiunfiltered/ · Google reviews: https://g.page/r/CRr7sVpq5505ECE/review
 Office: 04 Band Line, Paota, Jodhpur, Rajasthan 342006
@@ -9,12 +9,17 @@ Office: 04 Band Line, Paota, Jodhpur, Rajasthan 342006
 
 - What: guided leopard safaris in open jeeps (gypsies) around the granite hills of Jawai, where wild leopards live alongside Rabari herders and village temples; Jawai is outside any national park, so there are no zone lotteries
 - Where: Jawai Bandh area, Pali district, Rajasthan, India, between Jodhpur and Udaipur; reachable by train or road from both
-- Price: per jeep (up to 7 people), not per person. Morning and evening leopard safaris about ₹3,600–₹5,600 (2–3 hours), the longer Special Private Safari about ₹5,000–₹7,000 (5 hours); the current price is on each safari page
+- Price: per jeep (up to 7 people), not per person. Prices on the website on {{DATE}}:
+{{PRICES}}
+- Price range in the 2026-27 season: about ₹3,600–₹5,600 per jeep for a morning, evening or bird safari, ₹5,000–₹7,000 for the longer Special Private Safari
 - Booking: send a free request on the website, the team confirms by call or WhatsApp, then a small confirmation amount secures the jeep; no payment is taken online to enquire
 - Timings: morning safaris start between 5:30 and 6:00 AM, evening safaris between 3:30 and 4:00 PM; each lasts about 2–3 hours, and the exact pickup is confirmed the day before (it shifts with sunrise/sunset and the hotel's distance). Details: https://www.jawaiunfiltered.com/jawai-guide/jawai-safari-timings
 - Cancellation: full refund if cancelled at least 24 hours before a weekday safari or 2 days before a Saturday or Sunday safari; refund within 48 hours, or move the amount to another safari
 - Best time: October to March for weather and frequent sightings; safaris run all year
-- Last reviewed: October 2026
+- Registered business: Udyam (MSME) registration UDYAM-RJ-22-0193418
+- Good to know: leopards are wild and no sighting is guaranteed; the team posts what guests really saw at https://www.jawaiunfiltered.com/sightings
+- Last updated: {{DATE}}
+- The full text of the guides in one file: https://www.jawaiunfiltered.com/llms-full.txt
 
 ## Safaris
 
@@ -30,8 +35,9 @@ Office: 04 Band Line, Paota, Jodhpur, Rajasthan 342006
 - [Recent sightings](https://www.jawaiunfiltered.com/sightings): dated log of leopard and wildlife sightings on our safaris, posted by the team
 - [Price calculator](https://www.jawaiunfiltered.com/price-calculator): estimate a trip by stay level, safari type, guests, nights and add-ons; sends the plan to the team
 - [Leopard safaris](https://www.jawaiunfiltered.com/safaris): morning, evening and private jeep safaris
-- [Stays](https://www.jawaiunfiltered.com/hotels): eco (₹4,500–₹5,500), heritage (₹7,500–₹9,500) and luxury (₹10,000–₹14,000) stays per room per night, near the leopard hills
+- [Stays](https://www.jawaiunfiltered.com/hotels): {{STAYS}}
 - [Celebrations](https://www.jawaiunfiltered.com/celebrate): birthdays, anniversaries and events in Jawai
+- [Photo and video gallery](https://www.jawaiunfiltered.com/gallery): taken on our own safaris
 - [About us](https://www.jawaiunfiltered.com/about): who runs Jawai Unfiltered, registration, how we work
 - [Contact](https://www.jawaiunfiltered.com/contact)
 

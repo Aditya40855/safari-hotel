@@ -285,7 +285,7 @@ export default function SafariDetail() {
         </div>
 
         <div className="mt-6 prose text-gray-700 leading-relaxed">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">About this experience</h3>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2">About this experience</h2>
           <p>{safari.description || "No description provided."}</p>
         </div>
       </div>

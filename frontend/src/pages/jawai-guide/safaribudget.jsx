@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import "../../lib/fonts.js";
 import { LangSwitch } from "../../components/Language";
 import { seasonLabel } from "../../lib/season";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function SafariBudgetGuide() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
@@ -130,8 +131,9 @@ export default function SafariBudgetGuide() {
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
           Jawai Safari Cost & Budget Guide ({seasonLabel()})
         </h1>
-          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <p className="mt-2 text-sm text-gray-500">Last updated: January 2027 · Jawai Unfiltered local team</p>
           <LangSwitch className="mt-3" />
+        <QuickAnswer path="/jawai-guide/safari-pricing-guide" />
           <p className="mt-3 rounded-xl bg-saffron-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-saffron-400/40">
             Looking for this season's prices? See{" "}
             <Link to="/jawai-guide/jawai-safari-price-2026-27" className="font-semibold text-saffron-700 underline">Jawai safari price 2026–27</Link>{" "}

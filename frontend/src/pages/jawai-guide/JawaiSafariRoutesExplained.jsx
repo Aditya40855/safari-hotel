@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiSafariRoutesExplained() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 leading-relaxed text-gray-800">
@@ -153,7 +154,7 @@ export default function JawaiSafariRoutesExplained() {
                 "url": "https://www.jawaiunfiltered.com/logo.png"
               }
             },
-            "dateModified": "2026-10-01"
+            "dateModified": "2027-01-01"
           }
           `}
         </script>
@@ -167,6 +168,7 @@ export default function JawaiSafariRoutesExplained() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-emerald-700">
           Jawai Wildlife Safari Routes Explained
         </h1>
+        <QuickAnswer path="/jawai-guide/jawai-safari-routes" />
         <p className="ju-lead text-xl text-gray-600 max-w-3xl">
           A complete on-ground explanation of how Jawai wildlife safaris work —
           including safari timings, route types, terrain coverage, and what
@@ -451,7 +453,7 @@ export default function JawaiSafariRoutesExplained() {
 
       {/* LAST UPDATED */}
       <footer className="text-sm text-gray-600 border-t pt-4">
-        Last updated: October 2026 · Based on on-ground safari operations in Jawai
+        Last updated: January 2027 · Based on on-ground safari operations in Jawai
       </footer>
     </article>
   );
