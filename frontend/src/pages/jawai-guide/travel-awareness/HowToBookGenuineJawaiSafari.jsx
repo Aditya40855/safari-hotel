@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import "../../../lib/fonts.js";
+import QuickAnswer from "../../../components/QuickAnswer";
 const FAQS = [
   {
     q: "How do I know if my Jawai safari booking is genuine?",
@@ -133,6 +134,7 @@ const HowToBookGenuineJawaiSafari = () => {
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             How to Book a Genuine Jawai Safari
           </h1>
+          <QuickAnswer path="/jawai-guide/travel-awareness/book-genuine-jawai-safari" />
           <p className="ju-lead text-xl text-gray-600 mb-6">
             First time in Jawai? Here’s how to book your leopard safari with confidence—no scams, no confusion.
           </p>
@@ -351,7 +353,7 @@ const HowToBookGenuineJawaiSafari = () => {
           <span className="block mb-1">
             Written with local Jawai safari coordinators and on-ground trackers.
           </span>
-          <span className="block mb-2">Last updated: October 2026</span>
+          <span className="block mb-2">Last updated: January 2027</span>
           <div className="flex justify-center gap-4 text-sm underline">
             <Link to="/jawai-guide">Jawai Travel Guide</Link>
             <Link to="/jawai-guide/travel-awareness/jawai-safari-safety">Jawai Safari Safety Guide</Link>

@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 
 import "../../lib/fonts.js";
 import { LangSwitch } from "../../components/Language";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiVsOtherSafaris() {
   return (
     <article className="container mx-auto px-4 py-10 max-w-6xl">
@@ -17,6 +18,17 @@ export default function JawaiVsOtherSafaris() {
           rel="canonical"
           href="https://www.jawaiunfiltered.com/jawai-guide/jawai-vs-other-safaris"
         />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://www.jawaiunfiltered.com/" },
+              { "@type": "ListItem", position: 2, name: "Jawai Guide", item: "https://www.jawaiunfiltered.com/jawai-guide" },
+              { "@type": "ListItem", position: 3, name: "Jawai vs other safaris", item: "https://www.jawaiunfiltered.com/jawai-guide/jawai-vs-other-safaris" },
+            ],
+          })}
+        </script>
       </Helmet>
 
       {/* Breadcrumb */}
@@ -45,8 +57,9 @@ export default function JawaiVsOtherSafaris() {
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
           Jawai Safari vs Other Wildlife Safaris in India (Honest, Ground-Level Comparison)
         </h1>
-          <p className="mt-2 text-sm text-gray-500">Last updated: October 2026 · Jawai Unfiltered local team</p>
+          <p className="mt-2 text-sm text-gray-500">Last updated: January 2027 · Jawai Unfiltered local team</p>
           <LangSwitch className="mt-3 mb-5" />
+        <QuickAnswer path="/jawai-guide/jawai-vs-other-safaris" />
         <p className="text-lg text-gray-700 leading-relaxed mb-4">
           Confused between Jawai, Ranthambore, Gir, Jaisalmer, or Ranakpur? This detailed comparison explains how Jawai Safari is fundamentally different from traditional forest safaris — in terrain, wildlife, experience, ethics, and exclusivity.
         </p>

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
 import { LangSwitch } from "../../components/Language";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiSafariVsRanthamboreVsGir() {
   return (
     <article className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
@@ -167,6 +168,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
       <h1 className="text-3xl md:text-4xl font-bold mb-4">
         Jawai Safari vs Ranthambore vs Gir – Which Safari Is Right for You?
       </h1>
+      <QuickAnswer path="/jawai-guide/jawai-vs-ranthambore-vs-gir" />
 
       <p className="ju-sub text-lg md:text-xl text-gray-600 mb-6">
         Three iconic safaris. Three completely different emotions. Choose the one that matches how you want to feel in the wild.
@@ -500,7 +502,7 @@ export default function JawaiSafariVsRanthamboreVsGir() {
 
       {/* ================= LAST UPDATED ================= */}
       <p className="text-sm text-gray-600 mt-10">
-        Last updated: October 2026 • Curated by Jawai Unfiltered local team
+        Last updated: January 2027 • Curated by Jawai Unfiltered local team
       </p>
     </article>
   );

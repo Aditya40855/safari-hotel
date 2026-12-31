@@ -3,6 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 
 import "../../lib/fonts.js";
+import QuickAnswer from "../../components/QuickAnswer";
 export default function JawaiSafariPackage() {
   return (
     <article className="max-w-6xl mx-auto px-4 py-10 text-gray-800 leading-relaxed">
@@ -150,6 +151,7 @@ export default function JawaiSafariPackage() {
       <h1 className="text-3xl md:text-4xl font-bold mb-4">
         Jawai Safari Packages – Complete Guide (Budget to Luxury)
       </h1>
+      <QuickAnswer path="/jawai-guide/jawai-safari-package" />
 
       {/* Trust strip */}
       <div className="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-8 text-sm">
@@ -514,7 +516,7 @@ export default function JawaiSafariPackage() {
           not affiliate listings or resellers.
         </p>
         <p className="mt-2">
-          Last updated: October 2026 · Location verified: Jawai, Rajasthan
+          Last updated: January 2027 · Location verified: Jawai, Rajasthan
         </p>
       </section>
     </article>

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 import "../../../lib/fonts.js";
+import QuickAnswer from "../../../components/QuickAnswer";
 export default function DriverAndFamilyFacilitiesInJawai() {
   return (
     <>
@@ -115,6 +116,7 @@ export default function DriverAndFamilyFacilitiesInJawai() {
         <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
           What Happens to Drivers & Family Members During Jawai Safari?
         </h1>
+        <QuickAnswer path="/jawai-guide/travel-awareness/driver-family-facilities" />
         <p className="ju-lead text-xl text-gray-600 max-w-3xl">
           Many travelers arrive in Jawai with drivers, elderly parents, children,
           or family members who may not wish to join the safari. This guide
@@ -290,7 +292,7 @@ export default function DriverAndFamilyFacilitiesInJawai() {
             <p><strong>Does this affect safari pricing?</strong><br />No, these facilities are provided as part of our coordination.</p>
           </div>
           <p className="text-sm text-gray-600 mt-6">
-            Last updated: October 2026 · Based on on-ground coordination in Jawai.
+            Last updated: January 2027 · Based on on-ground coordination in Jawai.
           </p>
         </div>
       </section>
