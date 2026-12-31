@@ -172,6 +172,12 @@ export default function AdminDashboard() {
 
       {o && (
         <>
+          {o.telegramOn === false && (
+            <Link to="/admin/telegram" className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900 hover:bg-rose-100">
+              <CircleAlert size={18} aria-hidden className="mt-0.5 shrink-0 text-rose-600" />
+              <span><strong>Telegram alerts are not working.</strong> You are not told about new bookings on your phone. Open to fix it.</span>
+            </Link>
+          )}
           <section aria-label="Waiting for you" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <WaitingTile to="/admin/bookings" icon={CalendarCheck} n={o.pendingBookings} label={`booking${o.pendingBookings === 1 ? "" : "s"} to confirm`} empty="No bookings waiting" tone="rose" />
             <WaitingTile to="/admin/booking-requests" icon={ClipboardList} n={o.newTripPlans} label={`new trip plan${o.newTripPlans === 1 ? "" : "s"} to answer`} empty="No new trip plans" />

@@ -82,12 +82,25 @@ const inlineCss = cssLink
 const API = process.env.SITEMAP_API || API_BASE;
 console.log(API ? `backend: ${API}` : "no backend set (VITE_API_URL): using the built-in safaris");
 const failed = [];
+// On Cloudflare the backend may be restarting at this very moment (one merge can
+// update both), so a failed request is tried again for about a minute.
+async function getLive(path) {
+  for (let left = process.env.CF_PAGES ? 5 : 0; ; left--) {
+    try {
+      const res = await fetch(`${API}/${path}`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      if (left <= 0) throw e;
+      console.warn(`${path}: ${e.message}, trying again in 12 seconds`);
+      await new Promise((r) => setTimeout(r, 12000));
+    }
+  }
+}
 async function liveRows(kind) {
   if (!API) return kind === "safaris" ? SAFARIS : [];
   try {
-    const res = await fetch(`${API}/${kind}`, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
+    const rows = await getLive(kind);
     if (!Array.isArray(rows)) throw new Error("not a list");
     return rows;
   } catch (e) {
@@ -105,9 +118,7 @@ async function liveRows(kind) {
 async function liveThemes() {
   if (!API) return undefined;
   try {
-    const res = await fetch(`${API}/site/themes`, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
+    const json = await getLive("site/themes");
     if (!json || typeof json !== "object" || !json.pages) throw new Error("unexpected answer");
     return { pages: json.pages, themes: json.themes || {} };
   } catch (e) {

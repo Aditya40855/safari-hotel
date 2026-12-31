@@ -338,6 +338,10 @@ function requireAdmin(req, res, next) {
   });
 }
 
+// Telegram messages about customers, and Admin > Telegram alerts: see services/alerts.js
+const alerts = require("./services/alerts")({ db, requireAdmin });
+app.use("/api", alerts.router);
+
 // --- ROUTES ---
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
@@ -394,7 +398,7 @@ app.post("/api/auth/signup", async (req, res) => {
     );
     const userId = r.rows.insertId;
     const token = jwt.sign({ id: userId }, JWT_SECRET, { expiresIn: "7d" });
-    telegram.alertInBackground(telegram.signupText({ name, email, phone }));
+    alerts.notify(telegram.signupText({ name, email, phone }));
     try {
       const welcomeHtml = generateWelcomeEmail(name);
       await sendNotification(email, "Welcome to Jawai Unfiltered", welcomeHtml);
@@ -726,7 +730,7 @@ app.post('/api/booking-requests', async (req, res) => {
     );
     const requestSource = BOOKING_REQUEST_SOURCES.includes(req.body.source) ? req.body.source : "price_calculator";
     // Only real plans (the calculator always sends a name and phone) reach Telegram.
-    if (guestName || guestPhone) telegram.alertInBackground(telegram.requestText({
+    if (guestName || guestPhone) alerts.notify(telegram.requestText({
       ...mapBookingRequest({
         id: result.insertId, status: "new", source: requestSource, calculator, pricing,
         guest_name: guestName, guest_phone: guestPhone, guest_email: guestEmail,
@@ -923,6 +927,7 @@ const bookingsPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 5 }, { ms: 24 * 60 
 // Stops one inbox or phone being flooded with emails from many addresses.
 const bookingsPerContact = makeLimiter([{ ms: 60 * MIN, max: 3 }, { ms: 24 * 60 * MIN, max: 8 }]);
 const requestsPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 5 }, { ms: 24 * 60 * MIN, max: 20 }]);
+const messagesPerVisitor = makeLimiter([{ ms: 10 * MIN, max: 4 }, { ms: 24 * 60 * MIN, max: 15 }]);
 const TOO_MANY = "Too many booking requests. Please wait a little, or WhatsApp us on +91 77425 40855.";
 
 // Emails go out after the response is sent, so a slow or failing mail
@@ -949,6 +954,24 @@ function normalizeIndianMobile(raw) {
   if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
+
+// Contact page: the message goes to the owner's Telegram (WhatsApp opens as well).
+app.post("/api/contact", (req, res) => {
+  const b = req.body || {};
+  const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  if (text(b.company_website, 10)) { security.spamBlocked(); return res.status(201).json({ ok: true }); }
+  const m = {
+    name: text(b.name, 80), phone: text(b.phone, 30), topic: text(b.topic, 40),
+    dates: text(b.dates, 80), guests: text(b.guests, 80), message: text(b.message, 1500),
+  };
+  if (!m.name || !m.message) return res.status(400).json({ error: "Please write your name and a message" });
+  if (!messagesPerVisitor(clientIp(req))) {
+    security.rateLimited();
+    return res.status(429).json({ error: "Too many messages. Please WhatsApp us on +91 77425 40855." });
+  }
+  alerts.notify(alerts.contactText(m));
+  res.status(201).json({ ok: true });
+});
 
 app.post("/api/bookings", async (req, res) => {
   try {
@@ -1047,10 +1070,10 @@ app.post("/api/bookings", async (req, res) => {
       time_slot: slot, guests: guestCount, contact: phone, name: finalName, email: finalEmail,
       amount: finalAmount, user_type: userType,
     };
+    alerts.notify(telegram.bookingText({ ...booking, nights })); // first, so a slow email never delays it
     sendBookingEmailsInBackground(async () => {
       const kind = booking_type === "safari" ? "Safari" : "Stay";
       await sendNotification(finalEmail, `We've got your ${kind.toLowerCase()} request – ${itemName || kind}, ${shortDate(start_date)} (#${bookingId})`, generateBookingEmail(booking));
-      telegram.alertInBackground(telegram.bookingText({ ...booking, nights }));
       await sendNotification(ADMIN_EMAIL, `New ${kind.toLowerCase()} booking #${bookingId} – ${finalName}, ${shortDate(start_date)}${slot ? ` ${slot}` : ''}`, generateAdminBookingAlert(booking));
     });
 
@@ -1500,7 +1523,7 @@ app.delete("/api/bookings/:id", authenticateToken, async (req, res) => {
     if (!req.user.isAdmin && check.rows[0].user_id !== req.user.id) return res.status(403).json({ error: "Forbidden" });
     const removed = req.user.isAdmin ? null : await bookingWithItem(req.params.id);
     await db.query("DELETE FROM bookings WHERE id = ?", [req.params.id]);
-    if (removed && removed.status !== "cancelled") telegram.alertInBackground(telegram.guestCancelText(removed));
+    if (removed && removed.status !== "cancelled") alerts.notify(telegram.guestCancelText(removed));
     res.json({ success: true });
   } catch (err) { res.status(500).json({ error: "db error" }); }
 });
@@ -1649,7 +1672,7 @@ app.post("/api/reviews", async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, NOW())`,
       [userId, itemType, itemId, rating, comment, JSON.stringify(images), name, email, visitMonth || null, verified]
     );
-    telegram.alertInBackground(telegram.lines(
+    alerts.notify(telegram.lines(
       `⭐ <b>New review waiting for approval</b> (${"★".repeat(rating)}${"☆".repeat(5 - rating)})`,
       `${telegram.esc(name)}${verified ? " · verified guest" : ""}`,
       telegram.esc(comment.slice(0, 200)),
@@ -1906,7 +1929,7 @@ const searchPerformance = require("./services/searchPerformance")({ requireAdmin
 app.use("/api", searchPerformance.router);
 
 // Admin home: today's safaris and what is waiting (/api/admin/overview)
-app.use("/api", require("./adminOverview")({ db, requireAdmin, themeSummary: siteTheme.liveSummary, searchSummary: searchPerformance.summary }));
+app.use("/api", require("./adminOverview")({ db, requireAdmin, themeSummary: siteTheme.liveSummary, searchSummary: searchPerformance.summary, alertsWorking: alerts.working }));
 
 app.delete("/api/admin/sightings/:id", requireAdmin, async (req, res) => {
   try {

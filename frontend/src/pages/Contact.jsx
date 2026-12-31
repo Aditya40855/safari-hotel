@@ -5,6 +5,7 @@ import {
   MessageCircle, Phone, Mail, MapPin, Send, Headphones, CarFront, BedDouble, PartyPopper, HelpCircle, BookOpen, Calculator, ArrowRight,
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
+import { sendContactMessage, HAS_BACKEND } from "@/lib/api";
 import { wa, PHONE_TEL, PHONE_DISPLAY, EMAIL, ADDRESS, INSTAGRAM_URL, GOOGLE_PROFILE_URL } from "@/lib/contact";
 import { InstagramLink, GoogleReviewLink, ReviewQr } from "@/components/Social";
 
@@ -24,7 +25,8 @@ const METHODS = [
 ];
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", phone: "", topic: "Leopard safari", dates: "", guests: "", msg: "" });
+  const [form, setForm] = useState({ name: "", phone: "", topic: "Leopard safari", dates: "", guests: "", msg: "", company_website: "" });
+  const [sent, setSent] = useState(""); // the message we last received a copy of
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const body = [
@@ -41,6 +43,11 @@ export default function Contact() {
 
   const sendWhatsApp = (e) => {
     e.preventDefault();
+    // Our own copy first; the same message is not sent twice.
+    if (sent !== body) {
+      const { msg, ...rest } = form;
+      sendContactMessage({ ...rest, message: msg }).then((ok) => ok && setSent(body));
+    }
     window.open(wa(body), "_blank", "noopener");
   };
 
@@ -108,7 +115,11 @@ export default function Contact() {
           {/* form */}
           <form onSubmit={sendWhatsApp} className="rounded-[2rem] bg-white p-5 sm:p-8 shadow-sm ring-1 ring-stone-200/70">
             <h2 className="font-display text-2xl md:text-3xl font-semibold">Send us a message</h2>
-            <p className="mt-1 text-sm text-stone-500">Fill this in and it opens WhatsApp with your message ready to send.</p>
+            <p className="mt-1 text-sm text-stone-500">{HAS_BACKEND ? "We get your message straight away, and WhatsApp opens so we can chat there too." : "Fill this in and it opens WhatsApp with your message ready to send."}</p>
+            {/* Spam trap: hidden from people and screen readers; bots fill it in. */}
+            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+              <label>Company website<input type="text" name="company_website" tabIndex={-1} autoComplete="off" value={form.company_website} onChange={set("company_website")} /></label>
+            </div>
 
             <fieldset className="mt-6">
               <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-stone-500">I'm asking about</legend>
@@ -147,6 +158,11 @@ export default function Contact() {
               </label>
             </div>
 
+            {sent && (
+              <p role="status" className="mt-6 rounded-2xl bg-green-50 px-4 py-3 text-sm text-green-900">
+                Thank you, we have your message. {form.phone ? "We'll call or message you soon." : "Press send in WhatsApp too, so we can reply to you."}
+              </p>
+            )}
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <button type="submit" className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#15803d] px-6 py-4 ju-btn text-white hover:brightness-105 active:scale-[0.98] transition">
                 <Send size={18} /> <span>Send on <em>WhatsApp</em></span>

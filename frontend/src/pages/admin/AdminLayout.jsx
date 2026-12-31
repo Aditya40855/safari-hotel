@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import {
   LayoutDashboard, CalendarCheck, ClipboardList, ReceiptText, CarFront, Sparkles, Binoculars, Images, Star,
-  Store, Search, Mail, ExternalLink, LogOut, Menu, X,
+  Store, Search, Mail, BellRing, ExternalLink, LogOut, Menu, X,
 } from "lucide-react";
 import JuMark from "../../components/JuMark";
 import { adminOverview, setAuthToken } from "../../lib/api";
@@ -22,6 +22,7 @@ export const ADMIN_GROUPS = [
       { to: "/admin/booking-requests", label: "Trip plans", icon: ClipboardList, badge: "newTripPlans", hint: "Price calculator enquiries" },
       { to: "/admin/bills", label: "Bills", icon: ReceiptText, hint: "PDF bills for guests" },
       { to: "/admin/driver-slips", label: "Driver slips", icon: CarFront, hint: "Pickup slips for drivers" },
+      { to: "/admin/telegram", label: "Telegram alerts", icon: BellRing, hint: "Check and test your bots" },
     ],
   },
   {

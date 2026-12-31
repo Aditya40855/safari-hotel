@@ -4,7 +4,7 @@
 //   server    email failures (the server watchdog script uses the same bot)
 //   security  admin logins, wrong passwords, spam summary
 //
-// Settings (only in /etc/jawai/backend.env on the server, never in git):
+// Settings (Railway > backend service > Variables, never in git):
 //   TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID                   bookings bot
 //   TELEGRAM_DAILY_BOT_TOKEN / TELEGRAM_DAILY_CHAT_ID       optional, else the bookings bot
 //   TELEGRAM_SERVER_BOT_TOKEN / TELEGRAM_SERVER_CHAT_ID     server bot
@@ -14,14 +14,16 @@
 
 const SITE = 'https://www.jawaiunfiltered.com';
 
-const env = (k) => String(process.env[k] || '').trim();
+// Forgives the usual copy-paste extras: spaces, quotes, a "bot" in front of the token.
+const env = (k) => String(process.env[k] || '').trim().replace(/^["']+|["']+$/g, '').replace(/^bot(?=\d+:)/, '').trim();
 const ids = (v) => v.split(',').map((s) => s.trim()).filter(Boolean);
 function settings(channel = 'bookings') {
   const prefix = { daily: 'TELEGRAM_DAILY_', server: 'TELEGRAM_SERVER_', security: 'TELEGRAM_SECURITY_' }[channel] || 'TELEGRAM_';
-  let token = env(`${prefix}BOT_TOKEN`);
+  const ownToken = env(`${prefix}BOT_TOKEN`);
+  let token = ownToken;
   if (!token && channel === 'daily') token = env('TELEGRAM_BOT_TOKEN');
   const chats = ids(env(`${prefix}CHAT_ID`) || env('TELEGRAM_CHAT_ID'));
-  return { token, chats };
+  return { token, chats, ownToken };
 }
 const telegramEnabled = (channel = 'bookings') => { const s = settings(channel); return Boolean(s.token && s.chats.length); };
 
@@ -50,30 +52,38 @@ const lines = (...parts) => parts.flat(Infinity)
   .filter((x) => x !== null && x !== undefined && x !== false)
   .join('\n').replace(/\n{3,}/g, '\n\n').trim();
 
-async function sendTelegram(text, channel = 'bookings') {
+// One request to Telegram. Never throws: { ok, result } or { ok: false, description }.
+async function call(token, method, body = {}) {
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10000),
+    });
+    const json = await res.json().catch(() => null);
+    return json || { ok: false, description: `Telegram answered ${res.status}` };
+  } catch (e) {
+    return { ok: false, description: `Telegram could not be reached (${e.name === 'TimeoutError' ? 'timeout' : e.message})` };
+  }
+}
+
+// Sends to every chat id of the channel: how many got it, and what went wrong.
+async function sendDetailed(text, channel = 'bookings') {
   const { token, chats } = settings(channel);
-  if (!token || !chats.length) return false;
-  let ok = true;
+  if (!token || !chats.length) return { sent: 0, errors: ['Not set up'] };
+  const errors = [];
   for (const chat_id of chats) {
-    try {
-      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!res.ok) {
-        ok = false;
-        const body = await res.json().catch(() => ({}));
-        console.error(`❌ Telegram ${channel} alert failed (${res.status}): ${body.description || 'unknown error'}`);
-      }
-    } catch (e) {
-      ok = false;
-      console.error(`❌ Telegram ${channel} alert failed:`, e.message);
+    const r = await call(token, 'sendMessage', { chat_id, text, parse_mode: 'HTML', disable_web_page_preview: true });
+    if (!r.ok) {
+      errors.push(r.description || 'unknown error');
+      console.error(`❌ Telegram ${channel} alert failed: ${r.description || 'unknown error'}`);
     }
   }
-  return ok;
+  return { sent: chats.length - errors.length, errors };
 }
+// true when at least one chat got it (sending again would repeat it there).
+const sendTelegram = async (text, channel = 'bookings') => (await sendDetailed(text, channel)).sent > 0;
 
 // New safari or hotel booking from the website.
 function bookingText(b) {
@@ -162,6 +172,9 @@ module.exports = {
   dayLabel,
   phoneLines,
   lines,
+  settings,
+  call,
+  sendDetailed,
   sendTelegram,
   telegramEnabled,
   alertInBackground,

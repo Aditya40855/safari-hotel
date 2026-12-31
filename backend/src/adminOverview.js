@@ -7,7 +7,7 @@ const express = require("express");
 const istDate = (offsetDays = 0) => new Date(Date.now() + 5.5 * 3600 * 1000 + offsetDays * 86400000).toISOString().slice(0, 10);
 const num = (v) => Number(v || 0);
 
-module.exports = function adminOverview({ db, requireAdmin, themeSummary, searchSummary }) {
+module.exports = function adminOverview({ db, requireAdmin, themeSummary, searchSummary, alertsWorking }) {
   const router = express.Router();
 
   // Quietly 0 / [] when a table does not exist yet (fresh database).
@@ -69,6 +69,7 @@ module.exports = function adminOverview({ db, requireAdmin, themeSummary, search
         driverSlips: { today: num(slips[0]?.today), tomorrow: num(slips[0]?.tomorrow) },
         index: { total: num(index[0]?.total), indexed: num(index[0]?.indexed), checkedAt: index[0]?.checked || null },
         themes,
+        telegramOn: await alertsWorking().catch(() => true),
       });
     } catch (err) {
       console.error("overview:", err.message);
