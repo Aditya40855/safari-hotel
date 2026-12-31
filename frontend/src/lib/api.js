@@ -619,6 +619,24 @@ export const adminSearchSummary = () => fetchJson("/admin/search/summary");
 export const adminSearchPerformance = (days = 28, refresh) => fetchJson(`/admin/search/performance?days=${days}&${q(refresh)}`);
 export const adminSearchSitemaps = (refresh) => fetchJson(`/admin/search/sitemaps?${q(refresh)}`);
 
+// Admin > Telegram alerts
+export const adminTelegramStatus = () => fetchJson("/admin/telegram");
+export const adminTelegramTest = (bot) => fetchJson("/admin/telegram/test", { method: "POST", body: JSON.stringify({ bot }) });
+
+// Contact page: a copy of the message for the owner's Telegram. WhatsApp opens
+// at the same moment, so nothing waits for this; keepalive lets it finish even
+// if the phone switches to the WhatsApp app.
+// Resolves to true when we have it.
+export async function sendContactMessage(data) {
+  if (!HAS_BACKEND) return false;
+  try {
+    await fetchJson("/contact", { method: "POST", body: JSON.stringify(data), skipAuth: true, keepalive: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Site themes: public (every page: which theme each page group has today)
 // and Admin > Site themes.
 export const getSiteThemes = () => fetchJson("/site/themes", { skipAuth: true });

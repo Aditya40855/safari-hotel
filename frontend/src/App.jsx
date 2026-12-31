@@ -51,6 +51,7 @@ const AdminSightings = lazy(() => import("./pages/admin/AdminSightings"));
 const AdminGallery = lazy(() => import("./pages/admin/AdminGallery"));
 const AdminReviews = lazy(() => import("./pages/admin/AdminReviews"));
 const AdminEmail = lazy(() => import("./pages/admin/AdminEmail"));
+const AdminTelegram = lazy(() => import("./pages/admin/AdminTelegram"));
 const AdminSearch = lazy(() => import("./pages/admin/AdminSearch"));
 const AdminTheme = lazy(() => import("./pages/admin/AdminTheme"));
 const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
@@ -320,6 +321,7 @@ export default function App() {
               <Route path="search" element={<AdminSearch />} />
               <Route path="indexing" element={<Navigate to="/admin/search#indexing" replace />} />
               <Route path="email" element={<AdminEmail />} />
+              <Route path="telegram" element={<AdminTelegram />} />
             </Route>
           </Routes>
         </Suspense>
