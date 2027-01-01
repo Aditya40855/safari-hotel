@@ -1,23 +1,24 @@
 // /gallery (photos) and /gallery/videos: our own photos and videos from
 // Jawai, added by the team in Admin > Gallery. Both pages are pre-built with
-// the list baked in (scripts/prerender.mjs), so they show instantly and
-// Google sees every photo; the browser then fetches the latest list.
+// the newest items baked in (scripts/prerender.mjs), so they show instantly;
+// the browser then asks for the latest ones. Google finds the rest through the
+// sitemap and each item's own page, which links to its neighbours.
 //
-// Fast by design: the grid uses small 640 px photos (larger ones only on big
-// screens), only the first screen loads straight away, 24 items at a time,
-// and nothing from a video loads until someone presses play.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+// Fast by design, however many items there are: 12 at a time, both from the
+// server and on the page; the grid uses small photos, never the large file; and
+// nothing from a video loads until someone presses play.
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { INSTAGRAM_URL } from "../lib/contact";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Camera, Clapperboard, Play, Star } from "lucide-react";
-import { getGallery } from "../lib/api";
+import { getGalleryPage } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import { resolveImageSrc } from "../components/SafeImage";
 import GalleryLightbox from "../components/GalleryLightbox";
 import { SITE } from "../lib/sightings";
 import {
-  PAGE_SIZE, categoryCounts, fmtDuration, galleryAlt, isVideo, itemPath, photoSchema, videoSchema,
+  CATEGORY_LABEL, PAGE_SIZE, fmtDuration, galleryAlt, isVideo, itemPath, photoSchema, tileSrcSet, videoSchema,
 } from "../lib/gallery";
 
 import "../lib/fonts.js";
@@ -42,7 +43,7 @@ const PAGES = {
 
 function Tile({ it, index, onOpen, wide }) {
   const video = isVideo(it);
-  const label = video ? `Play video: ${it.title}` : `Open photo: ${it.title}`;
+  const label = video ? [`Play video: ${it.title}`, fmtDuration(it.duration)].filter(Boolean).join(", ") : `Open photo: ${it.title}`;
   return (
     <li id={`g-${it.id}`} className={`group relative scroll-mt-24 ${wide ? "sm:col-span-2 sm:row-span-2" : ""}`}>
       <a
@@ -57,8 +58,8 @@ function Tile({ it, index, onOpen, wide }) {
       >
         <img
           src={resolveImageSrc(it.image)}
-          srcSet={it.image_large ? `${resolveImageSrc(it.image)} 640w, ${resolveImageSrc(it.image_large)} 1600w` : undefined}
-          sizes={wide ? "(min-width: 1024px) 50vw, (min-width: 640px) 66vw, 100vw" : video ? "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"}
+          srcSet={wide ? tileSrcSet(it) : undefined}
+          sizes={wide ? "(min-width: 1024px) 600px, (min-width: 640px) 66vw, 50vw" : undefined}
           alt={galleryAlt(it)}
           width={it.width || undefined}
           height={it.height || undefined}
@@ -91,57 +92,93 @@ function Tile({ it, index, onOpen, wide }) {
   );
 }
 
+// "key": going from Photos to Videos starts the page afresh.
 export default function Gallery({ kind = "photo" }) {
+  return <GalleryPage key={kind} kind={kind} />;
+}
+
+function GalleryPage({ kind }) {
   const page = PAGES[kind];
   const pageUrl = `${SITE}${page.path}`;
-  const [prebuilt] = useState(() => initialData("gallery"));
-  const [prebuiltCounts] = useState(() => initialData("galleryCounts"));
-  const [all, setAll] = useState(null); // every item, once fetched
-  const [loading, setLoading] = useState(true); // until the fresh list arrives
+  const [counts, setCounts] = useState(() => initialData("galleryCounts") || [0, 0]); // [photos, videos]
+  const total = counts[kind === "photo" ? 0 : 1];
+  // items: what is loaded. next: where the next request starts. total: how many there are in this category.
+  const [list, setList] = useState(() => {
+    const items = (initialData("gallery") || []).filter((it) => it.kind === kind).slice(0, PAGE_SIZE);
+    return { items, next: items.length, total };
+  });
+  const [cats, setCats] = useState(() => (list.items.length && initialData("galleryCategories")) || []);
   const [category, setCategory] = useState("all");
-  const [shown, setShown] = useState(PAGE_SIZE);
-  const [open, setOpen] = useState(-1); // lightbox index
+  const [state, setState] = useState("loading"); // loading | ready | more | failed
+  const [openId, setOpenId] = useState(null); // item in the full-screen viewer
+  const request = useRef(0); // only the newest answer counts
+
+  const load = useCallback((cat, offset) => {
+    const mine = ++request.current;
+    setState(offset ? "more" : "loading");
+    getGalleryPage({ kind, category: cat === "all" ? "" : cat, limit: PAGE_SIZE, offset })
+      .then((got) => {
+        if (mine !== request.current) return;
+        if (got) {
+          setList((l) => {
+            const known = new Set(offset ? l.items.map((x) => x.id) : []);
+            return {
+              items: [...(offset ? l.items : []), ...got.items.filter((x) => !known.has(x.id))],
+              next: offset + got.items.length,
+              total: got.items.length ? got.total : Math.min(got.total, offset),
+            };
+          });
+          setCounts(got.counts);
+          setCats(got.categories);
+        }
+        setState("ready");
+      })
+      .catch(() => mine === request.current && setState("failed")); // what is on the page stays
+  }, [kind]);
 
   useEffect(() => {
-    getGallery()
-      .then((rows) => Array.isArray(rows) && setAll(rows))
-      .catch(() => {}) // keep the pre-built list
-      .finally(() => setLoading(false));
-  }, []);
+    load("all", 0);
+    return () => { request.current += 1; };
+  }, [load]);
 
-  const items = useMemo(
-    () => (all ? all.filter((it) => (it.kind || "photo") === kind) : (prebuilt || []).filter((it) => (it.kind || "photo") === kind)),
-    [all, prebuilt, kind]
-  );
-  const counts = all
-    ? [all.filter((x) => x.kind === "photo").length, all.filter((x) => x.kind === "video").length]
-    : prebuiltCounts || [kind === "photo" ? items.length : 0, kind === "video" ? items.length : 0];
-  const cats = useMemo(() => categoryCounts(items), [items]);
-  const filtered = useMemo(() => (category === "all" ? items : items.filter((it) => it.category === category)), [items, category]);
-  const visible = filtered.slice(0, shown);
+  const { items } = list;
+  const hasMore = list.next < list.total;
+  const open = openId === null ? -1 : items.findIndex((x) => x.id === openId);
+
+  const pickCategory = (c) => {
+    setCategory(c);
+    // Show what is already here at once; the rest follows.
+    setList((l) => {
+      const have = c === "all" ? l.items : l.items.filter((x) => x.category === c);
+      return { items: have, next: have.length, total: have.length };
+    });
+    load(c, 0);
+  };
 
   // While the viewer is open the address bar shows that photo's own page
   // (/gallery/photo/12-…), so a copied or shared link opens the photo, and
   // the phone's Back button closes the viewer instead of leaving the gallery.
   const openAt = useCallback((i) => {
-    const it = filtered[i];
+    const it = items[i];
     if (!it) return;
-    setOpen(i);
+    setOpenId(it.id);
     const url = itemPath(it);
     if (window.history.state?.juLightbox) window.history.replaceState({ ...window.history.state, juLightbox: true }, "", url);
     else window.history.pushState({ ...(window.history.state || {}), juLightbox: true }, "", url);
-  }, [filtered]);
+  }, [items]);
   const close = useCallback(() => {
     if (window.history.state?.juLightbox) window.history.back();
-    else setOpen(-1);
+    else setOpenId(null);
   }, []);
   useEffect(() => {
-    const onPop = () => { if (!window.history.state?.juLightbox) setOpen(-1); };
+    const onPop = () => { if (!window.history.state?.juLightbox) setOpenId(null); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-
-  const pickCategory = (c) => { setCategory(c); setShown(PAGE_SIZE); };
+  // Near the end of what is loaded, the viewer needs the next ones.
+  useEffect(() => {
+    if (open >= 0 && open >= items.length - 3 && hasMore && state === "ready") load(category, list.next);
+  }, [open, items.length, hasMore, state, category, list.next, load]);
 
   const first = items[0];
   const schema = [
@@ -180,7 +217,7 @@ export default function Gallery({ kind = "photo" }) {
       }`}
     >
       <Icon size={16} aria-hidden="true" /> {label}
-      {n > 0 && <span className={`tabular-nums ${kind === k ? "text-white/70" : "text-stone-400"}`}>{n}</span>}
+      {n > 0 && <span className={`tabular-nums ${kind === k ? "text-white/80" : "text-stone-600"}`}>{n}</span>}
     </Link>
   );
 
@@ -226,7 +263,7 @@ export default function Gallery({ kind = "photo" }) {
 
       {cats.length > 1 && (
         <div className="ju-noscroll -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label="Filter by subject">
-          {[{ key: "all", label: "All", count: items.length }, ...cats].map((c) => (
+          {[{ key: "all", label: "All", count: total }, ...cats.map(([key, count]) => ({ key, count, label: CATEGORY_LABEL[key] || key }))].map((c) => (
             <button
               key={c.key}
               type="button"
@@ -236,7 +273,7 @@ export default function Gallery({ kind = "photo" }) {
                 category === c.key ? "bg-saffron-600 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"
               }`}
             >
-              {c.label} <span className={category === c.key ? "text-white/75" : "text-stone-400"}>{c.count}</span>
+              {c.label} <span className={category === c.key ? "text-white" : "text-stone-600"}>{c.count}</span>
             </button>
           ))}
         </div>
@@ -246,9 +283,9 @@ export default function Gallery({ kind = "photo" }) {
         {items.length === 0 ? (
           <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-stone-200/70">
             <p className="text-stone-600">
-              {loading ? "Loading…" : kind === "photo" ? "New photos are added here after our safaris. Check back soon." : "New videos are added here after our safaris. Check back soon."}
+              {state === "loading" ? "Loading…" : state === "failed" ? "The gallery could not be loaded. Please try again in a moment." : kind === "photo" ? "New photos are added here after our safaris. Check back soon." : "New videos are added here after our safaris. Check back soon."}
             </p>
-            {!loading && kind === "video" && counts[0] > 0 && (
+            {state === "ready" && kind === "video" && counts[0] > 0 && (
               <Link to="/gallery" className="mt-3 inline-block font-semibold text-saffron-700 underline">See our photos instead</Link>
             )}
           </div>
@@ -261,18 +298,20 @@ export default function Gallery({ kind = "photo" }) {
                   : "grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3"
               }
             >
-              {visible.map((it, i) => (
+              {items.map((it, i) => (
                 <Tile key={it.id} it={it} index={i} onOpen={openAt} wide={kind === "photo" && it.featured && category === "all"} />
               ))}
             </ul>
-            {filtered.length > shown && (
+            {hasMore && state !== "loading" && (
               <div className="mt-8 text-center">
+                {state === "failed" && <p className="mb-3 text-sm text-stone-600" role="status">That did not load. Please check your connection and try again.</p>}
                 <button
                   type="button"
-                  onClick={() => setShown((n) => n + PAGE_SIZE)}
-                  className="rounded-full bg-white px-6 py-3 ju-btn text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100"
+                  disabled={state === "more"}
+                  onClick={() => load(category, list.next)}
+                  className="rounded-full bg-white px-6 py-3 ju-btn text-stone-800 ring-1 ring-stone-300 transition hover:bg-stone-100 disabled:opacity-60"
                 >
-                  Show more ({filtered.length - shown} left)
+                  {state === "more" ? "Loading…" : `Show more (${list.total - list.next} left)`}
                 </button>
               </div>
             )}
@@ -299,8 +338,8 @@ export default function Gallery({ kind = "photo" }) {
         </div>
       </section>
 
-      {open >= 0 && filtered[open] && (
-        <GalleryLightbox items={filtered} index={open} onIndex={openAt} onClose={close} />
+      {open >= 0 && (
+        <GalleryLightbox items={items} index={open} total={list.total} onIndex={openAt} onClose={close} />
       )}
     </div>
   );

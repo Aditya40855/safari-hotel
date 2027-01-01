@@ -2,39 +2,27 @@
 // /gallery/video/15-cubs-playing. These are the pages Google Images and video
 // search link to, and what a shared link opens. Pre-built for every item
 // (scripts/prerender.mjs) with the item and a few related ones baked in.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CalendarDays, ChevronLeft, ChevronRight, Play, Share2, Check, Images } from "lucide-react";
-import { getGallery } from "../lib/api";
+import { getGalleryItem } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import { resolveImageSrc } from "../components/SafeImage";
+import GalleryVideo from "../components/GalleryVideo";
 import { SITE, niceDate } from "../lib/sightings";
 import {
-  CATEGORY_LABEL, fmtDuration, galleryAlt, idFromSlug, isVideo, itemPath, photoSchema, relatedItems,
-  shareLink, videoSchema, youtubeEmbed,
+  CATEGORY_LABEL, fmtDuration, galleryAlt, idFromSlug, isVideo, itemPath, photoSchema, posterSrc,
+  shareLink, videoSchema, viewImg, youtubeEmbed,
 } from "../lib/gallery";
 
 import "../lib/fonts.js";
 function Player({ it }) {
   const [playing, setPlaying] = useState(false);
-  const poster = resolveImageSrc(it.image_large || it.image);
   if (!it.youtube_id) {
-    return (
-      <video
-        src={resolveImageSrc(it.video)}
-        poster={poster}
-        controls
-        playsInline
-        preload="metadata"
-        width={it.width || undefined}
-        height={it.height || undefined}
-        className="mx-auto max-h-[75vh] w-auto max-w-full rounded-2xl bg-black"
-      >
-        <track kind="captions" />
-      </video>
-    );
+    return <GalleryVideo it={it} sized className="max-h-[75vh] w-auto max-w-full rounded-2xl bg-black" />;
   }
+  const poster = posterSrc(it);
   // YouTube: show our own poster until play is pressed (loads nothing from YouTube before that).
   return (
     <div className="relative mx-auto aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-black">
@@ -61,26 +49,36 @@ function Player({ it }) {
 export default function GalleryItem({ kind = "photo" }) {
   const { slug } = useParams();
   const id = idFromSlug(slug);
-  const [prebuilt] = useState(() => initialData("gallery"));
-  const [all, setAll] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Baked into this item's own page: the item, [previous, next] and related ones.
+  // Coming from another gallery page, only the item itself may be known already.
+  const [prebuilt] = useState(() => {
+    const [item] = (initialData("gallery") || []).filter((x) => x.id === id && x.kind === kind);
+    const near = initialData("galleryNear");
+    if (!item) return null;
+    return near ? { item, prev: near[0], next: near[1], related: initialData("galleryRelated") || [] } : { item, prev: null, next: null, related: [] };
+  });
+  const [fresh, setFresh] = useState(null);
+  const [state, setState] = useState("loading"); // loading | ready | gone | failed
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    let alive = true;
     setCopied(false);
-    getGallery()
-      .then((rows) => Array.isArray(rows) && setAll(rows))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [slug]);
+    setState("loading");
+    getGalleryItem(id)
+      .then((got) => {
+        if (!alive) return;
+        if (got?.item) setFresh(got);
+        setState("ready");
+      })
+      .catch((err) => alive && setState(err?.status === 404 && err.message === "Not found" ? "gone" : "failed"));
+    return () => { alive = false; };
+  }, [id]);
 
-  const list = all || prebuilt || [];
-  const it = list.find((x) => x.id === id && (x.kind || "photo") === kind);
-  const sameKind = useMemo(() => list.filter((x) => (x.kind || "photo") === kind), [list, kind]);
-  const pos = it ? sameKind.findIndex((x) => x.id === it.id) : -1;
-  const prev = all && pos > 0 ? sameKind[pos - 1] : null;
-  const next = all && pos >= 0 && pos < sameKind.length - 1 ? sameKind[pos + 1] : null;
-  const related = it ? relatedItems(list, it, 6) : [];
+  const known = [fresh, prebuilt].find((x) => x?.item.id === id && x.item.kind === kind);
+  const loading = state === "loading";
+  const it = state === "gone" ? null : known?.item;
+  const { prev, next, related = [] } = known || {};
   const listPath = kind === "video" ? "/gallery/videos" : "/gallery";
   const listName = kind === "video" ? "Videos" : "Photos";
 
@@ -91,7 +89,7 @@ export default function GalleryItem({ kind = "photo" }) {
           <title>{loading ? "Gallery | Jawai Unfiltered" : "Not found | Jawai Unfiltered"}</title>
           <meta name="robots" content="noindex" />
         </Helmet>
-        <p className="text-stone-600">{loading ? "Loading…" : "This photo or video is no longer in our gallery."}</p>
+        <p className="text-stone-600">{loading ? "Loading…" : state === "failed" ? "This could not be loaded. Please check your connection and try again." : "This photo or video is no longer in our gallery."}</p>
         {!loading && <Link to={listPath} className="mt-4 inline-block font-semibold text-saffron-700 underline">See the gallery</Link>}
       </div>
     );
@@ -157,9 +155,7 @@ export default function GalleryItem({ kind = "photo" }) {
           <Player key={it.id} it={it} />
         ) : (
           <img
-            src={resolveImageSrc(it.image_large || it.image)}
-            srcSet={it.image_large ? `${resolveImageSrc(it.image)} 640w, ${resolveImageSrc(it.image_large)} 1600w` : undefined}
-            sizes="(min-width: 1152px) 1100px, 100vw"
+            {...viewImg(it)}
             alt={galleryAlt(it)}
             width={it.width || undefined}
             height={it.height || undefined}

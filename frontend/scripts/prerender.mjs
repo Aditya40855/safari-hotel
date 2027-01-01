@@ -64,7 +64,7 @@ fs.writeFileSync(path.join(dist, "app.html"), template);
 // sighting posted after this build, or "page not found".
 fs.writeFileSync(path.join(dist, "404.html"), template);
 
-const { render, API_BASE, ASSET_BASE, HAS_BACKEND, SAFARIS } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
+const { render, API_BASE, ASSET_BASE, HAS_BACKEND, SAFARIS, PAGE_SIZE, categoryCounts, itemPath, nearItems } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 
 // Inline the stylesheet into pre-rendered pages: one less request before the
@@ -165,25 +165,43 @@ const PAGE_DATA = {
     : null,
 };
 
-// Gallery: /gallery gets the photos, /gallery/videos the videos, both with
-// the counts for the Photos / Videos buttons.
-// Every photo / video also gets its own page (what Google Images and video
-// search link to). Keep galleryPath in step with itemPath in src/lib/gallery.js.
-const gallerySlug = (v) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "")
-  .replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70).replace(/-+$/, "");
-const galleryPath = (g) => `/gallery/${g.kind === "video" ? "video" : "photo"}/${g.id}${gallerySlug(g.title) ? `-${gallerySlug(g.title)}` : ""}`;
+// Gallery: /gallery gets the newest photos, /gallery/videos the newest videos,
+// both with the numbers for the buttons; the browser asks for more when a
+// visitor does. Every photo / video also gets its own page (what Google Images
+// and video search link to) with links to its neighbours.
 const GALLERY_ROUTES = [];
+const galleryRedirects = [];
 if (live.gallery) {
-  const galleryCounts = [galleryPhotos.length, galleryVideos.length];
-  PAGE_DATA["/gallery"] = { gallery: galleryPhotos.slice(0, 400), galleryCounts };
-  PAGE_DATA["/gallery/videos"] = { gallery: galleryVideos.slice(0, 400), galleryCounts };
-  for (const g of live.gallery) {
-    const url = galleryPath(g);
-    GALLERY_ROUTES.push(url);
-    const others = live.gallery.filter((x) => x.id !== g.id && x.kind === g.kind);
-    const related = [...others.filter((x) => x.category === g.category), ...others.filter((x) => x.category !== g.category)].slice(0, 6);
-    PAGE_DATA[url] = { gallery: [g, ...related], galleryCounts };
+  const forPage = ({ old_slugs, ...g }) => g;
+  const items = live.gallery.map(forPage);
+  for (const [url, list] of [["/gallery", items.filter((g) => g.kind === "photo")], ["/gallery/videos", items.filter((g) => g.kind === "video")]]) {
+    PAGE_DATA[url] = {
+      gallery: list.slice(0, PAGE_SIZE), galleryCounts: [galleryPhotos.length, galleryVideos.length], galleryCategories: categoryCounts(list),
+    };
   }
+  if (PAGE_DATA["/"]?.gallery) PAGE_DATA["/"].gallery = items.slice(0, 8);
+  for (const g of items) {
+    const url = itemPath(g);
+    GALLERY_ROUTES.push(url);
+    const { prev, next, related } = nearItems(items, g);
+    PAGE_DATA[url] = { gallery: [g], galleryNear: [prev, next], galleryRelated: related };
+  }
+  // An item renamed in Admin gets a new address: its old ones lead to it.
+  for (const g of live.gallery) {
+    const url = itemPath(g);
+    for (const s of String(g.old_slugs || "").split(",")) {
+      const old = `/gallery/${g.kind}/${g.id}-${s}`;
+      if (/^[a-z0-9_-]+$/.test(s) && old !== url) galleryRedirects.push(`${old} ${url} 301`);
+    }
+  }
+}
+// Cloudflare Pages reads at most 2,000 of these lines; the newest items come
+// first. They go at the top: below a rule with "*" only 100 would count.
+if (galleryRedirects.length) {
+  const file = path.join(dist, "_redirects");
+  const lines = galleryRedirects.slice(0, 1500);
+  fs.writeFileSync(file, `# Gallery items that were renamed (added by scripts/prerender.mjs)\n${lines.join("\n")}\n\n${fs.readFileSync(file, "utf8")}`);
+  console.log(`_redirects: ${lines.length} address(es) of renamed gallery items`);
 }
 
 // One page per month with sightings: /sightings/2026-12
@@ -260,8 +278,8 @@ PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image))
 PAGE_IMAGES["/gallery"] = galleryPhotos.map((g) => absImage(g.image_large || g.image)).filter(Boolean).slice(0, 1000);
 const GALLERY_VIDEO = {};
 for (const g of live.gallery || []) {
-  if (g.kind === "video") GALLERY_VIDEO[galleryPath(g)] = g;
-  else PAGE_IMAGES[galleryPath(g)] = [absImage(g.image_large || g.image)].filter(Boolean);
+  if (g.kind === "video") GALLERY_VIDEO[itemPath(g)] = g;
+  else PAGE_IMAGES[itemPath(g)] = [absImage(g.image_large || g.image)].filter(Boolean);
 }
 for (const k of MONTH_KEYS) PAGE_IMAGES[`/sightings/${k}`] = sightingMonths.get(k).map((s) => absImage(s.image)).filter(Boolean).slice(0, 50);
 

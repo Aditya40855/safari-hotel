@@ -1,24 +1,35 @@
 // Full-screen viewer for the gallery: photos and videos.
 // - Arrows / swipe to move, Esc or the phone's Back button to close.
-// - The grid photo shows at once (already downloaded) and the sharp 1600 px
-//   version fades in over it; the next and previous photos load in advance.
-// - Videos load only here, when someone opens them: our MP4 plays in the
-//   browser's own player, YouTube videos in YouTube's privacy-mode player.
+// - The grid photo shows at once (already downloaded) and a sharp version in
+//   the right size for the screen fades in over it; the next photo loads in
+//   advance, except for visitors who save data.
+// - A video loads only when someone presses play: opening it from the grid (the
+//   play button there) starts it, moving to it with the arrows does not. Our MP4
+//   plays in the browser's own player, YouTube videos in YouTube's
+//   privacy-mode player.
+// - `total` can be more than `items`: the page loads the next ones in time.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X, CalendarDays, Share2, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, X, CalendarDays, Share2, Check, Play } from "lucide-react";
 import { resolveImageSrc } from "./SafeImage";
+import GalleryVideo from "./GalleryVideo";
 import { niceDate, SITE } from "../lib/sightings";
-import { CATEGORY_LABEL, galleryAlt, isVideo, itemPath, shareLink, youtubeEmbed } from "../lib/gallery";
+import { CATEGORY_LABEL, galleryAlt, isVideo, itemPath, posterSrc, shareLink, viewImg, youtubeEmbed } from "../lib/gallery";
 
-export default function GalleryLightbox({ items, index, onIndex, onClose }) {
+export default function GalleryLightbox({ items, index, total = items.length, onIndex, onClose }) {
   const item = items[index];
   const [sharp, setSharp] = useState(false); // large photo finished loading
   const [copied, setCopied] = useState(false);
   const closeRef = useRef(null);
   const touch = useRef(null);
+  const [playId, setPlayId] = useState(item?.id); // the video someone asked to play
   const count = items.length;
 
-  const go = useCallback((step) => onIndex((index + step + count) % count), [index, count, onIndex]);
+  const go = useCallback((step) => {
+    const n = index + step;
+    if ((n < 0 || n >= count) && total > count) return; // more are on their way: no jump to the other end
+    setPlayId(null);
+    onIndex((n + count) % count);
+  }, [index, count, total, onIndex]);
 
   // Keyboard, scroll lock and focus.
   useEffect(() => {
@@ -41,18 +52,20 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, onClose, count]);
 
-  // Start the next and previous photos downloading now.
+  // Start the next photo downloading now.
+  const next = items[index + 1];
   useEffect(() => {
     setSharp(false);
     setCopied(false);
-    for (const step of [1, -1]) {
-      const n = items[(index + step + count) % count];
-      if (n && !isVideo(n) && n.image_large) {
-        const img = new Image();
-        img.src = resolveImageSrc(n.image_large);
-      }
-    }
-  }, [index, items, count]);
+  }, [item?.id]);
+  useEffect(() => {
+    if (!next || isVideo(next) || navigator.connection?.saveData) return;
+    const { src, srcSet, sizes } = viewImg(next);
+    const img = new Image();
+    img.sizes = sizes;
+    if (srcSet) img.srcset = srcSet;
+    img.src = src;
+  }, [next?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!item) return null;
 
@@ -78,7 +91,7 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
     >
       {/* top bar */}
       <div className="flex items-center justify-between gap-3 px-3 py-2 sm:px-5">
-        <p className="text-sm tabular-nums text-white/70" aria-live="polite">{index + 1} / {count}</p>
+        <p className="text-sm tabular-nums text-white/70" aria-live="polite">{index + 1} / {total}</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -96,30 +109,30 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
       {/* media */}
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 sm:px-16" onClick={(e) => e.target === e.currentTarget && onClose()}>
         {isVideo(item) ? (
-          item.youtube_id ? (
-            <div className="aspect-video w-full max-w-5xl">
-              <iframe
-                key={item.id}
-                src={youtubeEmbed(item.youtube_id)}
-                title={item.title}
-                className="h-full w-full rounded-lg"
-                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-            </div>
+          !item.youtube_id ? (
+            <GalleryVideo key={item.id} it={item} autoPlay={playId === item.id}
+              wrapClassName="pointer-events-none absolute inset-x-2 inset-y-0 flex items-center justify-center sm:inset-x-16 [&>*]:pointer-events-auto"
+              className="max-h-full max-w-full rounded-lg bg-black" />
           ) : (
-            <video
-              key={item.id}
-              src={resolveImageSrc(item.video)}
-              poster={resolveImageSrc(item.image_large || item.image)}
-              controls
-              autoPlay
-              playsInline
-              preload="metadata"
-              className="max-h-full max-w-full rounded-lg bg-black"
-            >
-              <track kind="captions" />
-            </video>
+            <div className="relative aspect-video w-full max-w-5xl">
+              {playId === item.id ? (
+                <iframe
+                  key={item.id}
+                  src={youtubeEmbed(item.youtube_id)}
+                  title={item.title}
+                  className="h-full w-full rounded-lg"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                />
+              ) : (
+                <button type="button" onClick={() => setPlayId(item.id)} className="group absolute inset-0" aria-label={`Play video: ${item.title}`}>
+                  <img src={posterSrc(item)} alt="" className="h-full w-full rounded-lg object-cover" />
+                  <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-stone-900 shadow-lg transition group-hover:scale-110">
+                    <Play size={28} className="ml-1" fill="currentColor" />
+                  </span>
+                </button>
+              )}
+            </div>
           )
         ) : (
           <div className="relative flex max-h-full max-w-full items-center justify-center">
@@ -135,7 +148,7 @@ export default function GalleryLightbox({ items, index, onIndex, onClose }) {
             />
             <img
               key={`l${item.id}`}
-              src={resolveImageSrc(item.image_large || item.image)}
+              {...viewImg(item)}
               alt={galleryAlt(item)}
               width={item.width || undefined}
               height={item.height || undefined}

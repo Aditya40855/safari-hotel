@@ -1,14 +1,20 @@
 // Gallery: photos and videos shown on /gallery and /gallery/videos.
 //
 // Admins add items in Admin > Gallery:
-// - Photo: shrunk on upload to two WebP sizes (640 px for the grid, 1600 px
-//   for the full-screen view), turned upright, renamed after its title.
-// - Video file (MP4/MOV/WebM from a phone, up to 95 MB): saved, then converted
-//   in the background with ffmpeg to a web-friendly MP4 (H.264, max 1280 px,
-//   starts playing before it has fully downloaded) plus a poster image.
-//   While converting it shows as "processing" in the admin only.
+// - Photo: shrunk on upload to three WebP sizes (640 px for the grid, 900 px for
+//   a phone's full screen, 1600 px for big screens), turned upright, renamed
+//   after its title.
+// - Video file (MP4/MOV/WebM from a phone, up to 95 MB and 60 seconds): saved,
+//   then converted in the background with ffmpeg to two web-friendly MP4s (one
+//   for big screens, one for phones; both start playing before they have fully
+//   downloaded) plus a poster image. While converting it shows as "processing"
+//   in the admin only.
 // - YouTube link: nothing is stored but the video id and its poster, so long
 //   videos cost no server space or bandwidth.
+//
+// Visitors never load the whole gallery: /api/gallery?limit=12 gives one screen
+// at a time. Items uploaded before a size existed get it after the next start
+// (optimizeOld below).
 //
 // Files live in UPLOAD_DIR/gallery/ and are served as /uploads/gallery/<file>.
 const fs = require("fs");
@@ -18,22 +24,50 @@ const { execFile } = require("child_process");
 const express = require("express");
 const multer = require("multer");
 const sharp = require("sharp");
+const renameFirstUploads = require("./galleryNames");
 
 const CATEGORIES = ["leopards", "wildlife", "birds", "landscape", "safari", "stays", "guests"];
 const PHOTO_MAX = 25 * 1024 * 1024;
 const VIDEO_MAX = 95 * 1024 * 1024; // Cloudflare refuses uploads over 100 MB
 const VIDEO_TYPES = /^video\/(mp4|quicktime|webm|x-matroska|3gpp|x-m4v)$/;
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm|mkv|3gp)$/i;
+const VIDEO_MAX_SECONDS = 60; // longer ones belong on YouTube
 const CACHE_KEY = "gallery_all";
+const PAGE_MAX = 48; // most items in one answer of /api/gallery?limit=
 
+// image_width: real pixel width of image_large. old_slugs: addresses this item
+// had before it was renamed (the website build redirects them).
 const COLUMNS = `id, kind, title, caption, category, DATE_FORMAT(taken_on, '%Y-%m-%d') AS taken_on,
-  image, image_large, width, height, video, youtube_id, duration, featured,
+  image, image_medium, image_large, image_width, width, height, video, video_small, youtube_id, duration, featured, old_slugs,
   DATE_FORMAT(created_at, '%Y-%m-%d') AS created`;
 const ORDER = "ORDER BY featured DESC, COALESCE(taken_on, DATE(created_at)) DESC, id DESC";
 
 const slug = (v, max = 60) => String(v || "").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "")
   .replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max).replace(/-+$/, "");
 const clean = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+// The title part of an item's address. Keep in step with itemPath in frontend/src/lib/gallery.js.
+const pageSlug = (title) => slug(title, 70);
+// "old-name,older-name" after a rename; the ten newest are kept.
+function slugsAfterRename(row, title) {
+  const now = pageSlug(title);
+  const before = [pageSlug(row.title), ...String(row.old_slugs || "").split(",")].filter((x) => x && x !== now);
+  return [...new Set(before)].slice(0, 10).join(",") || null;
+}
+
+// What a photo's or video's own page shows besides itself: the previous and the
+// next item, and up to six more, same subject first. They are taken from the
+// items after it in the list, so a new upload changes few other pages.
+// Keep in step with nearItems in frontend/src/lib/gallery.js.
+function nearItems(list, it, n = 6) {
+  const same = list.filter((x) => x.kind === it.kind);
+  const pos = same.findIndex((x) => x.id === it.id);
+  const after = [...same.slice(pos + 1), ...same.slice(0, pos)];
+  return {
+    prev: same[pos - 1] || null,
+    next: same[pos + 1] || null,
+    related: [...after.filter((x) => x.category === it.category), ...after.filter((x) => x.category !== it.category)].slice(0, n),
+  };
+}
 
 // "https://youtu.be/abc", ".../watch?v=abc", ".../shorts/abc", ".../embed/abc" -> "abc"
 function youtubeId(url) {
@@ -58,10 +92,31 @@ function run(cmd, args, timeoutMs) {
 
 async function probe(file) {
   const out = await run("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries",
-    "stream=width,height:stream_side_data=rotation:format=duration", "-of", "json", file], 60_000);
+    "stream=width,height:stream_side_data=rotation:format=duration,bit_rate", "-of", "json", file], 60_000);
   const j = JSON.parse(out || "{}");
   const st = (j.streams || [])[0] || {};
-  return { width: st.width || 0, height: st.height || 0, duration: Math.round(Number(j.format?.duration) || 0) };
+  return {
+    width: st.width || 0, height: st.height || 0, duration: Math.round(Number(j.format?.duration) || 0),
+    bitrate: Number(j.format?.bit_rate) || 0,
+  };
+}
+
+// The two MP4s of a video. H.264 + AAC plays everywhere; +faststart lets the
+// browser begin before the whole file has arrived; the bitrate limit keeps a
+// shaky jeep ride from becoming a huge file. About 2.3 MB and 1 MB per 10 seconds.
+const VIDEO_SIZES = {
+  hd: { landscape: 1280, portrait: 960, crf: "27", rate: 1800 },
+  phone: { landscape: 854, portrait: 854, crf: "29", rate: 800 },
+};
+const HD_IS_FINE = 2_000_000; // bits per second: an older file below this is not converted again
+function encode(input, output, { landscape, portrait, crf, rate }) {
+  const even = (v) => `trunc(${v}/2)*2`;
+  return run("ffmpeg", ["-y", "-v", "error", "-i", input,
+    "-vf", `scale='if(gte(iw,ih),${even(`min(${landscape},iw)`)},-2)':'if(gte(iw,ih),-2,${even(`min(${portrait},ih)`)})'`,
+    "-fpsmax", "30",
+    "-c:v", "libx264", "-preset", "medium", "-crf", crf, "-maxrate", `${rate}k`, "-bufsize", `${rate * 2}k`,
+    "-pix_fmt", "yuv420p", "-profile:v", "high",
+    "-c:a", "aac", "-b:a", "96k", "-ac", "2", "-movflags", "+faststart", "-threads", "2", output], 20 * 60_000);
 }
 
 module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR }) {
@@ -99,6 +154,18 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
         created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_status (status)
       ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    for (const [name, type] of [
+      ["image_medium", "VARCHAR(255) NULL AFTER image"], // 900 px, when the large one is clearly bigger
+      ["image_width", "SMALLINT UNSIGNED NULL AFTER image_large"],
+      ["video_small", "VARCHAR(255) NULL AFTER video"], // phone version, when it is clearly smaller
+      ["old_slugs", "VARCHAR(800) NULL"],
+      ["optimized", "TINYINT(1) NOT NULL DEFAULT 0"], // has every size above
+    ]) {
+      const col = await db.query(`SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_NAME='gallery_items' AND COLUMN_NAME=? AND TABLE_SCHEMA=DATABASE()`, [name]);
+      if (!col.rows.length) await db.query(`ALTER TABLE gallery_items ADD COLUMN ${name} ${type}`);
+    }
+    await renameFirstUploads({ db, slugsAfterRename });
     // A conversion cut short by a restart cannot resume: say so in the admin.
     await db.query(`UPDATE gallery_items SET status='failed',
       error='The server restarted while converting. Please upload this video again.'
@@ -139,7 +206,15 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
   }
   const baseName = (f, id) => [slug(f.title, 50) || "photo", "jawai", id].join("-");
 
-  // Two WebP sizes from any image. Returns paths + the large size's pixels.
+  // 900 px wide, for a phone's full screen. Not made when the large size is hardly bigger.
+  async function writeMedium(input, name, largeWidth) {
+    if (largeWidth < 1080) return null;
+    await sharp(input, { failOn: "none" }).rotate().resize({ width: 900, withoutEnlargement: true })
+      .webp({ quality: 74, effort: 5, smartSubsample: true }).toFile(out(`${name}-900.webp`));
+    return rel(`${name}-900.webp`);
+  }
+
+  // Three WebP sizes from any image. Returns paths + the large size's pixels.
   async function writeImages(input, name) {
     await ensureDirs();
     const img = () => sharp(input, { failOn: "none" }).rotate();
@@ -147,15 +222,21 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
       .webp({ quality: 80, effort: 5, smartSubsample: true }).toFile(out(`${name}-1600.webp`));
     await img().resize({ width: 640, height: 1200, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 72, effort: 5, smartSubsample: true }).toFile(out(`${name}-640.webp`));
-    return { image: rel(`${name}-640.webp`), image_large: rel(`${name}-1600.webp`), width: large.width, height: large.height };
+    return {
+      image: rel(`${name}-640.webp`), image_medium: await writeMedium(input, name, large.width), image_large: rel(`${name}-1600.webp`),
+      width: large.width, height: large.height,
+    };
   }
+  const saveImages = (id, m) => db.query(
+    "UPDATE gallery_items SET image=?, image_medium=?, image_large=?, image_width=?, width=?, height=?, optimized=1, status='ready' WHERE id=?",
+    [m.image, m.image_medium, m.image_large, m.width, m.width, m.height, id]);
 
   function removeFiles(row) {
-    for (const p of [row.image, row.image_large, row.video]) {
-      if (typeof p === "string" && p.startsWith("/uploads/gallery/")) {
-        fs.promises.unlink(out(path.basename(p))).catch(() => {});
-      }
-    }
+    const files = [row.image, row.image_medium, row.image_large, row.video, row.video_small]
+      .filter((p) => typeof p === "string" && p.startsWith("/uploads/gallery/")).map((p) => path.basename(p));
+    // The first, heavier MP4 of a video that was converted again later.
+    for (const f of [...files]) if (/-hd\.mp4$/.test(f)) files.push(f.replace(/-hd\.mp4$/, ".mp4"));
+    for (const f of new Set(files)) fs.promises.unlink(out(f)).catch(() => {});
   }
 
   // ---- video conversion queue (one at a time) -------------------------------
@@ -165,26 +246,22 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
   }
   async function convert(id, input, f) {
     const name = baseName(f, id);
-    const mp4 = out(`${name}.mp4`);
+    const hd = out(`${name}-hd.mp4`);
     const frame = path.join(TMP_DIR, `${id}-poster.jpg`);
     try {
       await ensureDirs();
       const src = await probe(input);
       if (!src.width) throw new Error("This file has no video picture.");
-      // Longest side at most 1280 px; H.264 + AAC plays everywhere; +faststart
-      // lets the browser begin playing before the whole file has arrived.
-      await run("ffmpeg", ["-y", "-v", "error", "-i", input,
-        "-vf", "scale='if(gte(iw,ih),min(1280,iw),-2)':'if(gte(iw,ih),-2,min(1280,ih))'",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-profile:v", "high",
-        "-c:a", "aac", "-b:a", "96k", "-ac", "2", "-movflags", "+faststart", "-threads", "2", mp4], 20 * 60_000);
+      await encode(input, hd, VIDEO_SIZES.hd);
+      const small = await makePhoneVideo(input, hd, name);
       const dur = src.duration;
-      await run("ffmpeg", ["-y", "-v", "error", "-ss", String(Math.min(2, Math.max(0, dur / 3))), "-i", mp4,
-        "-frames:v", "1", "-q:v", "2", frame], 60_000);
+      await posterFrame(input, dur, frame);
       const imgs = await writeImages(frame, `${name}-poster`);
-      const done = await probe(mp4);
-      await db.query(`UPDATE gallery_items SET status='ready', error=NULL, video=?, image=?, image_large=?,
-        width=?, height=?, duration=? WHERE id=?`,
-        [rel(mp4), imgs.image, imgs.image_large, done.width || imgs.width, done.height || imgs.height, dur || done.duration, id]);
+      const done = await probe(hd);
+      await db.query(`UPDATE gallery_items SET status='ready', error=NULL, video=?, video_small=?, image=?, image_medium=?, image_large=?,
+        image_width=?, width=?, height=?, duration=?, optimized=1 WHERE id=?`,
+        [rel(hd), small, imgs.image, imgs.image_medium, imgs.image_large, imgs.width,
+          done.width || imgs.width, done.height || imgs.height, dur || done.duration, id]);
       forget();
       console.log(`🎬 Gallery video ${id} ready`);
     } catch (err) {
@@ -192,27 +269,118 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
         : err.killed ? "Converting took too long. Try a shorter clip."
         : (err.message || "Could not convert this video").slice(0, 200);
       console.error(`❌ Gallery video ${id} failed:`, err.message, err.stderr || "");
-      fs.promises.unlink(mp4).catch(() => {});
+      for (const file of [hd, out(`${name}-phone.mp4`)]) fs.promises.unlink(file).catch(() => {});
       await db.query("UPDATE gallery_items SET status='failed', error=? WHERE id=?", [msg, id]).catch(() => {});
     } finally {
       fs.promises.unlink(input).catch(() => {});
       fs.promises.unlink(frame).catch(() => {});
     }
   }
+  const posterFrame = (input, seconds, frame) => run("ffmpeg", ["-y", "-v", "error",
+    "-ss", String(Math.min(2, Math.max(0, seconds / 3))), "-i", input, "-frames:v", "1", "-q:v", "2", frame], 60_000);
+
+  // The phone version, or null when it would not save much.
+  async function makePhoneVideo(input, main, name) {
+    const phone = out(`${name}-phone.mp4`);
+    await encode(input, phone, VIDEO_SIZES.phone);
+    const [a, b] = await Promise.all([fs.promises.stat(phone), fs.promises.stat(main)]);
+    if (a.size < b.size * 0.8) return rel(phone);
+    await fs.promises.unlink(phone);
+    return null;
+  }
+
+  // ---- items from before the newer sizes existed ------------------------------
+  // One at a time, in the same queue as new videos. The item stays online with
+  // its old files meanwhile, and the old MP4 is kept until the item is deleted,
+  // so links to it keep working. Anything that fails is tried at the next start.
+  async function optimizeOld(row) {
+    const local = (p) => (typeof p === "string" && p.startsWith("/uploads/gallery/") ? out(path.basename(p)) : null);
+    const large = local(row.image_large);
+    if (!large || !fs.existsSync(large)) return false; // a YouTube poster we have no copy of
+    const { width } = await sharp(large).metadata();
+    const medium = await writeMedium(large, path.basename(large).replace(/-1600\.webp$/, ""), width);
+    const set = { image_medium: medium, image_width: width };
+    const mp4 = local(row.video);
+    if (mp4) {
+      const name = path.basename(mp4, ".mp4").replace(/-hd$/, "");
+      const now = await probe(mp4);
+      let main = mp4;
+      if (now.bitrate > HD_IS_FINE) {
+        main = out(`${name}-hd.mp4`);
+        await encode(mp4, main, VIDEO_SIZES.hd);
+        const done = await probe(main);
+        Object.assign(set, { video: rel(main), width: done.width, height: done.height });
+      }
+      set.video_small = await makePhoneVideo(mp4, main, name);
+    }
+    const keys = Object.keys(set);
+    await db.query(`UPDATE gallery_items SET ${keys.map((k) => `${k}=?`).join(", ")}, optimized=1 WHERE id=?`, [...Object.values(set), row.id]);
+    forget();
+    return true;
+  }
+  async function optimizeAllOld() {
+    await ready;
+    const r = await db.query("SELECT id, image_large, video FROM gallery_items WHERE optimized=0 AND status='ready' ORDER BY id DESC");
+    let n = 0;
+    for (const row of r.rows) {
+      queue = queue.then(() => optimizeOld(row)).then((did) => { if (did) n += 1; })
+        .catch((e) => console.error(`❌ Gallery item ${row.id} keeps its old sizes:`, e.message, e.stderr || ""));
+    }
+    await queue;
+    if (n) console.log(`🖼️ Gallery: ${n} older item(s) now have every size.`);
+  }
+  // A little after the start, so a new deploy answers visitors first.
+  setTimeout(() => optimizeAllOld().catch((e) => console.error("❌ Gallery sizes:", e.message)), Number(process.env.GALLERY_OPTIMIZE_DELAY_MS) || 20_000).unref();
 
   // ---- public ---------------------------------------------------------------
+  async function allReady() {
+    await ready;
+    const cached = myCache.get(CACHE_KEY);
+    if (cached) return cached;
+    const r = await db.query(`SELECT ${COLUMNS} FROM gallery_items WHERE status='ready' ${ORDER} LIMIT 5000`);
+    const rows = r.rows.map((x) => ({ ...x, featured: Boolean(Number(x.featured)) }));
+    myCache.set(CACHE_KEY, rows);
+    return rows;
+  }
+  const forVisitors = ({ old_slugs, ...it }) => it;
+
+  // /api/gallery                                  the whole list (the website build)
+  // /api/gallery?kind=photo&category=birds&limit=12&offset=12   one screen of it:
+  //   { items, total, counts: [photos, videos], categories: [["birds", 4], …] }
+  //   total is for this kind and category, categories for this kind.
   router.get("/gallery", async (req, res) => {
     try {
-      await ready;
-      const cached = myCache.get(CACHE_KEY);
-      if (cached) return res.json(cached);
-      const r = await db.query(`SELECT ${COLUMNS} FROM gallery_items WHERE status='ready' ${ORDER} LIMIT 1000`);
-      const rows = r.rows.map((x) => ({ ...x, featured: Boolean(Number(x.featured)) }));
-      myCache.set(CACHE_KEY, rows);
-      res.json(rows);
+      const rows = await allReady();
+      const { kind, category } = req.query;
+      if (req.query.limit === undefined) return res.json(rows);
+      const limit = Math.min(PAGE_MAX, Math.max(1, parseInt(req.query.limit, 10) || 12));
+      const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
+      const ofKind = kind ? rows.filter((x) => x.kind === kind) : rows;
+      const list = category ? ofKind.filter((x) => x.category === category) : ofKind;
+      const photos = rows.filter((x) => x.kind === "photo").length;
+      res.json({
+        items: list.slice(offset, offset + limit).map(forVisitors),
+        total: list.length,
+        counts: [photos, rows.length - photos],
+        categories: CATEGORIES.map((c) => [c, ofKind.filter((x) => x.category === c).length]).filter(([, n]) => n),
+      });
     } catch (err) {
       console.error("❌ Gallery list failed:", err);
       res.status(500).json({ error: "Could not load the gallery" });
+    }
+  });
+
+  // One item with its neighbours: { item, prev, next, related }
+  router.get("/gallery/item/:id", async (req, res) => {
+    try {
+      const rows = await allReady();
+      const item = rows.find((x) => x.id === Number(req.params.id));
+      if (!item) return res.status(404).json({ error: "Not found" });
+      const { prev, next, related } = nearItems(rows, item);
+      res.json({ item: forVisitors(item), prev: prev && forVisitors(prev), next: next && forVisitors(next), related: related.map(forVisitors) });
+    } catch (err) {
+      console.error("❌ Gallery item failed:", err);
+      res.status(500).json({ error: "Could not load this item" });
     }
   });
 
@@ -238,8 +406,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
         VALUES ('photo', ?, ?, ?, ?, ?, 'processing')`, [f.title, f.caption, f.category, f.taken_on, f.featured]);
       id = r.rows.insertId;
       const imgs = await writeImages(req.file.path, baseName(f, id));
-      await db.query("UPDATE gallery_items SET image=?, image_large=?, width=?, height=?, status='ready' WHERE id=?",
-        [imgs.image, imgs.image_large, imgs.width, imgs.height, id]);
+      await saveImages(id, imgs);
       forget();
       res.status(201).json({ id, ...imgs });
     } catch (err) {
@@ -256,6 +423,11 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
     const f = fields(req.body || {});
     if (!f.title) f.title = path.parse(req.file.originalname || "").name.replace(/[_-]+/g, " ").slice(0, 140) || "Jawai video";
     try {
+      const { duration } = await probe(req.file.path).catch(() => ({ duration: 0 })); // unreadable: convert() explains it in the admin
+      if (duration > VIDEO_MAX_SECONDS + 1) {
+        fs.promises.unlink(req.file.path).catch(() => {});
+        return res.status(400).json({ error: `This video is ${duration} seconds long; the limit is ${VIDEO_MAX_SECONDS}. Trim it on your phone, or upload it to YouTube and use "YouTube link".` });
+      }
       const r = await db.query(`INSERT INTO gallery_items (kind, title, caption, category, taken_on, featured, status)
         VALUES ('video', ?, ?, ?, ?, ?, 'processing')`, [f.title, f.caption, f.category, f.taken_on, f.featured]);
       convertLater(r.rows.insertId, req.file.path, f);
@@ -287,8 +459,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
           const buf = Buffer.from(await resp.arrayBuffer());
           if (buf.length < 2000) continue; // YouTube's grey "no picture" placeholder
           const imgs = await writeImages(buf, `${baseName(f, id)}-poster`);
-          await db.query("UPDATE gallery_items SET image=?, image_large=?, width=?, height=? WHERE id=?",
-            [imgs.image, imgs.image_large, imgs.width, imgs.height, id]);
+          await saveImages(id, imgs);
           break;
         } catch (e) { /* keep YouTube's poster link */ }
       }
@@ -317,6 +488,10 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
     if ("featured" in b) { sets.push("featured=?"); vals.push(f.featured); }
     if (!sets.length) return res.status(400).json({ error: "Nothing to change" });
     try {
+      if ("title" in b) { // the address contains the title: remember the old one
+        const old = (await db.query("SELECT title, old_slugs FROM gallery_items WHERE id=?", [id])).rows[0];
+        if (old) { sets.push("old_slugs=?"); vals.push(slugsAfterRename(old, f.title)); }
+      }
       const r = await db.query(`UPDATE gallery_items SET ${sets.join(", ")} WHERE id=?`, [...vals, id]);
       if (!r.rows.affectedRows) return res.status(404).json({ error: "Not found" });
       forget();
@@ -329,7 +504,7 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
 
   router.delete("/admin/gallery/:id", requireAdmin, async (req, res) => {
     try {
-      const r = await db.query("SELECT image, image_large, video, status FROM gallery_items WHERE id=?", [req.params.id]);
+      const r = await db.query("SELECT image, image_medium, image_large, video, video_small, status FROM gallery_items WHERE id=?", [req.params.id]);
       const row = r.rows[0];
       if (!row) return res.status(404).json({ error: "Not found" });
       if (row.status === "processing") return res.status(409).json({ error: "This video is still converting. Delete it when it is done." });
@@ -347,3 +522,4 @@ module.exports = function createGallery({ db, requireAdmin, myCache, UPLOAD_DIR 
 };
 module.exports.CATEGORIES = CATEGORIES;
 module.exports.youtubeId = youtubeId;
+module.exports.nearItems = nearItems;

@@ -2,6 +2,7 @@
 // Admin > Gallery). Nothing here reads the clock or the browser, so the
 // pre-rendered HTML and the browser's first render always match.
 import { niceDate, absUrl, SITE } from "./sightings";
+import { resolveImageSrc } from "../components/SafeImage";
 
 // Order = order of the filter buttons. Keep in step with backend/src/gallery.js.
 export const CATEGORIES = [
@@ -15,7 +16,33 @@ export const CATEGORIES = [
 ];
 export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
 
-export const PAGE_SIZE = 24; // items shown before "Show more"
+export const PAGE_SIZE = 12; // items loaded at a time ("Show more" loads the next ones)
+
+// ---- Which file to load ------------------------------------------------------
+// Every photo has a small (640 px), medium (900 px) and large (1600 px) file;
+// older or small photos may have no medium one.
+const largeWidth = (it) => it.image_width || it.width || 1600;
+// Grid tiles: never the large file.
+export const tileSrcSet = (it) =>
+  it.image_medium ? `${resolveImageSrc(it.image)} 640w, ${resolveImageSrc(it.image_medium)} 900w` : undefined;
+// One photo filling the screen. Spread onto an <img>. Phones get the medium
+// file: 72vw instead of 100vw, because the last bit of sharpness on a 3x screen
+// would cost twice the download.
+export function viewImg(it) {
+  const files = [[it.image, 640], [it.image_medium, 900], [it.image_large, largeWidth(it)]].filter(([src]) => src);
+  return {
+    src: resolveImageSrc(it.image_medium || it.image_large || it.image),
+    srcSet: it.image_large ? files.map(([src, w]) => `${resolveImageSrc(src)} ${w}w`).join(", ") : undefined,
+    sizes: "(max-width: 767px) 72vw, 1100px",
+  };
+}
+// Cover picture of a video.
+export const posterSrc = (it) => resolveImageSrc(it.image_medium || it.image_large || it.image);
+// Video files, phone version first. Spread into <source> elements.
+export const videoSources = (it) => [
+  ...(it.video_small ? [{ src: resolveImageSrc(it.video_small), media: "(max-width: 767px)", type: "video/mp4" }] : []),
+  { src: resolveImageSrc(it.video), type: "video/mp4" },
+];
 
 // 75 -> "1:15"
 export const fmtDuration = (s) => {
@@ -40,10 +67,19 @@ export const idFromSlug = (slug) => {
   return m ? Number(m[1]) : null;
 };
 
-// Same subject first, then the rest; never the item itself.
-export function relatedItems(list, it, n = 6) {
-  const others = (list || []).filter((x) => x.id !== it.id && x.kind === it.kind);
-  return [...others.filter((x) => x.category === it.category), ...others.filter((x) => x.category !== it.category)].slice(0, n);
+// What an item's own page shows besides itself: the previous and the next item,
+// and up to six more, same subject first. They are taken from the items after it
+// in the list, so a new upload changes few other pages.
+// Keep in step with nearItems in backend/src/gallery.js.
+export function nearItems(list, it, n = 6) {
+  const same = (list || []).filter((x) => x.kind === it.kind);
+  const pos = same.findIndex((x) => x.id === it.id);
+  const after = [...same.slice(pos + 1), ...same.slice(0, pos)];
+  return {
+    prev: same[pos - 1] || null,
+    next: same[pos + 1] || null,
+    related: [...after.filter((x) => x.category === it.category), ...after.filter((x) => x.category !== it.category)].slice(0, n),
+  };
 }
 
 // Share a page link: the phone's share sheet (WhatsApp, Instagram…) or,
@@ -64,15 +100,12 @@ export const itemDate = (it) => it?.taken_on || it?.created || "";
 
 // Alt text for Google Images and screen readers.
 export const galleryAlt = (it) =>
-  [it.title, it.caption && it.caption.length < 90 ? it.caption : "", "Jawai, Rajasthan", it.taken_on ? niceDate(it.taken_on) : ""]
+  [it.title, it.caption && it.caption.length < 90 ? it.caption.replace(/\.$/, "") : "", "Jawai, Rajasthan", it.taken_on ? niceDate(it.taken_on) : ""]
     .filter(Boolean).join(", ");
 
-// Categories that actually have items, in button order, with counts.
-export function categoryCounts(items) {
-  const counts = new Map();
-  for (const it of items || []) counts.set(it.category, (counts.get(it.category) || 0) + 1);
-  return CATEGORIES.filter(([k]) => counts.has(k)).map(([k, label]) => ({ key: k, label, count: counts.get(k) }));
-}
+// Categories that actually have items, in button order: [["leopards", 12], …]
+export const categoryCounts = (items) =>
+  CATEGORIES.map(([k]) => [k, (items || []).filter((it) => it.category === k).length]).filter(([, n]) => n);
 
 export const youtubeEmbed = (id) =>
   `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;

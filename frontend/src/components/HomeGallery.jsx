@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Camera, Clapperboard, Play, ArrowRight } from "lucide-react";
-import { getGallery } from "../lib/api";
+import { getGalleryPage } from "../lib/api";
 import { initialData } from "../lib/initialData";
 import { resolveImageSrc } from "./SafeImage";
 import { galleryAlt, isVideo, itemPath } from "../lib/gallery";
@@ -16,11 +16,11 @@ export default function HomeGallery({ className = "" }) {
   const [counts, setCounts] = useState(() => initialData("galleryCounts") || [0, 0]);
 
   useEffect(() => {
-    getGallery()
-      .then((rows) => {
-        if (!Array.isArray(rows)) return;
-        setItems(rows.slice(0, SHOW));
-        setCounts([rows.filter((x) => x.kind === "photo").length, rows.filter((x) => x.kind === "video").length]);
+    getGalleryPage({ limit: SHOW })
+      .then((page) => {
+        if (!page) return;
+        setItems(page.items);
+        setCounts(page.counts);
       })
       .catch(() => {});
   }, []);

@@ -15,6 +15,19 @@ const inputCls = "mt-1 block w-full rounded border px-3 py-2 outline-none focus:
 const today = () => new Date().toLocaleDateString("en-CA");
 const VIDEO_MAX_MB = 95;
 const PHOTO_MAX_MB = 25;
+const VIDEO_MAX_SECONDS = 60; // keep in step with backend/src/gallery.js
+const LIST_STEP = 30; // items shown at a time in the list below
+// Length of a video file in seconds, or 0 when this browser cannot tell.
+const videoSeconds = (file) => new Promise((resolve) => {
+  const v = document.createElement("video");
+  const url = URL.createObjectURL(file);
+  const done = (n) => { clearTimeout(timer); URL.revokeObjectURL(url); resolve(Number.isFinite(n) ? n : 0); };
+  const timer = setTimeout(() => done(0), 5000);
+  v.preload = "metadata";
+  v.onloadedmetadata = () => done(v.duration);
+  v.onerror = () => done(0);
+  v.src = url;
+});
 // "IMG_2034 leopard-rock.jpg" -> "leopard rock" (only as a starting point)
 const titleFromFile = (name) => name.replace(/\.[^.]+$/, "").replace(/\b(img|dsc|pxl|vid|wa)[_-]?\d+\b/gi, "")
   .replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -163,12 +176,17 @@ function AddVideo({ onDone }) {
   const job = useRef(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  function pick(f) {
+  async function pick(f) {
     setMsg({ error: "", ok: "" });
     if (!f) return setFile(null);
     if (f.size > VIDEO_MAX_MB * 1024 * 1024) {
       setFile(null);
       return setMsg({ error: `This video is ${Math.round(f.size / 1024 / 1024)} MB; the limit is ${VIDEO_MAX_MB} MB. Trim it on your phone, or upload it to YouTube and use "YouTube link".`, ok: "" });
+    }
+    const seconds = Math.round(await videoSeconds(f));
+    if (seconds > VIDEO_MAX_SECONDS + 1) {
+      setFile(null);
+      return setMsg({ error: `This video is ${seconds} seconds long; the limit is ${VIDEO_MAX_SECONDS}. Trim it on your phone, or upload it to YouTube and use "YouTube link".`, ok: "" });
     }
     setFile(f);
     if (!form.title) setForm((x) => ({ ...x, title: titleFromFile(f.name) }));
@@ -197,7 +215,7 @@ function AddVideo({ onDone }) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      <label className="block text-sm font-medium">Video file (MP4 or MOV from your phone, max {VIDEO_MAX_MB} MB)
+      <label className="block text-sm font-medium">Video file (MP4 or MOV from your phone, up to {VIDEO_MAX_SECONDS} seconds and {VIDEO_MAX_MB} MB)
         <input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm" className={`${inputCls} text-sm`}
           onChange={(e) => pick(e.target.files[0])} disabled={progress !== null} />
       </label>
@@ -388,6 +406,7 @@ export default function AdminGallery() {
   const [addTab, setAddTab] = useState("photos");
   const [list, setList] = useState([]);
   const [filter, setFilter] = useState("all");
+  const [limit, setLimit] = useState(LIST_STEP);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -437,7 +456,8 @@ export default function AdminGallery() {
           <li>Only your own photos and videos (or guests' with their permission). Never photos from the internet.</li>
           <li>Give each a real title: "Leopardess on Perwa rocks at sunset" helps Google Images far more than "IMG_2034".</li>
           <li>Mark your 4–6 best shots as favourites (★): they show first and bigger.</li>
-          <li>Short clips (10–60 seconds) work best as video files. For anything longer, upload to YouTube and paste the link.</li>
+          <li>Video files can be up to {VIDEO_MAX_SECONDS} seconds (10–30 works best). For anything longer, upload to YouTube and paste the link.</li>
+          <li>Upload as many as you like: each photo and video is made small for phones automatically, and visitors load only 12 at a time.</li>
           <li>Visitors see new items immediately; Google's copy of the page updates within about 5 minutes.</li>
         </ul>
       </details>
@@ -460,7 +480,7 @@ export default function AdminGallery() {
         <h2 className="text-lg font-semibold">In the gallery ({list.length})</h2>
         <div className="flex gap-1 text-sm">
           {[["all", `All ${list.length}`], ["photo", `Photos ${photos}`], ["video", `Videos ${videos}`]].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setFilter(k)} aria-pressed={filter === k}
+            <button key={k} type="button" onClick={() => { setFilter(k); setLimit(LIST_STEP); }} aria-pressed={filter === k}
               className={`rounded px-2.5 py-1 font-medium ${filter === k ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"}`}>{l}</button>
           ))}
         </div>
@@ -472,10 +492,15 @@ export default function AdminGallery() {
         <p className="rounded border border-dashed p-4 text-center text-sm text-gray-500">Nothing here yet.</p>
       ) : (
         <ul className="space-y-2">
-          {shown.map((it) => (
+          {shown.slice(0, limit).map((it) => (
             <ItemRow key={it.id} it={it} onRemove={remove} onChange={(n) => setList((l) => l.map((x) => (x.id === n.id ? n : x)))} />
           ))}
         </ul>
+      )}
+      {!loading && shown.length > limit && (
+        <button type="button" onClick={() => setLimit((n) => n + LIST_STEP)} className="mt-3 w-full rounded border bg-white py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          Show more ({shown.length - limit} left)
+        </button>
       )}
     </div>
   );
