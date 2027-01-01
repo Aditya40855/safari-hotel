@@ -20,6 +20,9 @@ export const cancelRule = (ymd) =>
 // Shared look for booking inputs: 16px text so phones don't zoom in.
 export const inputClass =
   "w-full rounded-xl border border-sand-200 bg-white px-3.5 py-3 text-base text-stone-900 placeholder:text-stone-400 focus:border-saffron-500 focus:outline-none focus:ring-2 focus:ring-saffron-500/20";
+// The country code button in front of the phone number.
+export const codeClass =
+  "rounded-l-xl border border-r-0 border-sand-200 bg-sand-50 px-3 text-base text-stone-700 focus-within:border-saffron-500 focus-within:ring-2 focus-within:ring-saffron-500/40";
 export const labelClass = "mb-1.5 block text-sm font-semibold text-stone-800";
 
 // Name / phone / email remembered on this device after a booking, so a

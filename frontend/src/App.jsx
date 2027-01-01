@@ -9,6 +9,7 @@ import RequireAuth from "./components/RequireAuth";
 import OnlineSoon from "./components/OnlineSoon";
 import NotFound from "./pages/NotFound";
 import { HAS_BACKEND } from "./lib/api";
+import { trackContactLinks } from "./lib/track";
 import Loading from "./components/Loading";
 import ContactHub from './components/ContactHub'; // <--- Ensure this path is correct
 // Site themes (Admin > Site themes): strip, colours and decoration per page
@@ -146,6 +147,7 @@ function useWarmPages() {
 export default function App() {
   const location = useLocation();
   useWarmPages();
+  useEffect(trackContactLinks, []);
   const hideFooter = location.pathname === "/price-calculator";
   // Admin pages are work screens: no marketing footer or floating chat buttons.
   const isAdminPage = location.pathname.startsWith("/admin");

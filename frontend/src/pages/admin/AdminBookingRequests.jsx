@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { intlPhone, prettyPhone } from "../../lib/phone";
 import {
   adminGetBookingRequests,
   adminUpdateBookingRequestStatus,
@@ -44,7 +45,6 @@ const when = (v) => {
 };
 const dateTime = (v) =>
   v ? new Date(v).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
-const phone10 = (v) => String(v || "").replace(/\D/g, "").slice(-10);
 
 export default function AdminBookingRequests() {
   const [requests, setRequests] = useState([]);
@@ -204,7 +204,7 @@ export default function AdminBookingRequests() {
           {shown.map((r) => {
             const status = r.status || "new";
             const open = openId === r.id && !selecting;
-            const phone = phone10(r.guest_phone);
+            const phone = intlPhone(r.guest_phone);
             const plan = [r.stay_name, r.safari_name].filter(Boolean).join(" + ") || "No stay or safari chosen";
             return (
               <li key={r.id} className={`${savingId === r.id || deleting ? "opacity-60" : ""} ${open ? "bg-orange-50/40" : ""}`}>
@@ -236,10 +236,10 @@ export default function AdminBookingRequests() {
                 {open && (
                   <div className="space-y-2.5 px-3 pb-3 pl-8 text-sm">
                     <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-                      {phone && <a href={`tel:+91${phone}`} className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-800">📞 {r.guest_phone}</a>}
+                      {phone && <a href={`tel:+${phone}`} className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-800">📞 {prettyPhone(r.guest_phone)}</a>}
                       {phone && (
                         <a
-                          href={`https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${r.guest_name || ""}, this is Jawai Unfiltered about the trip plan you sent us.`)}`}
+                          href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${r.guest_name || ""}, this is Jawai Unfiltered about the trip plan you sent us.`)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="rounded-md border border-green-300 bg-green-50 px-2.5 py-1.5 text-green-800"

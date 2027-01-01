@@ -218,7 +218,7 @@ export default function GalleryItem({ kind = "photo" }) {
 
       <section className="mt-12 rounded-3xl bg-stone-900 px-6 py-8 text-center text-white sm:px-10">
         <h2 className="font-display text-xl font-semibold sm:text-2xl">Want to see this in person?</h2>
-        <p className="mx-auto mt-2 max-w-xl text-white/75">Taken on our own safaris in Jawai. Our trackers know where the leopards rest.</p>
+        <p className="mx-auto mt-2 max-w-xl text-white/75">Our trackers know these hills and where the leopards like to rest.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 ju-btn text-white transition hover:bg-saffron-700">View <em>safaris</em></Link>
           <Link to="/sightings" className="rounded-full bg-white/10 px-6 py-3 ju-btn text-white ring-1 ring-white/30 transition hover:bg-white/20">Recent <em>sightings</em></Link>

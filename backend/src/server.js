@@ -31,6 +31,7 @@ const telegram = require('./services/telegram');
 const security = require('./services/security');
 const startDailyJobs = require('./jobs/daily');
 const clientIp = require('./clientIp');
+const { normalizePhone } = require('./services/phone');
 
 const db = require("./db"); 
 const cmsPages = require("./cms/routes/pages");
@@ -947,13 +948,9 @@ function shortDate(v) {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-// Accepts "98765 43210", "+91 98765-43210", "09876543210" -> "9876543210".
-function normalizeIndianMobile(raw) {
-  let digits = String(raw || "").replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-  return /^[6-9]\d{9}$/.test(digits) ? digits : null;
-}
+// A safari can be booked for today until its latest start (5:30–6:00 AM and
+// 3:30–4:00 PM). Hours in India; keep in step with frontend/src/lib/slots.js.
+const SLOT_CLOSES = { Morning: 6, Evening: 16 };
 
 // Contact page: the message goes to the owner's Telegram (WhatsApp opens as well).
 app.post("/api/contact", (req, res) => {
@@ -1006,8 +1003,8 @@ app.post("/api/bookings", async (req, res) => {
     if (booking_type !== "hotel" && booking_type !== "safari") return res.status(400).json({ error: "Invalid booking type" });
     if (!EMAIL_RE.test(finalEmail) || finalEmail.length > 254) return res.status(400).json({ error: "Please enter a valid email address" });
     if (!finalName) return res.status(400).json({ error: "Please enter your full name" });
-    const phone = normalizeIndianMobile(contact);
-    if (!phone) return res.status(400).json({ error: "Please enter a valid 10-digit mobile number" });
+    const phone = normalizePhone(contact);
+    if (!phone) return res.status(400).json({ error: "Please enter a valid mobile number, with the right country code" });
     if (!DATE_RE.test(String(start_date)) || (end_date && !DATE_RE.test(String(end_date)))) {
       return res.status(400).json({ error: "Please choose valid dates" });
     }
@@ -1022,6 +1019,9 @@ app.post("/api/bookings", async (req, res) => {
     const guestCount = Number(guests || 1);
     if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 50) return res.status(400).json({ error: "Please enter a valid number of guests" });
     const slot = booking_type === "safari" ? (["Morning", "Evening"].includes(time_slot) ? time_slot : null) : null;
+    if (slot && String(start_date) === istDate(0) && istHour() >= SLOT_CLOSES[slot]) {
+      return res.status(400).json({ error: `Today's ${slot.toLowerCase()} safari has already left. Please choose another time or day.` });
+    }
 
     // 🔐 Calculate final payable amount on server
     const table = booking_type === "hotel" ? "hotels" : "safaris";

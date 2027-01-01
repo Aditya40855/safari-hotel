@@ -8,8 +8,9 @@ import { PHONE_DISPLAY, EMAIL, ADDRESS, LOCAL_REGION, GOOGLE_REVIEW_URL, INSTAGR
 import { reviewQrModules, REVIEW_QR_SIZE } from "./reviewQr";
 import {
   SLOTS, PAY_MODES, fmtDate, fmtDateShort, fmtTime, inr, billTotals, amountInWords,
-  guestsText, pdfName, digits, intlPhone, downloadBlob,
+  guestsText, pdfName, downloadBlob,
 } from "./billing";
+import { intlPhone, prettyPhone } from "./phone";
 
 const SITE = "www.jawaiunfiltered.com";
 const SITE_URL = "https://www.jawaiunfiltered.com";
@@ -108,13 +109,6 @@ function pen(doc) {
     lh: (lines = 1) => lines * doc.getFontSize() * 0.3528 * 1.3,
   };
 }
-
-const prettyPhone = (v) => {
-  const d = digits(v);
-  if (d.length === 10) return `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
-  if (d.length === 12 && d.startsWith("91")) return `+91 ${d.slice(2, 7)} ${d.slice(7)}`;
-  return String(v || "").trim();
-};
 
 // ============================================================================
 // Guest bill: a phone-shaped page (100 mm wide, as tall as the bill needs),

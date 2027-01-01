@@ -37,7 +37,7 @@ Office: 04 Band Line, Paota, Jodhpur, Rajasthan 342006
 - [Leopard safaris](https://www.jawaiunfiltered.com/safaris): morning, evening and private jeep safaris
 - [Stays](https://www.jawaiunfiltered.com/hotels): {{STAYS}}
 - [Celebrations](https://www.jawaiunfiltered.com/celebrate): birthdays, anniversaries and events in Jawai
-- [Photo and video gallery](https://www.jawaiunfiltered.com/gallery): taken on our own safaris
+- [Photo and video gallery](https://www.jawaiunfiltered.com/gallery): leopards, birds, landscapes, safari jeeps and stays in Jawai
 - [About us](https://www.jawaiunfiltered.com/about): who runs Jawai Unfiltered, registration, how we work
 - [Contact](https://www.jawaiunfiltered.com/contact)
 

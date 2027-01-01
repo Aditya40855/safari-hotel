@@ -1,3 +1,5 @@
+import { track } from "./track";
+
 // Single source for public contact details used across the site.
 export const WA_NUMBER = "917742540855";
 export const PHONE_DISPLAY = "+91 77425 40855";
@@ -14,6 +16,7 @@ export const wa = (text = "Hello Jawai Unfiltered, I want to plan a Jawai leopar
 // browsers block new tabs opened later. If one is blocked anyway (some in-app
 // browsers), go to WhatsApp in the same tab.
 export function openWhatsApp(text) {
+  track("whatsapp_click");
   const url = wa(text);
   const tab = window.open(url, "_blank");
   if (tab) tab.opener = null;

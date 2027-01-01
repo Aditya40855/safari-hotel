@@ -427,7 +427,7 @@ export default function Home() {
       <LatestSightings headingId="home-sightings" className="mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6" />
 
       {/* ======================= GUEST REVIEWS ======================= */}
-      <div className="ju-reveal mx-auto mt-16 md:mt-24 max-w-7xl px-4 md:px-6">
+      <div className="ju-reveal mx-auto mt-16 empty:hidden md:mt-24 max-w-7xl px-4 md:px-6">
         <GuestReviews headingId="guest-reviews" />
       </div>
 

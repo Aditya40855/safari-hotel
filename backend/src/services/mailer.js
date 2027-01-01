@@ -1,4 +1,5 @@
 const { Resend } = require('resend');
+const { intlDigits, prettyPhone } = require('./phone');
 
 // The API key lives in /etc/jawai/backend.env (RESEND_API_KEY). Without it we
 // log a warning instead of crashing, so bookings still save.
@@ -480,8 +481,8 @@ const generateReviewRequestEmail = (b, { link, googleUrl = '' }) => {
 
 // Alert to us for every new request, with one-tap call / WhatsApp to the guest.
 const generateAdminBookingAlert = (b) => {
-  const phone = String(b.contact || '').replace(/\D/g, '').slice(-10);
-  const waGuest = phone ? `https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${b.name || ''}, this is Jawai Unfiltered about your booking #${b.id}.`)}` : '';
+  const phone = intlDigits(b.contact);
+  const waGuest = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${b.name || ''}, this is Jawai Unfiltered about your booking #${b.id}.`)}` : '';
   return layout({
     preheader: `${b.name} · ${b.booking_type} · ${formatDate(b.start_date, { day: 'numeric', month: 'short' })}`,
     chipHtml: chip('New booking request', C.accent, C.accentSoft),
@@ -491,12 +492,12 @@ const generateAdminBookingAlert = (b) => {
       ${gap(14)}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         ${detail('Email', `<a href="mailto:${esc(b.email)}" style="color:${C.accent};">${esc(b.email)}</a>`)}
-        ${detail('Phone', `<a href="tel:+91${esc(phone)}" style="color:${C.accent};">${esc(b.contact)}</a>`)}
+        ${detail('Phone', phone ? `<a href="tel:+${phone}" style="color:${C.accent};">${esc(prettyPhone(b.contact))}</a>` : esc(b.contact))}
         ${detail('Account', b.user_type === 'member' ? 'Logged-in member' : 'Guest (not logged in)', '', true)}
       </table>
       ${gap(18)}
       ${phone ? button(waGuest, 'WhatsApp guest', { bg: C.whatsapp }) : ''}
-      ${phone ? button(`tel:+91${phone}`, 'Call guest', { bg: '#ffffff', color: C.ink, border: C.line }) : ''}
+      ${phone ? button(`tel:+${phone}`, 'Call guest', { bg: '#ffffff', color: C.ink, border: C.line }) : ''}
       ${button(`${SITE}/admin/bookings`, 'Open bookings', { bg: C.ink })}`,
   });
 };

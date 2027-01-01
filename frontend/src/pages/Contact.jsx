@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
 import { sendContactMessage, HAS_BACKEND } from "@/lib/api";
+import { track } from "@/lib/track";
 import { wa, PHONE_TEL, PHONE_DISPLAY, EMAIL, ADDRESS, INSTAGRAM_URL, GOOGLE_PROFILE_URL } from "@/lib/contact";
 import { InstagramLink, GoogleReviewLink, ReviewQr } from "@/components/Social";
 
@@ -48,6 +49,7 @@ export default function Contact() {
       const { msg, ...rest } = form;
       sendContactMessage({ ...rest, message: msg }).then((ok) => ok && setSent(body));
     }
+    track("contact_message", { topic: form.topic });
     window.open(wa(body), "_blank", "noopener");
   };
 

@@ -26,17 +26,17 @@ const PAGES = {
   photo: {
     path: "/gallery",
     title: "Jawai Leopard & Safari Photo Gallery | Jawai Unfiltered",
-    description: "Our own photos from Jawai, Rajasthan: leopards on the granite hills, wildlife, birds, landscapes, our safari jeeps and stays. Taken by the Jawai Unfiltered team.",
+    description: "Photos from Jawai, Rajasthan: leopards on the granite hills, wildlife, the birds of Jawai Dam, landscapes, our safari jeeps and the stays around the dam.",
     h1: "Jawai photo gallery",
-    intro: "Leopards on the granite hills, the birds of Jawai Dam, our jeeps and our stays: every photo here was taken by our team or our guests on our safaris.",
+    intro: "Leopards on the granite hills, the birds of Jawai Dam, our jeeps and the stays: what Jawai looks like through the year.",
     crumb: "Photos",
   },
   video: {
     path: "/gallery/videos",
     title: "Jawai Leopard Safari Videos | Jawai Unfiltered",
-    description: "Watch real videos from our Jawai leopard safaris in Rajasthan: leopards, wildlife and drives through the granite hills, filmed by the Jawai Unfiltered team.",
+    description: "Watch videos from Jawai, Rajasthan: leopards on the rocks, wildlife at the dam and jeep safari drives through the granite hills.",
     h1: "Jawai safari videos",
-    intro: "Short clips from our drives: leopards on the rocks, wildlife at the dam and what a safari in Jawai really feels like.",
+    intro: "Short clips from Jawai: leopards on the rocks, wildlife at the dam and what a safari in Jawai really feels like.",
     crumb: "Videos",
   },
 };
@@ -322,8 +322,7 @@ function GalleryPage({ kind }) {
       <section className="mt-14 rounded-3xl bg-stone-900 px-6 py-10 text-center text-white sm:px-10">
         <h2 className="font-display text-2xl font-semibold sm:text-3xl">See it for yourself</h2>
         <p className="mx-auto mt-2 max-w-xl text-white/75">
-          Every photo and video here was taken on our own safaris in Jawai. Wild animals are never guaranteed, but our
-          trackers know these hills.
+          Wild animals are never guaranteed, but our trackers know these hills.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link to="/safaris" className="rounded-full bg-saffron-600 px-6 py-3 ju-btn text-white transition hover:bg-saffron-700">

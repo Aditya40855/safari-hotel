@@ -176,7 +176,7 @@ export default function HotelDetail() {
       </Modal>
 
       {/* Guest reviews of this stay */}
-      <div className="mt-10 md:col-span-2">
+      <div className="mt-10 empty:hidden md:col-span-2">
         <GuestReviews key={hotel.id} type="hotel" itemId={hotel.id} title="Guest reviews" headingId="stay-reviews" limit={4} />
       </div>
 
