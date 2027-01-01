@@ -29,6 +29,7 @@ export default function GuidePage({
   intro,
   crumbs, // [{ label, to }] after Home; the last one is this page
   answer, // the direct answer, 2-3 sentences
+  photo, // a <GuidePhoto> under the answer
   facts = [], // [[label, value]]
   sections = [], // [{ id, h2, body: JSX }]
   faqs = [], // [{ q, a }] plain text answers
@@ -130,6 +131,8 @@ export default function GuidePage({
           <p className="mt-2 text-stone-800">{answer}</p>
         </section>
       )}
+
+      {photo}
 
       {facts.length > 0 && (
         <section aria-label="Key facts" className="mb-10 rounded-2xl bg-white p-5 ring-1 ring-stone-200/70">

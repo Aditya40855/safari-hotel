@@ -4,10 +4,13 @@
 import {
   Calculator, CalendarDays, PawPrint, Scale, Wallet, Users, ThumbsUp, ShieldCheck, BadgeCheck,
   AlertTriangle, Route, Heart, Camera, BedDouble, MapPin, CalendarRange, ClipboardList, Clock,
-  Compass, Bird, Gavel, Tent, Car, TrainFront, Crown,
+  Compass, Bird, Gavel, Tent, Car, TrainFront, Crown, PartyPopper, Flame, Snowflake,
 } from "lucide-react";
 
 export const GUIDES = [
+  { cat: "exp", icon: PartyPopper, title: "New Year's Eve in Jawai", description: "How 31 December 2026 went in Jawai: the weather, the crowds and the safaris, and a simple 30 December to 1 January plan for next time.", link: "/jawai-guide/new-year-in-jawai", anchor: "New Year's Eve in Jawai" },
+  { cat: "exp", icon: Flame, title: "Diwali in Jawai", description: "How the Diwali 2026 holiday week went, what Diwali looks like in the villages, and dates and tips for Diwali 2027.", link: "/jawai-guide/diwali-in-jawai", anchor: "Diwali in Jawai" },
+  { cat: "plan", icon: Snowflake, title: "Winter Safaris in Jawai", description: "Why winter brings more people to Jawai: leopards on warm rocks, birds at the dam, temperatures, crowds and what to wear, November to February.", link: "/jawai-guide/winter-safari-in-jawai", anchor: "Winter safaris in Jawai" },
   { cat: "exp", icon: Crown, title: "Gir vs Jawai: Lions or Leopards?", description: "Gir permits, fees, timings and the June–October closure, how Gir compares with Jawai, and a 5-day plan to see lions and leopards in one trip.", link: "/jawai-guide/gir-vs-jawai", anchor: "Gir vs Jawai" },
   { cat: "exp", icon: Compass, title: "Things to Do in Jawai", description: "Leopard safaris, Jawai Bandh sunsets, winter birds, crocodiles, Rabari villages, hill temples and day trips to Ranakpur and Kumbhalgarh.", link: "/jawai-guide/things-to-do-in-jawai", anchor: "Things to do in Jawai" },
   { cat: "safety", icon: Gavel, title: "Jawai Safari Rules 2026", description: "The 2026 High Court order and draft SOP for leopard tourism: registered GPS jeeps, no night safaris, baiting or drones, and what it means for you.", link: "/jawai-guide/jawai-safari-rules", anchor: "Jawai safari rules 2026" },

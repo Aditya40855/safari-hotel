@@ -239,7 +239,7 @@ function LeopardSafariGuideContent() {
         <div className="mb-6">
           <h3 className="text-xl font-semibold mb-2">Winter Safaris (Oct–Mar)</h3>
           <p className="mb-2">
-            Jawai’s winter months offer crisp, clear mornings perfect for comfortable safari drives. The cool air enhances visibility, making leopard sightings more vivid against the rugged granite hills. This season is especially favored by families seeking a serene yet thrilling wildlife experience.
+            Jawai’s winter months offer crisp, clear mornings perfect for comfortable safari drives. The cool air enhances visibility, making leopard sightings more vivid against the rugged granite hills. This season is especially favored by families seeking a serene yet thrilling wildlife experience. Read how this season is going in <Link to="/jawai-guide/winter-safari-in-jawai" className="text-saffron-700 underline">winter safaris in Jawai</Link>.
           </p>
         </div>
 

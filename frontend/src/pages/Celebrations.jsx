@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
 import { wa } from "@/lib/contact";
+import SeasonStories from "@/components/SeasonStories";
 
 const SITE = "https://www.jawaiunfiltered.com";
 
@@ -296,6 +297,10 @@ export default function CelebrationConcierge() {
             </p>
           </aside>
         </div>
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 md:px-6">
+        <SeasonStories />
       </div>
 
       {/* mobile sticky nav (sits left of the support button) */}

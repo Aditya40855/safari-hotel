@@ -124,6 +124,10 @@ export default function JawaiItinerary() {
               <li>Book the evening safari first: if the first drive is quiet, the morning drive is your second chance.</li>
               <li>October to March mornings are cold in an open jeep; carry a warm layer.</li>
               <li>
+                Coming in the holidays? There is a ready plan for <Link to="/jawai-guide/new-year-in-jawai">New Year in Jawai</Link> and one for{" "}
+                <Link to="/jawai-guide/diwali-in-jawai">Diwali in Jawai</Link>.
+              </li>
+              <li>
                 Read <Link to="/jawai-guide/what-to-expect-on-jawai-safari">what to expect on your first safari</Link> before you go.
               </li>
             </ul>

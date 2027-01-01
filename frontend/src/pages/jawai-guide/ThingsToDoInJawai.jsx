@@ -144,6 +144,7 @@ const THINGS = [
       <p>
         Away from city lights, winter nights are clear and full of stars. Many <Link to="/hotels">stays in Jawai</Link> serve simple
         Rajasthani food cooked at home or in a village kitchen. Jawai is best enjoyed slowly: two safaris, good meals and a quiet evening.
+        It is a lovely way to spend <Link to="/jawai-guide/new-year-in-jawai">New Year's Eve</Link> or the <Link to="/jawai-guide/diwali-in-jawai">Diwali holidays</Link>, too.
       </p>
     ),
   },

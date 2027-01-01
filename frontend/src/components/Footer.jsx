@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { InstagramLink, GoogleReviewLink } from "./Social";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../lib/contact";
 import { monthKey } from "../lib/season";
+import { SeasonFooterLinks } from "./SeasonStories";
 
 export default function Footer() {
   return (
@@ -156,6 +157,8 @@ export default function Footer() {
           </ul>
         </address>
       </div>
+
+      <SeasonFooterLinks />
 
       {/* RAZORPAY COMPLIANCE & MSME REGISTRATION ROW */}
       <nav 

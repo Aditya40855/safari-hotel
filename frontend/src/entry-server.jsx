@@ -12,6 +12,7 @@ import { AuthProvider } from "./context/AuthContext";
 // The build reads the same settings and safaris as the site itself.
 export { API_BASE, ASSET_BASE, HAS_BACKEND } from "./lib/api";
 export { SAFARIS } from "./data/safaris";
+export { SEASON_STORIES } from "./data/seasonStories";
 export { PAGE_SIZE, categoryCounts, itemPath, nearItems } from "./lib/gallery";
 
 export function render(url) {

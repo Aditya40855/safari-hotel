@@ -35,11 +35,17 @@ export const ROUTES = [
   "/jawai-guide/udaipur-to-jawai",
   "/jawai-guide/ahmedabad-to-jawai",
   "/jawai-guide/gir-vs-jawai",
+  "/jawai-guide/new-year-in-jawai",
+  "/jawai-guide/diwali-in-jawai",
+  "/jawai-guide/winter-safari-in-jawai",
   "/hi/jawai-guide/safari-pricing-guide",
   "/hi/jawai-guide/best-time-to-visit",
   "/hi/jawai-guide/how-to-reach-jawai",
   "/hi/jawai-guide/jawai-vs-ranthambore-vs-gir",
   "/hi/jawai-guide/jawai-vs-other-safaris",
+  "/hi/jawai-guide/new-year-in-jawai",
+  "/hi/jawai-guide/diwali-in-jawai",
+  "/hi/jawai-guide/winter-safari-in-jawai",
   "/jawai-guide/price-vs-experience",
   "/jawai-guide/jawai-safari-routes",
   "/jawai-guide/travel-awareness/jawai-safari-safety",
@@ -64,7 +70,7 @@ fs.writeFileSync(path.join(dist, "app.html"), template);
 // sighting posted after this build, or "page not found".
 fs.writeFileSync(path.join(dist, "404.html"), template);
 
-const { render, API_BASE, ASSET_BASE, HAS_BACKEND, SAFARIS, PAGE_SIZE, categoryCounts, itemPath, nearItems } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
+const { render, API_BASE, ASSET_BASE, HAS_BACKEND, SAFARIS, SEASON_STORIES, PAGE_SIZE, categoryCounts, itemPath, nearItems } = await import(pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href);
 
 
 // Inline the stylesheet into pre-rendered pages: one less request before the
@@ -186,6 +192,12 @@ if (live.gallery) {
     const { prev, next, related } = nearItems(items, g);
     PAGE_DATA[url] = { gallery: [g], galleryNear: [prev, next], galleryRelated: related };
   }
+  // Season pages: their gallery photos (components/GuidePhoto.jsx).
+  for (const s of SEASON_STORIES) {
+    const photos = s.photos.map((id) => items.find((g) => g.id === id) || { id, gone: true });
+    for (const p of photos) if (p.gone) console.warn(`${s.en}: gallery item ${p.id} no longer exists, shown without it`);
+    for (const url of [s.en, s.hi]) PAGE_DATA[url] = { guidePhotos: photos };
+  }
   // An item renamed in Admin gets a new address: its old ones lead to it.
   for (const g of live.gallery) {
     const url = itemPath(g);
@@ -276,6 +288,9 @@ for (const [kind, key] of [["safaris", "safari"], ["hotels", "hotel"]]) {
 }
 PAGE_IMAGES["/sightings"] = (live.sightings || []).map((s) => absImage(s.image)).filter(Boolean).slice(0, 20);
 PAGE_IMAGES["/gallery"] = galleryPhotos.map((g) => absImage(g.image_large || g.image)).filter(Boolean).slice(0, 1000);
+for (const s of SEASON_STORIES) {
+  for (const url of [s.en, s.hi]) PAGE_IMAGES[url] = (PAGE_DATA[url]?.guidePhotos || []).map((g) => absImage(g.image_large || g.image)).filter(Boolean);
+}
 const GALLERY_VIDEO = {};
 for (const g of live.gallery || []) {
   if (g.kind === "video") GALLERY_VIDEO[itemPath(g)] = g;
