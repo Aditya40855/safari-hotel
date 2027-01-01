@@ -5,7 +5,7 @@ import React, { useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { posterSrc, videoSources } from "../lib/gallery";
 
-export default function GalleryVideo({ it, autoPlay = false, sized = false, className = "", wrapClassName = "relative mx-auto w-fit max-w-full" }) {
+export default function GalleryVideo({ it, autoPlay = false, style, className = "", wrapClassName = "relative" }) {
   const video = useRef(null);
   const [started, setStarted] = useState(autoPlay);
   return (
@@ -18,8 +18,9 @@ export default function GalleryVideo({ it, autoPlay = false, sized = false, clas
         playsInline
         preload="none"
         onPlay={() => setStarted(true)}
-        width={sized ? it.width || undefined : undefined}
-        height={sized ? it.height || undefined : undefined}
+        width={style ? it.width || undefined : undefined}
+        height={style ? it.height || undefined : undefined}
+        style={style}
         className={className}
       >
         {videoSources(it).map((s) => <source key={s.src} {...s} />)}

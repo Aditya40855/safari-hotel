@@ -63,8 +63,8 @@ function Tile({ it, index, onOpen, wide }) {
           alt={galleryAlt(it)}
           width={it.width || undefined}
           height={it.height || undefined}
-          loading={index < 4 ? "eager" : "lazy"}
-          fetchpriority={index < 2 ? "high" : undefined}
+          loading={index < (video ? 2 : 4) ? "eager" : "lazy"}
+          fetchpriority={index < (video ? 1 : 2) ? "high" : undefined}
           decoding="async"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />

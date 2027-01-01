@@ -295,9 +295,10 @@ const monthScript = `<script>window.__JU_MONTH__="${BUILD_MONTH}"</script>`;
 globalThis.__JU_THEMES__ = siteThemes;
 const themesScript = siteThemes ? `<script>window.__JU_THEMES__=${JSON.stringify(siteThemes).replace(/</g, "\\u003c")}</script>` : "";
 
-// Open the connection to the backend early (saves a handshake).
+// Open the connections to the backend early (saves a handshake). Browsers use
+// one connection for pictures and another (crossorigin) for data.
 const apiOrigin = HAS_BACKEND ? new URL(API_BASE).origin : "";
-const preconnect = apiOrigin ? `<link rel="preconnect" href="${apiOrigin}" crossorigin>` : "";
+const preconnect = apiOrigin ? `<link rel="preconnect" href="${apiOrigin}"><link rel="preconnect" href="${apiOrigin}" crossorigin>` : "";
 
 // _headers: let the browser talk to the backend, wherever it is hosted.
 const headersFile = path.join(dist, "_headers");
