@@ -78,12 +78,19 @@ const RabariAndLeopards = lazy(() => import("./pages/jawai-guide/RabariAndLeopar
 const UdaipurToJawai = lazy(() => import("./pages/jawai-guide/UdaipurToJawai"));
 const AhmedabadToJawai = lazy(() => import("./pages/jawai-guide/AhmedabadToJawai"));
 const GirVsJawai = lazy(() => import("./pages/jawai-guide/GirVsJawai"));
+// Season pages (data/seasonStories.js)
+const NewYearInJawai = lazy(() => import("./pages/jawai-guide/NewYearInJawai"));
+const DiwaliInJawai = lazy(() => import("./pages/jawai-guide/DiwaliInJawai"));
+const WinterSafariInJawai = lazy(() => import("./pages/jawai-guide/WinterSafariInJawai"));
 // Hindi versions of the top guides (lib/languages.js pairs them with English)
 const SafariPricingHi = lazy(() => import("./pages/hi/SafariPricingHi"));
 const BestTimeHi = lazy(() => import("./pages/hi/BestTimeHi"));
 const HowToReachHi = lazy(() => import("./pages/hi/HowToReachHi"));
 const JawaiRanthamboreGirHi = lazy(() => import("./pages/hi/JawaiRanthamboreGirHi"));
 const JawaiVsOtherSafarisHi = lazy(() => import("./pages/hi/JawaiVsOtherSafarisHi"));
+const NewYearHi = lazy(() => import("./pages/hi/NewYearHi"));
+const DiwaliHi = lazy(() => import("./pages/hi/DiwaliHi"));
+const WinterSafariHi = lazy(() => import("./pages/hi/WinterSafariHi"));
 
 // 3. NON-CRITICAL: User Utilities
 const Login = lazy(() => import("./pages/Login"));
@@ -218,6 +225,9 @@ export default function App() {
 <Route path="/jawai-guide/udaipur-to-jawai" element={<UdaipurToJawai />} />
 <Route path="/jawai-guide/ahmedabad-to-jawai" element={<AhmedabadToJawai />} />
 <Route path="/jawai-guide/gir-vs-jawai" element={<GirVsJawai />} />
+<Route path="/jawai-guide/new-year-in-jawai" element={<NewYearInJawai />} />
+<Route path="/jawai-guide/diwali-in-jawai" element={<DiwaliInJawai />} />
+<Route path="/jawai-guide/winter-safari-in-jawai" element={<WinterSafariInJawai />} />
 <Route
   path="/jawai-guide/travel-safety"
   element={<TravelSafetyInJawai />}
@@ -274,6 +284,9 @@ export default function App() {
             <Route path="/hi/jawai-guide/how-to-reach-jawai" element={<HowToReachHi />} />
             <Route path="/hi/jawai-guide/jawai-vs-ranthambore-vs-gir" element={<JawaiRanthamboreGirHi />} />
             <Route path="/hi/jawai-guide/jawai-vs-other-safaris" element={<JawaiVsOtherSafarisHi />} />
+            <Route path="/hi/jawai-guide/new-year-in-jawai" element={<NewYearHi />} />
+            <Route path="/hi/jawai-guide/diwali-in-jawai" element={<DiwaliHi />} />
+            <Route path="/hi/jawai-guide/winter-safari-in-jawai" element={<WinterSafariHi />} />
 
             
             {/* Lazy-loaded routes */}

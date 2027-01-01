@@ -170,7 +170,7 @@ export default function Sightings() {
         <h2 className="pt-4 font-display text-2xl font-semibold text-stone-900">How to give yourself the best chance</h2>
         <ul className="ml-5 list-disc space-y-1">
           <li>Book one <Link to="/safaris/evening-leopard-safari" className="font-medium text-saffron-700 underline">evening</Link> and one <Link to="/safaris/morning-leopard-safari" className="font-medium text-saffron-700 underline">morning</Link> safari: leopards are most active in the first and last light.</li>
-          <li>Come between October and March, when the weather is pleasant and leopards often sit out on the warm rocks on cool mornings. See the <Link to="/jawai-guide/best-time-to-visit" className="font-medium text-saffron-700 underline">best time to visit</Link>.</li>
+          <li>Come between October and March, when the weather is pleasant and leopards often sit out on the warm rocks on cool mornings. See the <Link to="/jawai-guide/best-time-to-visit" className="font-medium text-saffron-700 underline">best time to visit</Link> and <Link to="/jawai-guide/winter-safari-in-jawai" className="font-medium text-saffron-700 underline">winter safaris in Jawai</Link>.</li>
           <li>Stay quiet and seated during a sighting; leopards stay longer when the jeep is calm. More in <Link to="/jawai-guide/what-to-expect-on-jawai-safari" className="font-medium text-saffron-700 underline">what to expect on a Jawai safari</Link>.</li>
         </ul>
       </section>

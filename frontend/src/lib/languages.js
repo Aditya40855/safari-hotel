@@ -3,6 +3,7 @@
 // "हिंदी में पढ़ें / Read in English" switch and the Hindi guide lists.
 // Hindi pages live at /hi + the English path.
 import { seasonLabel } from "./season";
+import { SEASON_STORIES } from "../data/seasonStories";
 
 export const HINDI_GUIDES = [
   {
@@ -35,6 +36,7 @@ export const HINDI_GUIDES = [
     title: "जवाई बनाम भारत की दूसरी सफारी",
     blurb: "रणथंभौर, गिर, जैसलमेर और रणकपुर से तुलना",
   },
+  ...SEASON_STORIES.map((s) => ({ en: s.en, hi: s.hi, title: s.titleHi, blurb: s.blurbHi })),
 ];
 
 const EN_TO_HI = Object.fromEntries(HINDI_GUIDES.map((g) => [g.en, g.hi]));

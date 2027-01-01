@@ -90,7 +90,7 @@ export default function JawaiBirdWatching() {
           body: (
             <ul>
               <li><strong>October:</strong> the first migrants arrive; the reservoir is usually full after the monsoon.</li>
-              <li><strong>November to February:</strong> the peak, with the most species and cool, clear mornings.</li>
+              <li><strong>November to February:</strong> the peak, with the most species and cool, clear mornings. More in <Link to="/jawai-guide/winter-safari-in-jawai">winter safaris in Jawai</Link>.</li>
               <li><strong>March:</strong> birds begin to leave; days get warmer.</li>
               <li><strong>April to September:</strong> resident birds only; the monsoon (July–September) makes the hills green.</li>
             </ul>

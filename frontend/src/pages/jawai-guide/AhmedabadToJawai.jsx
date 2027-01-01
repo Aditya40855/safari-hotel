@@ -81,7 +81,7 @@ export default function AhmedabadToJawai() {
             <ol>
               <li><strong>Saturday:</strong> leave Ahmedabad by 8 AM (or travel Friday night), reach Jawai by 2–2:30 PM, lunch, then the evening safari ({SAFARI_TIMES.evening}).</li>
               <li><strong>Sunday:</strong> morning safari ({SAFARI_TIMES.morning}), breakfast, a short village visit or the reservoir, lunch, and drive home.</li>
-              <li><strong>Long weekend:</strong> add the bird watching safari (winter) or a stop at Ranakpur or Mount Abu.</li>
+              <li><strong>Long weekend:</strong> add the bird watching safari (winter) or a stop at Ranakpur or Mount Abu. See our plans for <Link to="/jawai-guide/diwali-in-jawai">Diwali</Link> and <Link to="/jawai-guide/new-year-in-jawai">New Year</Link>.</li>
             </ol>
           ),
         },

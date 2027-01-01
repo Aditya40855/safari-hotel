@@ -121,7 +121,8 @@ export default function RabariAndLeopards() {
             <p>
               On an <Link to="/safaris/evening-leopard-safari">evening safari</Link> you will often pass herders bringing their flocks home as
               leopards wake up on the rocks above. Add a village visit to your plan; see{" "}
-              <Link to="/jawai-guide/things-to-do-in-jawai">things to do in Jawai</Link> and{" "}
+              <Link to="/jawai-guide/things-to-do-in-jawai">things to do in Jawai</Link>,{" "}
+              <Link to="/jawai-guide/diwali-in-jawai">Diwali in the villages of Jawai</Link> and{" "}
               <Link to="/jawai-guide/why-jawai-safari-feels-personal">why a Jawai safari feels personal</Link>.
             </p>
           ),

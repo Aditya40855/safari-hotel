@@ -149,6 +149,9 @@ const clock = (mins) => {
   return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
 
+// "7:19 AM" -> "सुबह 7:19", "5:50 PM" -> "शाम 5:50" (sunrise and sunset on Hindi pages)
+export const hindiTime = (t) => `${/AM$/.test(t) ? "सुबह" : "शाम"} ${t.replace(/ [AP]M$/, "")}`;
+
 // Safari season label: October to September. "2026–27" for Oct 2026 – Sep 2027.
 export function seasonLabel(key = monthKey()) {
   const [y, m] = key.split("-").map(Number);

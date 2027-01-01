@@ -89,6 +89,7 @@ export default function JawaiSafariTimings() {
                 <li>Good for: cooler weather, calm light, birds around Jawai Bandh.</li>
                 <li>
                   In winter (December–January) the morning drive is cold in an open jeep: bring a jacket, cap and gloves.
+                  See <Link to="/jawai-guide/winter-safari-in-jawai">winter safaris in Jawai</Link>.
                 </li>
               </ul>
             </>

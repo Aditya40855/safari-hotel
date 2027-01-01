@@ -88,7 +88,7 @@ export default function UdaipurToJawai() {
             <ul>
               <li><strong>Day trip:</strong> one evening safari and 6–7 hours in a car on the same day. Possible, but you get one chance at a sighting and a late drive back.</li>
               <li><strong>One night (recommended):</strong> evening + morning safari, a calmer pace and a far better chance of seeing a leopard.</li>
-              <li><strong>Two nights:</strong> add the bird watching safari, a village visit or a day trip to Kumbhalgarh.</li>
+              <li><strong>Two nights:</strong> add the bird watching safari, a village visit or a day trip to Kumbhalgarh. In the holidays, see <Link to="/jawai-guide/new-year-in-jawai">New Year in Jawai</Link> and <Link to="/jawai-guide/diwali-in-jawai">Diwali in Jawai</Link>.</li>
             </ul>
           ),
         },

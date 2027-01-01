@@ -153,7 +153,8 @@ export default function BestTimeToVisitJawai() {
           Winter is the most balanced season in Jawai. Leopards are active during morning and
           evening safaris, visibility is excellent, and the weather remains comfortable throughout
           the day. Migratory birds arrive near Jawai Dam, making this season perfect for mixed
-          wildlife experiences.
+          wildlife experiences. See how this season is going in{" "}
+          <Link to="/jawai-guide/winter-safari-in-jawai" className="text-saffron-700 underline">winter safaris in Jawai</Link>.
         </p>
         <ul className="list-disc ml-6 mb-6 text-gray-700">
           <li>Leopard sighting probability: <strong>70–85%</strong></li>
@@ -236,8 +237,8 @@ export default function BestTimeToVisitJawai() {
         </p>
 
         <ul className="space-y-3 text-gray-700">
-          <li><strong>October–November:</strong> Fresh post-monsoon landscapes, excellent light, balanced leopard movement.</li>
-          <li><strong>December–January:</strong> Cool mornings, migratory birds, ideal for relaxed safaris and families.</li>
+          <li><strong>October–November:</strong> Fresh post-monsoon landscapes, excellent light, balanced leopard movement. Busy around the holidays: see <Link to="/jawai-guide/diwali-in-jawai" className="text-saffron-700 underline">Diwali in Jawai</Link>.</li>
+          <li><strong>December–January:</strong> Cool mornings, migratory birds, ideal for relaxed safaris and families. The last two weeks of December are the busiest: see <Link to="/jawai-guide/new-year-in-jawai" className="text-saffron-700 underline">New Year in Jawai</Link>.</li>
           <li><strong>February:</strong> Increasing leopard activity before summer, strong photography conditions.</li>
           <li><strong>March–April:</strong> Peak sightings begin as temperatures rise and water sources reduce.</li>
           <li><strong>May–June:</strong> Highest leopard visibility, intense heat, best for serious wildlife photographers.</li>

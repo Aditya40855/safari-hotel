@@ -125,7 +125,8 @@ export default function HowToReachHi() {
             <p>
               सुहावने मौसम और अच्छी साइटिंग के लिए अक्टूबर से मार्च सबसे अच्छा है, और सफारी पूरे साल चलती है। दिन प्लान करने के लिए{" "}
               <Link to="/hi/jawai-guide/best-time-to-visit">जवाई घूमने का सबसे अच्छा समय</Link> और{" "}
-              <Link to="/hi/jawai-guide/safari-pricing-guide">सफारी का खर्च</Link> देखें।
+              <Link to="/hi/jawai-guide/safari-pricing-guide">सफारी का खर्च</Link> देखें। सर्दी में आ रहे हैं तो{" "}
+              <Link to="/hi/jawai-guide/winter-safari-in-jawai">सर्दियों में जवाई सफारी</Link> भी पढ़ें।
             </p>
           ),
         },

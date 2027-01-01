@@ -86,6 +86,11 @@ export default function SeasonNote({ compact = false, narrow = false, showLinks 
           <Link to="/safaris" className="inline-flex items-center gap-1 text-saffron-700 hover:underline">
             See safaris and prices <ArrowRight size={14} aria-hidden="true" />
           </Link>
+          {[11, 12, 1, 2].includes(m.month) && (
+            <Link to="/jawai-guide/winter-safari-in-jawai" className="inline-flex items-center gap-1 text-saffron-700 hover:underline">
+              Winter safaris in Jawai <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       )}
     </section>
