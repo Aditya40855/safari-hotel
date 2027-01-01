@@ -36,8 +36,20 @@ export function viewImg(it) {
     sizes: "(max-width: 767px) 72vw, 1100px",
   };
 }
-// Cover picture of a video.
-export const posterSrc = (it) => resolveImageSrc(it.image_medium || it.image_large || it.image);
+// Size of one photo or video on the page, known before its file arrives, so
+// nothing below it jumps. As wide as fits, never above maxHeight, never blown up
+// past its real size. (Without it, `sizes` above would decide the width.)
+export const fitBox = (it, maxHeight) =>
+  it.width && it.height
+    ? {
+        aspectRatio: `${it.width} / ${it.height}`,
+        width: `min(100%, ${it.width}px, calc(${maxHeight} * ${(it.width / it.height).toFixed(4)}))`,
+      }
+    : { width: "100%", maxHeight: `calc(${maxHeight})` };
+// Cover picture of a video. A large file under 1080 px is hardly sharper than the
+// small one, which the gallery grid has already loaded.
+export const posterSrc = (it) =>
+  resolveImageSrc(it.image_medium || (largeWidth(it) >= 1080 && it.image_large) || it.image);
 // Video files, phone version first. Spread into <source> elements.
 export const videoSources = (it) => [
   ...(it.video_small ? [{ src: resolveImageSrc(it.video_small), media: "(max-width: 767px)", type: "video/mp4" }] : []),

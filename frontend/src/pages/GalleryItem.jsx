@@ -12,7 +12,7 @@ import { resolveImageSrc } from "../components/SafeImage";
 import GalleryVideo from "../components/GalleryVideo";
 import { SITE, niceDate } from "../lib/sightings";
 import {
-  CATEGORY_LABEL, fmtDuration, galleryAlt, idFromSlug, isVideo, itemPath, photoSchema, posterSrc,
+  CATEGORY_LABEL, fitBox, fmtDuration, galleryAlt, idFromSlug, isVideo, itemPath, photoSchema, posterSrc,
   shareLink, videoSchema, viewImg, youtubeEmbed,
 } from "../lib/gallery";
 
@@ -20,7 +20,7 @@ import "../lib/fonts.js";
 function Player({ it }) {
   const [playing, setPlaying] = useState(false);
   if (!it.youtube_id) {
-    return <GalleryVideo it={it} sized className="max-h-[75vh] w-auto max-w-full rounded-2xl bg-black" />;
+    return <GalleryVideo it={it} style={fitBox(it, "75vh")} className="mx-auto block rounded-2xl bg-black" />;
   }
   const poster = posterSrc(it);
   // YouTube: show our own poster until play is pressed (loads nothing from YouTube before that).
@@ -160,7 +160,8 @@ export default function GalleryItem({ kind = "photo" }) {
             width={it.width || undefined}
             height={it.height || undefined}
             fetchpriority="high"
-            className="mx-auto max-h-[78vh] w-auto max-w-full rounded-2xl bg-stone-200 object-contain"
+            style={fitBox(it, "78vh")}
+            className="mx-auto block rounded-2xl bg-stone-200 object-contain"
           />
         )}
         <figcaption className="mx-auto mt-5 max-w-3xl">

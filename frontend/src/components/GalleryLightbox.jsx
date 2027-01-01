@@ -13,7 +13,7 @@ import { ChevronLeft, ChevronRight, X, CalendarDays, Share2, Check, Play } from 
 import { resolveImageSrc } from "./SafeImage";
 import GalleryVideo from "./GalleryVideo";
 import { niceDate, SITE } from "../lib/sightings";
-import { CATEGORY_LABEL, galleryAlt, isVideo, itemPath, posterSrc, shareLink, viewImg, youtubeEmbed } from "../lib/gallery";
+import { CATEGORY_LABEL, fitBox, galleryAlt, isVideo, itemPath, posterSrc, shareLink, viewImg, youtubeEmbed } from "../lib/gallery";
 
 export default function GalleryLightbox({ items, index, total = items.length, onIndex, onClose }) {
   const item = items[index];
@@ -135,7 +135,7 @@ export default function GalleryLightbox({ items, index, total = items.length, on
             </div>
           )
         ) : (
-          <div className="relative flex max-h-full max-w-full items-center justify-center">
+          <div className="relative" style={fitBox(item, "(100dvh - 10rem)")}>
             {/* grid photo first (already in the browser), sharp one on top */}
             <img
               key={`t${item.id}`}
@@ -144,7 +144,7 @@ export default function GalleryLightbox({ items, index, total = items.length, on
               aria-hidden="true"
               width={item.width || undefined}
               height={item.height || undefined}
-              className={`max-h-[calc(100dvh-10rem)] max-w-full object-contain transition-opacity ${sharp ? "opacity-0" : "opacity-100 blur-[2px]"}`}
+              className={`h-full w-full object-contain transition-opacity ${sharp ? "opacity-0" : "opacity-100 blur-[2px]"}`}
             />
             <img
               key={`l${item.id}`}
@@ -153,7 +153,7 @@ export default function GalleryLightbox({ items, index, total = items.length, on
               width={item.width || undefined}
               height={item.height || undefined}
               onLoad={() => setSharp(true)}
-              className={`absolute inset-0 m-auto max-h-[calc(100dvh-10rem)] max-w-full object-contain transition-opacity duration-300 ${sharp ? "opacity-100" : "opacity-0"}`}
+              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${sharp ? "opacity-100" : "opacity-0"}`}
             />
           </div>
         )}
