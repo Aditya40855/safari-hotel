@@ -11,6 +11,9 @@ import "@fontsource-variable/fraunces/wght-italic.css";
 import JawaiScene from "@/components/home/JawaiScene";
 import { calculatePrice, createBookingRequest, HAS_BACKEND, isServerDown } from "@/lib/api";
 import { wa, openWhatsApp, PHONE_TEL, PHONE_DISPLAY } from "@/lib/contact";
+import { HOME, readPhone } from "@/lib/phone";
+import { track } from "@/lib/track";
+import PhoneField from "@/components/booking/PhoneField";
 import { STAYS, SAFARIS, EXTRAS, BUDGETS, inr } from "./options";
 import { AccordionItem } from "@/components/ui";
 
@@ -90,7 +93,7 @@ export default function PriceCalculator() {
   const [budget, setBudget] = useState(0);
   const [nights, setNights] = useState(1);
   const [extras, setExtras] = useState([]);
-  const [contact, setContact] = useState({ name: "", phone: "", email: "" });
+  const [contact, setContact] = useState({ name: "", phone: HOME, email: "" });
   const [touched, setTouched] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState(null);
@@ -127,9 +130,9 @@ export default function PriceCalculator() {
   const canNext = step === 0 ? Boolean(stayId) : step === 1 ? Boolean(safariId) : true;
   const nextLabel = step === 0 && !stayId ? "Pick a stay" : step === 1 && !safariId ? "Pick a safari" : step === 3 && !extras.length ? "Skip & review" : "Continue";
 
-  const phoneDigits = contact.phone.replace(/\D/g, "");
+  const phone = readPhone(contact.phone);
   const nameOk = contact.name.trim().length > 1;
-  const phoneOk = phoneDigits.length === 10 || (phoneDigits.length === 12 && phoneDigits.startsWith("91"));
+  const phoneOk = Boolean(phone.value);
 
   const summaryLines = useMemo(() => {
     const ex = extras.map((id) => EXTRAS.find((e) => e.id === id)?.name).filter(Boolean);
@@ -147,7 +150,7 @@ export default function PriceCalculator() {
   }, [stay, safari, guests, nights, extras, budget, est, contact.name]);
 
   // The same plan with the guest's phone and email, for when the form itself goes by WhatsApp.
-  const waMessage = [summaryLines, phoneDigits && `Mobile: ${phoneDigits}`, contact.email.trim() && `Email: ${contact.email.trim()}`].filter(Boolean).join("\n");
+  const waMessage = [summaryLines, phone.pretty && `Mobile: ${phone.pretty}`, contact.email.trim() && `Email: ${contact.email.trim()}`].filter(Boolean).join("\n");
 
   const submit = async (e) => {
     e?.preventDefault();
@@ -170,9 +173,10 @@ export default function PriceCalculator() {
         source: "price_calculator",
         calculator: { stayId, safariId, guests, nights, extras },
         pricing: priced.data || { selected: { budget: budget || null } },
-        guest: { name: contact.name.trim(), phone: phoneDigits, email: contact.email.trim() || null },
+        guest: { name: contact.name.trim(), phone: phone.value, email: contact.email.trim() || null },
       });
       setDone(true);
+      track("trip_plan_request", { stay: stay?.name, safari: safari?.name, value: est?.min, currency: "INR" });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       if (isServerDown(err)) {
@@ -307,7 +311,7 @@ export default function PriceCalculator() {
                       setContact={setContact}
                       touched={touched}
                       nameOk={nameOk}
-                      phoneOk={phoneOk}
+                      phoneError={phone.error}
                       onSubmit={submit}
                       sending={sending}
                       sendError={sendError}
@@ -702,7 +706,7 @@ function ExtrasStep({ extras, setExtras }) {
 
 function Review({
   stay, safari, guests, nights, extras, budget, data, range, loading, error, onApply,
-  onEdit, contact, setContact, touched, nameOk, phoneOk, onSubmit, sending, sendError, waLink,
+  onEdit, contact, setContact, touched, nameOk, phoneError, onSubmit, sending, sendError, waLink,
 }) {
   const exNames = extras.map((id) => EXTRAS.find((e) => e.id === id)).filter(Boolean);
   const onCall = exNames.filter((e) => !e.price);
@@ -817,16 +821,20 @@ function Review({
             autoComplete="name"
             error={touched && !nameOk ? "Please enter your name" : null}
           />
-          <Field
-            label="Mobile number"
-            type="tel"
-            inputMode="numeric"
-            value={contact.phone}
-            onChange={(v) => setContact((c) => ({ ...c, phone: v.replace(/[^\d+ ]/g, "") }))}
-            autoComplete="tel"
-            placeholder="10-digit mobile"
-            error={touched && !phoneOk ? "Enter a 10-digit mobile number" : null}
-          />
+          <div>
+            <label htmlFor="f-mobile-number" className="mb-1 block text-xs font-semibold text-stone-600">Mobile number</label>
+            <PhoneField
+              id="f-mobile-number"
+              phone={contact.phone}
+              onChange={(phone) => setContact((c) => ({ ...c, phone }))}
+              invalid={Boolean(touched && phoneError)}
+              describedBy={touched && phoneError ? "f-mobile-number-err" : undefined}
+              wrapClass={`overflow-hidden rounded-2xl bg-white ring-1 transition focus-within:ring-2 ${touched && phoneError ? "ring-red-400 focus-within:ring-red-500" : "ring-stone-200 focus-within:ring-saffron-500"}`}
+              codeClass="border-r border-stone-200 pl-4 pr-3 text-base text-stone-700 focus-within:bg-saffron-50"
+              inputClass="w-full min-w-0 bg-transparent px-3 py-3 text-base text-stone-900 outline-none placeholder:text-stone-400"
+            />
+            {touched && phoneError && <span id="f-mobile-number-err" className="mt-1 block text-xs font-medium text-red-600">{phoneError}</span>}
+          </div>
           <div className="sm:col-span-2">
             <Field
               label="Email (optional)"

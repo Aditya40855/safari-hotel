@@ -55,14 +55,6 @@ export function toTimeInput(v) {
 export const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 export const digits = (v) => String(v || "").replace(/\D/g, "");
-// Phone number for wa.me / tel: links. 10 digits are taken as an Indian number.
-export function intlPhone(v) {
-  const d = digits(v);
-  if (d.length === 10) return `91${d}`;
-  if (d.length === 11 && d.startsWith("0")) return `91${d.slice(1)}`;
-  return d;
-}
-
 export function billTotals(bill) {
   const items = Array.isArray(bill.items) ? bill.items : [];
   const subtotal = items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);

@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { createBooking, HAS_BACKEND, isServerDown } from "../lib/api";
 import { wa, openWhatsApp } from "@/lib/contact";
-import { rupees, inputClass, labelClass, loadSavedContact, saveContact, Reassurance, WhatsAppIcon, SendOnWhatsApp } from "./booking/BookingBits";
+import { HOME, readPhone, splitPhone } from "@/lib/phone";
+import { indiaDay } from "@/lib/slots";
+import { track } from "@/lib/track";
+import PhoneField from "./booking/PhoneField";
+import { rupees, inputClass, labelClass, codeClass, loadSavedContact, saveContact, Reassurance, WhatsAppIcon, SendOnWhatsApp } from "./booking/BookingBits";
 
-const today = () => new Date().toLocaleDateString("en-CA");
 const nextDay = (d) => (d ? new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10) : "");
 const prettyDate = (s) =>
   s ? new Date(`${s}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "";
@@ -17,7 +20,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
   const [endDate, setEndDate] = useState("");
   const [guests, setGuests] = useState(2);
   const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
+  const [contact, setContact] = useState(HOME);
   const [guestEmail, setGuestEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +39,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
     setCurrentUser(user);
     const saved = loadSavedContact(); // returning visitor
     setName(saved.name || user?.name || "");
-    setContact(saved.phone || "");
+    setContact(splitPhone(saved.phone));
     setGuestEmail(saved.email || "");
     setIsReady(true);
   }, []);
@@ -56,11 +59,11 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
     const finalEmail = currentUser ? currentUser.email : guestEmail.trim();
     const finalName = name.trim() || currentUser?.name || "";
     if (!finalName) return setError("Please enter your name");
-    const phoneDigits = String(contact).replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
-    if (!/^[6-9]\d{9}$/.test(phoneDigits)) return setError("Please enter a valid 10-digit mobile number");
+    const phone = readPhone(contact);
+    if (phone.error) return setError(phone.error);
     if (HAS_BACKEND && !finalEmail) return setError("Please enter your email for the confirmation");
 
-    const saved = { name: finalName, phone: phoneDigits, email: currentUser ? "" : finalEmail };
+    const saved = { name: finalName, phone: phone.value, email: currentUser ? "" : finalEmail };
     const summary = `${prettyDate(startDate)} → ${prettyDate(endDate)} · ${nights} ${nights === 1 ? "night" : "nights"} · ${rupees(total)}`;
     const message = [
       "Hi Jawai Unfiltered, I'd like to book a stay:",
@@ -71,7 +74,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
       `• Price on website: ${rupees(total)}`,
       "",
       `Name: ${finalName}`,
-      `Mobile: ${phoneDigits}`,
+      `Mobile: ${phone.pretty}`,
     ].join("\n");
     if (!HAS_BACKEND) {
       saveContact(saved);
@@ -91,11 +94,12 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
         end_date: endDate,
         guests: Number(guests),
         name: finalName,
-        contact: phoneDigits,
+        contact: phone.value,
         email: finalEmail,
       });
       saveContact(saved);
-      setDone({ id: created?.id, email: finalEmail });
+      setDone({ id: created?.id, email: finalEmail, phone: phone.pretty });
+      track("booking_request", { booking_type: "stay", item_name: itemName, value: total, currency: "INR" });
     } catch (err) {
       if (isServerDown(err)) setDone({ message, summary, failed: true });
       else setError(err.message || "Failed to process booking");
@@ -112,14 +116,14 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
 
   if (done) {
     return (
-      <div role="status" className="space-y-3 rounded-2xl border border-green-200 bg-white p-5 text-center">
+      <div role="status" data-clarity-mask="true" className="space-y-3 rounded-2xl border border-green-200 bg-white p-5 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-2xl text-green-700" aria-hidden="true">✓</div>
         <h3 className="text-lg font-bold text-stone-900">Booking request received</h3>
         <p className="text-sm text-stone-600">
           {prettyDate(startDate)} → {prettyDate(endDate)} · {nights} {nights === 1 ? "night" : "nights"} · {rupees(total)}
         </p>
         <p className="text-sm text-stone-600">
-          We've emailed the details to <strong className="break-all">{done.email}</strong>. We'll confirm on call or WhatsApp as soon as possible.
+          We've emailed the details to <strong className="break-all">{done.email}</strong>. We'll confirm on call or WhatsApp at <strong className="whitespace-nowrap">{done.phone}</strong> as soon as possible.
         </p>
         <a
           href={wa(`Hi Jawai Unfiltered, I just sent booking request #${done.id} for ${itemName} (${prettyDate(startDate)} to ${prettyDate(endDate)}).`)}
@@ -147,11 +151,11 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={labelClass} htmlFor="st-in">Check-in</label>
-          <input id="st-in" type="date" value={startDate} min={today()} onChange={(e) => { setStartDate(e.target.value); if (endDate && e.target.value >= endDate) setEndDate(""); }} className={inputClass} required />
+          <input id="st-in" type="date" value={startDate} min={indiaDay()} onChange={(e) => { setStartDate(e.target.value); if (endDate && e.target.value >= endDate) setEndDate(""); }} className={inputClass} required />
         </div>
         <div>
           <label className={labelClass} htmlFor="st-out">Check-out</label>
-          <input id="st-out" type="date" value={endDate} min={nextDay(startDate) || today()} onChange={(e) => setEndDate(e.target.value)} className={inputClass} required />
+          <input id="st-out" type="date" value={endDate} min={nextDay(startDate) || indiaDay(new Date(), 1)} onChange={(e) => setEndDate(e.target.value)} className={inputClass} required />
         </div>
       </div>
 
@@ -165,10 +169,7 @@ export default function BookingWidget({ itemId, itemName = "stay", type, pricePe
       </div>
       <div>
         <label className={labelClass} htmlFor="st-phone">Mobile number</label>
-        <div className="flex">
-          <span className="flex items-center rounded-l-xl border border-r-0 border-sand-200 bg-sand-50 px-3 text-base text-stone-600">+91</span>
-          <input id="st-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={15} value={contact} onChange={(e) => setContact(e.target.value)} className={`${inputClass} rounded-l-none`} placeholder="10-digit mobile" required />
-        </div>
+        <PhoneField id="st-phone" phone={contact} onChange={setContact} inputClass={`${inputClass} rounded-l-none`} codeClass={codeClass} required />
       </div>
       {HAS_BACKEND && !currentUser && (
         <div>

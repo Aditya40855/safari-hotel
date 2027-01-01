@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/ui";
 import { wa } from "@/lib/contact";
+import { track } from "@/lib/track";
 import SeasonStories from "@/components/SeasonStories";
 
 const SITE = "https://www.jawaiunfiltered.com";
@@ -65,6 +66,7 @@ export default function CelebrationConcierge() {
     .join("\n");
 
   const startWhatsApp = () => {
+    track("celebration_request");
     window.open(wa(message), "_blank", "noopener");
   };
 

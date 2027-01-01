@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { listBookings, updateBookingStatus, setBookingPickup, deleteBooking, adminSendReviewRequest } from "../../lib/api";
 import { Link } from "react-router-dom";
+import { intlPhone, prettyPhone } from "../../lib/phone";
 
 // Dates arrive as "2026-12-20". Compare them as text against today's local date.
 const localDay = (offset = 0) => {
@@ -17,7 +18,6 @@ const fmtDayLong = (v) =>
 const daysFromToday = (v) => Math.round((asDate(v) - asDate(localDay(0))) / 86400000);
 const nightsOf = (b) => (b.end_date ? Math.round((asDate(b.end_date) - asDate(b.start_date)) / 86400000) : 0);
 const money = (n) => (n ? `₹${Number(n).toLocaleString("en-IN")}` : "—");
-const phoneOf = (b) => String(b.contact || "").replace(/\D/g, "").slice(-10);
 
 function relative(v) {
   const d = daysFromToday(v);
@@ -362,7 +362,7 @@ export default function AdminBookings() {
 
 function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, busy, onConfirm, onCancel, onPickup, onAskReview, onDelete }) {
   const isSafari = b.booking_type === "safari";
-  const phone = phoneOf(b);
+  const phone = intlPhone(b.contact);
   const nights = nightsOf(b);
   const when = isSafari ? b.time_slot || "Safari" : `${nights} night${nights === 1 ? "" : "s"}`;
   const guests = `${b.guests || 1} ${Number(b.guests) === 1 ? "guest" : "guests"}`;
@@ -412,10 +412,10 @@ function BookingRow({ b, showDate, open, onToggle, selecting, picked, onPick, bu
             <span className="text-gray-400"> · {relative(b.start_date)}</span>
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-            {phone && <a href={`tel:+91${phone}`} className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-800">📞 {b.contact}</a>}
+            {phone && <a href={`tel:+${phone}`} className="rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-gray-800">📞 {prettyPhone(b.contact)}</a>}
             {phone && (
               <a
-                href={`https://wa.me/91${phone}?text=${encodeURIComponent(`Hello ${b.name || ""}, this is Jawai Unfiltered about your booking #${b.id}.`)}`}
+                href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${b.name || ""}, this is Jawai Unfiltered about your booking #${b.id}.`)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="rounded-md border border-green-300 bg-green-50 px-2.5 py-1.5 text-green-800"

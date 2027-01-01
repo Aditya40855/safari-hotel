@@ -327,7 +327,7 @@ export default function SafariDetail() {
       </div>
 
       {/* --- REVIEWS SECTION (Full Width at Bottom) --- */}
-      <div className="col-span-1 mt-10 md:col-span-2">
+      <div className="col-span-1 mt-10 empty:hidden md:col-span-2">
         <GuestReviews key={safari.id} type="safari" itemId={safari.id} title={`Reviews of the ${safariName}`} headingId="safari-reviews" limit={4} />
       </div>
       {/* --------------------------------------------- */}

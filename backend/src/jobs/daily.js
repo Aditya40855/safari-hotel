@@ -9,6 +9,7 @@
 
 const tg = require('../services/telegram');
 const security = require('../services/security');
+const { prettyPhone } = require('../services/phone');
 
 const { esc, money, dayLabel, lines, SITE } = tg;
 
@@ -47,10 +48,7 @@ module.exports = function startDailyJobs({ db, istDate, plainBooking, BOOKING_LI
     return r.rows;
   };
 
-  const phoneShort = (v) => {
-    const d = String(v || '').replace(/\D/g, '').slice(-10);
-    return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : esc(v || '');
-  };
+  const phoneShort = (v) => esc(prettyPhone(v));
   const waited = (ts) => {
     const h = Math.floor((Date.now() - new Date(ts).getTime()) / 3600000);
     return h >= 48 ? `${Math.floor(h / 24)} days` : h >= 1 ? `${h} h` : 'under 1 h';

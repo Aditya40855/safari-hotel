@@ -12,6 +12,8 @@
 // A missing *_CHAT_ID falls back to TELEGRAM_CHAT_ID (same person, same id
 // for every bot). A channel without a token is simply skipped.
 
+const { intlDigits, prettyPhone } = require('./phone');
+
 const SITE = 'https://www.jawaiunfiltered.com';
 
 // Forgives the usual copy-paste extras: spaces, quotes, a "bot" in front of the token.
@@ -42,9 +44,9 @@ function dayLabel(v) {
 
 // "9876543210" -> "+91 98765 43210" (Telegram makes it tappable) and a WhatsApp link.
 function phoneLines(raw) {
-  const digits = String(raw || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
-  if (!/^\d{10}$/.test(digits)) return raw ? [`📞 ${esc(raw)}`] : [];
-  return [`📞 +91 ${digits.slice(0, 5)} ${digits.slice(5)} · <a href="https://wa.me/91${digits}">WhatsApp</a>`];
+  const number = intlDigits(raw);
+  if (!number) return raw ? [`📞 ${esc(raw)}`] : [];
+  return [`📞 ${esc(prettyPhone(raw))} · <a href="https://wa.me/${number}">WhatsApp</a>`];
 }
 
 // Joins message lines; '' makes a blank line between sections, null / false skip a line.

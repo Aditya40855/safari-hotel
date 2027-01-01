@@ -288,6 +288,7 @@ export default function GuestReviews({
   const [writing, setWriting] = useState(false);
   const [done, setDone] = useState(null);
   const [invite, setInvite] = useState(null);
+  const [goToForm, setGoToForm] = useState(false);
 
   // Personal link from the review request email: /?review=<token>&stars=5
   useEffect(() => {
@@ -306,9 +307,16 @@ export default function GuestReviews({
       .finally(() => {
         // keep the token out of shared or bookmarked links
         window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
-        setTimeout(() => document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+        setGoToForm(true);
       });
-  }, [type, headingId]);
+  }, [type]);
+
+  // Runs once the form is on the page, however slow the phone is.
+  useEffect(() => {
+    if (!goToForm) return undefined;
+    const t = setTimeout(() => document.getElementById(headingId)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    return () => clearTimeout(t);
+  }, [goToForm, headingId]);
 
   useEffect(() => {
     let alive = true;
@@ -319,6 +327,9 @@ export default function GuestReviews({
   }, [type, itemId]);
 
   const { count, avg, bars } = reviewSummary(reviews);
+  // Nothing until the first review is approved, except for a guest who came
+  // from their review email (they write that first one here).
+  if (HAS_BACKEND && !count && !writing && !done) return null;
   const shown = showAll ? reviews : reviews.slice(0, limit);
 
   return (
@@ -333,7 +344,7 @@ export default function GuestReviews({
             </p>
           ) : (
             <p className="mt-2 text-stone-600">
-              {HAS_BACKEND ? "No reviews yet. Been on a safari with us? Be the first to share how it went." : "Been on a safari with us? Tell other travellers how it went on Google."}
+              Been to Jawai with us? Tell other travellers how it went.
             </p>
           )}
         </div>

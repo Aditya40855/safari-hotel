@@ -33,7 +33,7 @@ export default function HomeGallery({ className = "" }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="home-gallery" className="font-display text-3xl font-semibold text-stone-900 md:text-4xl">From our gallery</h2>
-          <p className="ju-sub mt-2 max-w-2xl text-lg text-stone-600 md:text-xl">Real photos and videos from our safaris in Jawai: no stock pictures.</p>
+          <p className="ju-sub mt-2 max-w-2xl text-lg text-stone-600 md:text-xl">Leopards on the granite hills, the birds of Jawai Dam and our safari jeeps, in photos and videos.</p>
         </div>
         <Link to="/gallery" className="ju-btn hidden items-center gap-1.5 text-base text-saffron-700 hover:underline sm:inline-flex">
           Open the gallery <ArrowRight size={16} aria-hidden="true" />
