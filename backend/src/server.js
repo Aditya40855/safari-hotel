@@ -2027,7 +2027,7 @@ app.delete("/api/admin/safaris/:id", requireAdmin, async (req, res) => {
 app.use(
   "/uploads",
   express.static(UPLOAD_DIR, {
-    maxAge: "7d",
+    maxAge: "365d", // a changed photo always gets a new file name
     etag: true,
     immutable: true
   })
@@ -2050,6 +2050,7 @@ schemaReady.then(() => {
   // Website rebuild after admin edits, and the nightly database copy.
   require("./services/siteRebuild")({ db, port: PORT, istDate });
   require("./services/indexNow")({ db });
+  require("./services/pageWeight")({ db, istDate, istHour });
   require("./services/backup")({ db, istDate, istHour, uploadDir: UPLOAD_DIR });
 });
 

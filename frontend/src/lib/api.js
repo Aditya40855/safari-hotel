@@ -445,9 +445,22 @@ export async function adminDeleteSighting(id) {
   return changes(fetchJson(`/admin/sightings/${encodeURIComponent(id)}`, { method: "DELETE" }));
 }
 
-// Photo & video gallery (public list; admins add / edit / remove)
-export async function getGallery() {
-  return publicGet("/gallery", { list: true });
+// Photo & video gallery (admins add / edit / remove). Visitors get one screen
+// at a time, never the whole list: { items, total, counts: [photos, videos],
+// categories: [["birds", 4], …] }. null without a backend.
+export async function getGalleryPage({ kind, category, limit, offset = 0 }) {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (kind) q.set("kind", kind);
+  if (category) q.set("category", category);
+  if (offset) q.set("offset", String(offset));
+  const page = await publicGet(`/gallery?${q}`);
+  if (page && !Array.isArray(page.items)) throw new Error("Unexpected gallery answer");
+  return page;
+}
+
+// One photo or video: { item, prev, next, related }. Fails with status 404 when it is gone.
+export async function getGalleryItem(id) {
+  return publicGet(`/gallery/item/${encodeURIComponent(id)}`);
 }
 
 export async function adminGetGallery() {
